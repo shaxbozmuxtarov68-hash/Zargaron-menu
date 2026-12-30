@@ -2,44 +2,278 @@
 
 @theme {
   --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --color-emerald-canvas: #071A15;
-  --color-emerald-surface: #0D261F;
-  --color-emerald-elevated: #13332A;
-  --color-gold-accent: #D4AF37;
-  --color-gold-soft: #E5C86B;
-  --color-ivory-text: #F5F1E8;
-  --color-sage-muted: #B6C5BD;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --color-obsidian-canvas: #0A0908;
+  --color-obsidian-surface: #141210;
+  --color-obsidian-elevated: #1D1A17;
+  --color-gold-metallic: #D4AF37;
+  --color-gold-champagne: #E8D5B5;
+  --color-burgundy-accent: #8B1E24;
+  --color-burgundy-deep: #5C1216;
+  --color-ivory-text: #F7F3EB;
+  --color-stone-muted: #B6ABA0;
+}
+
+/* Cinematic Preloader animations */
+@keyframes preloaderLogoGrow {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes preloaderShimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(180%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+/* Ken Burns slow cinema zoom for full-screen Hero */
+@keyframes kenBurnsZoom {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(-1.2%, -1%, 0);
+  }
+}
+
+/* Oriental Naqsh & Scroll Badge rotations */
+@keyframes naqshSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes naqshSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes naqshBreathe {
+  0%, 100% {
+    opacity: 0.38;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes naqshLineShimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  65%, 100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes scrollArrowPulse {
+  0%, 100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes buttonGoldSweep {
+  0% {
+    transform: translateX(-150%) skewX(-24deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-24deg);
+  }
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #071A15;
-    color: #F5F1E8;
+    background-color: #0A0908;
+    color: #F7F3EB;
     color-scheme: dark;
+    scroll-behavior: smooth;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
   }
 
-  /* Optical compensation for light typography on dark emerald surfaces */
+  /* Deep obsidian-charcoal background with 4% opacity golden Samarkand Girih SVG lattice & warm burgundy glow */
   body {
-    letter-spacing: 0.01em;
+    letter-spacing: 0.012em;
+    background-color: #0A0908;
+    background-image:
+      radial-gradient(ellipse 75% 45% at 50% 0%, rgba(139, 30, 36, 0.14), transparent 72%),
+      radial-gradient(ellipse 55% 40% at 92% 38%, rgba(212, 175, 55, 0.055), transparent 68%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none'%3E%3Cpath d='M60 6L73 47L114 60L73 73L60 114L47 73L6 60L47 47Z' stroke='%23D4AF37' stroke-opacity='0.04' stroke-width='0.9'/%3E%3Cpath d='M0 0L24 24M120 0L96 24M0 120L24 96M120 120L96 96' stroke='%23D4AF37' stroke-opacity='0.04' stroke-width='0.8'/%3E%3Crect x='34' y='34' width='52' height='52' stroke='%23D4AF37' stroke-opacity='0.035' stroke-width='0.75'/%3E%3Crect x='34' y='34' width='52' height='52' transform='rotate(45 60 60)' stroke='%23D4AF37' stroke-opacity='0.035' stroke-width='0.75'/%3E%3C/svg%3E");
+    background-attachment: fixed;
   }
 
-  /* Ensure native date/time picker icons stay legible on dark surfaces */
+  /* Native date/time picker icons legible in gold on charcoal */
   input[type="date"]::-webkit-calendar-picker-indicator,
   input[type="time"]::-webkit-calendar-picker-indicator {
-    filter: invert(0.85) sepia(0.35) saturate(2.5) hue-rotate(10deg);
+    filter: invert(0.84) sepia(0.45) saturate(2.4) hue-rotate(8deg);
     cursor: pointer;
   }
+}
+
+/* Preloader classes */
+.preloader-logo-grow {
+  animation: preloaderLogoGrow 1.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.preloader-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(232, 213, 181, 0.55) 45%,
+    rgba(255, 248, 224, 0.85) 50%,
+    rgba(212, 175, 55, 0.45) 55%,
+    transparent 100%
+  );
+  animation: preloaderShimmerSweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+  will-change: transform, opacity;
+}
+
+/* Ken Burns hero photo motion */
+.hero-ken-burns {
+  animation: kenBurnsZoom 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Rotating rosette & naqsh motion */
+.logo-rosette-spin {
+  animation: naqshSpinSlow 48s linear infinite;
+  will-change: transform;
+}
+
+.scroll-ring-spin {
+  animation: naqshSpinSlow 16s linear infinite;
+  will-change: transform;
+}
+
+.scroll-arrow-bounce {
+  animation: scrollArrowPulse 2.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.naqsh-spin-slow {
+  animation: naqshSpinSlow 76s linear infinite;
+  will-change: transform;
+}
+
+.naqsh-spin-reverse {
+  animation: naqshSpinReverse 58s linear infinite;
+  will-change: transform;
+}
+
+.naqsh-spin-medallion {
+  animation: naqshSpinSlow 30s linear infinite;
+  will-change: transform;
+}
+
+.naqsh-breathe {
+  animation: naqshBreathe 5s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.naqsh-shimmer-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 34%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(232, 213, 181, 0.75) 50%,
+    transparent 100%
+  );
+  animation: naqshLineShimmer 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Gold shimmer button sheen on hover & periodic subtle glint */
+.btn-gold-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gold-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  width: 44%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 250, 232, 0.45) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-24deg);
+  transition: none;
+}
+
+.btn-gold-shimmer:hover::after,
+.btn-gold-shimmer:focus-visible::after {
+  animation: buttonGoldSweep 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Smooth fade-up scroll reveal (compositor-only) */
+.reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-item.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .reveal-item {
+    opacity: 1;
+    transform: none;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

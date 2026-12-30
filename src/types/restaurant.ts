@@ -1,13 +1,17 @@
-export type Language = 'uz' | 'ru' | 'en';
+export type Language = 'uz' | 'ru' | 'en' | 'es' | 'zh';
 
 export type MenuCategoryId =
   | 'all'
-  | 'national'
-  | 'european'
-  | 'shashlik'
+  | 'cold_snacks'
   | 'salads'
-  | 'drinks'
-  | 'desserts';
+  | 'soups'
+  | 'mains'
+  | 'steaks'
+  | 'banquet'
+  | 'shashlik'
+  | 'sides_bread'
+  | 'desserts'
+  | 'drinks';
 
 export type DishCategoryId = Exclude<MenuCategoryId, 'all'>;
 
@@ -15,27 +19,24 @@ export interface LocalizedText {
   uz: string;
   ru: string;
   en: string;
+  es: string;
+  zh: string;
 }
 
 export type CulinaryArtworkKey =
   | 'plov'
   | 'manti'
   | 'lagman'
+  | 'soup'
   | 'steak'
-  | 'salmon'
-  | 'pasta'
+  | 'banquet'
   | 'shashlik'
-  | 'lyulya'
-  | 'chicken_grill'
-  | 'achichuk'
-  | 'caesar'
-  | 'greek'
+  | 'grill_veg'
+  | 'salad'
+  | 'cold_snack'
+  | 'bread'
   | 'tea'
-  | 'pomegranate'
-  | 'lemonade'
-  | 'baklava'
-  | 'chakchak'
-  | 'halva';
+  | 'dessert';
 
 export interface MenuItem {
   id: string;
@@ -48,6 +49,40 @@ export interface MenuItem {
   imagePosition?: string;
   artworkKey: CulinaryArtworkKey;
   signature?: boolean;
+}
+
+export type GalleryPerspective = 'all' | 'exterior' | 'interior' | 'guest_view';
+
+export interface GalleryPhoto {
+  id: string;
+  src: string;
+  perspective: Exclude<GalleryPerspective, 'all'>;
+  title: LocalizedText;
+  caption: LocalizedText;
+  featured?: boolean;
+}
+
+export interface GuestReview {
+  id: string;
+  author: string;
+  origin: string;
+  rating: number;
+  comment: string;
+  date: string;
+  lang: Language;
+}
+
+export interface ReviewFormValues {
+  author: string;
+  origin: string;
+  rating: number;
+  comment: string;
+}
+
+export interface ReviewValidationErrors {
+  author?: 'required' | 'too_short';
+  rating?: 'invalid_range';
+  comment?: 'required' | 'too_short';
 }
 
 export interface TableSelectionItem {

@@ -174,7 +174,14 @@ export default async function handler(req, res) {
   }
 
   const rawLang = typeof body.lang === 'string' ? body.lang : 'uz';
-  const lang = rawLang === 'ru' || rawLang === 'en' || rawLang === 'uz' ? rawLang : 'uz';
+  const lang =
+    rawLang === 'ru' ||
+    rawLang === 'en' ||
+    rawLang === 'es' ||
+    rawLang === 'zh' ||
+    rawLang === 'uz'
+      ? rawLang
+      : 'uz';
 
   const payload = {
     name: typeof body.name === 'string' ? body.name.slice(0, 120) : '',

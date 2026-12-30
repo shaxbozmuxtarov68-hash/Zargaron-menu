@@ -6,7 +6,7 @@ import type {
 } from '../types/restaurant';
 
 /**
- * Formats an integer UZS price with thin/regular space thousands separators.
+ * Formats an integer UZS price with space thousands separators.
  * Example: 85000 -> "85 000"
  */
 export function formatPriceUzs(amount: number): string {
@@ -15,9 +15,8 @@ export function formatPriceUzs(amount: number): string {
 }
 
 /**
- * Filters menu items by selected category and free-text query across names
- * and ingredients (matches both current language and other languages so
- * guests typing Latin/Cyrillic queries always find dishes).
+ * Filters menu items by selected category and free-text query across all 5 languages
+ * (UZ, RU, EN, ES, ZH) so guests typing in any script find dishes immediately.
  */
 export function filterMenuItems(
   items: MenuItem[],
@@ -40,9 +39,13 @@ export function filterMenuItems(
       item.name.uz,
       item.name.ru,
       item.name.en,
+      item.name.es,
+      item.name.zh,
       item.ingredients.uz,
       item.ingredients.ru,
       item.ingredients.en,
+      item.ingredients.es,
+      item.ingredients.zh,
     ]
       .join(' ')
       .toLowerCase();
@@ -109,6 +112,29 @@ export function calculateSelectionTotals(
     },
     { totalItems: 0, totalUzs: 0 },
   );
+}
+
+/**
+ * Computes exact guest receipt figures including the restaurant's 15% service charge.
+ */
+export function calculateReceiptBreakdown(
+  selection: TableSelectionItem[],
+  catalog: MenuItem[],
+  servicePercent = 15,
+): {
+  totalItems: number;
+  subtotalUzs: number;
+  serviceChargeUzs: number;
+  grandTotalUzs: number;
+} {
+  const { totalItems, totalUzs: subtotalUzs } = calculateSelectionTotals(selection, catalog);
+  const serviceChargeUzs = Math.round((subtotalUzs * servicePercent) / 100);
+  return {
+    totalItems,
+    subtotalUzs,
+    serviceChargeUzs,
+    grandTotalUzs: subtotalUzs + serviceChargeUzs,
+  };
 }
 
 export function buildSelectionNoteSummary(

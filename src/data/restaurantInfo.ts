@@ -1,35 +1,277 @@
-import type { LocalizedText } from '../types/restaurant';
+import type { GalleryPhoto, GuestReview, LocalizedText } from '../types/restaurant';
 
 export const RESTAURANT_INFO = {
   name: 'Zargaron Restaurant',
   shortName: 'Zargaron',
+  serviceChargePercent: 15,
+  logos: {
+    main: '/assets/zargaron-logo-transparent.png',
+    rosette: '/assets/zargaron-rosette-transparent.png',
+    crest: '/assets/zargaron-rosette-transparent.png',
+    fullEmblem: '/assets/zargaron-logo-transparent.png',
+  },
   city: {
     uz: 'Samarqand',
     ru: 'Самарканд',
     en: 'Samarkand',
+    es: 'Samarcanda',
+    zh: '撒马尔罕',
   } as LocalizedText,
   address: {
     uz: 'Samarqand, Bibi Xonim 1-berk ko‘chasi, 179V (Islom Karimov ko‘chasi, 10)',
     ru: 'Самарканд, 1-й тупик Биби-Ханум, 179В (ул. Ислама Каримова, 10)',
     en: 'Samarkand, 179V Bibi-Khanym 1st Lane (10 Islam Karimov Street)',
+    es: 'Samarcanda, 1.er callejón Bibi-Khanym, 179V (C/ Islam Karimov, 10)',
+    zh: '撒马尔罕，比比哈努姆1巷179V号（伊斯兰·卡里莫夫街10号）',
   } as LocalizedText,
   hoursMonSat: {
     uz: 'Dushanba–Shanba: 11:00–23:00',
     ru: 'Понедельник–Суббота: 11:00–23:00',
     en: 'Monday–Saturday: 11:00–23:00',
+    es: 'Lunes–Sábado: 11:00–23:00',
+    zh: '周一至周六：11:00–23:00',
   } as LocalizedText,
   hoursSun: {
     uz: 'Yakshanba: 11:00–22:00',
     ru: 'Воскресенье: 11:00–22:00',
     en: 'Sunday: 11:00–22:00',
+    es: 'Domingo: 11:00–22:00',
+    zh: '周日：11:00–22:00',
   } as LocalizedText,
   phoneDisplay: '+998 90 199 99 88',
   phoneHref: 'tel:+998901999988',
+  socials: {
+    instagramHandle: '@zargaron.restaurant',
+    instagramUrl: 'https://instagram.com/zargaron.restaurant',
+    telegramHandle: '@zargaron_restaurant',
+    telegramUrl: 'https://t.me/zargaron_restaurant',
+  },
   maps: {
     yandex:
       'https://yandex.uz/maps/?text=Zargaron%20Restaurant%20Samarqand%20Bibi%20Xonim%20179V',
     google:
       'https://www.google.com/maps/search/?api=1&query=Zargaron+Restaurant+Samarkand+10+Islam+Karimov+Street',
   },
-  heroImage: '/src/assets/images/hero_zargaron_samarkand_1798656494918.jpg',
+  heroImage: '/assets/aistudio/photo_2026-12-31_01-15-10_8f0aa8fa.jpg',
+  heroSecondaryImage: '/assets/aistudio/photo_2026-12-31_01-14-55_96323b7c.jpg',
 } as const;
+
+export const GALLERY_PHOTOS: GalleryPhoto[] = [
+  {
+    id: 'interior-panoramic-hall',
+    src: '/assets/aistudio/photo_2026-12-31_01-15-10_8f0aa8fa.jpg',
+    perspective: 'interior',
+    featured: true,
+    title: {
+      uz: '2-qavat panoramali zali',
+      ru: 'Панорамный зал 2-го этажа',
+      en: '2nd-Floor Panoramic Dining Hall',
+      es: 'Salón panorámico de la 2.ª planta',
+      zh: '二楼全景宴会厅',
+    },
+    caption: {
+      uz: 'Samarqand naqshli shift, ko‘k-tillarang bezak va derazadan Bibi Xonim gumbazi manzarasi',
+      ru: 'Резной самаркандский потолок, сине-золотой декор и вид на купол Биби-Ханум',
+      en: 'Carved Samarkand ceiling, royal sapphire linens, and direct view of Bibi-Khanym dome',
+      es: 'Techo tallado de Samarcanda, mantelería azul zafiro y vistas a la cúpula Bibi-Khanym',
+      zh: '精雕撒马尔罕穹顶装饰、宝石蓝餐桌布艺，窗外直望比比哈努姆清真寺圆顶',
+    },
+  },
+  {
+    id: 'exterior-night-facade',
+    src: '/assets/aistudio/photo_2026-12-31_01-14-55_96323b7c.jpg',
+    perspective: 'exterior',
+    featured: true,
+    title: {
+      uz: 'Kechki yoritilgan fasad va terasa',
+      ru: 'Вечерняя подсветка фасада и террасы',
+      en: 'Illuminated Evening Facade & Terrace',
+      es: 'Fachada iluminada y terraza nocturna',
+      zh: '夜景灯光立面与二楼露台',
+    },
+    caption: {
+      uz: 'Koshinkor arkalar, issiq oltin chiroqlar va ikkinchi qavatdagi ochiq ayvon',
+      ru: 'Мозаичные арки, тёплое золотое освещение и просторная терраса второго этажа',
+      en: 'Turquoise mosaic arches, warm golden lighting, and the glowing upper-floor terrace',
+      es: 'Arcos de mosaico turquesa, iluminación dorada cálida y terraza superior iluminada',
+      zh: '绿松石马赛克拱门、暖金色灯光与璀璨的二层观景露台',
+    },
+  },
+  {
+    id: 'guest-sunset-dome',
+    src: '/assets/aistudio/photo_2026-12-31_01-14-36_e6c491b4.jpg',
+    perspective: 'guest_view',
+    featured: true,
+    title: {
+      uz: 'Terasadan quyosh botishi manzarasi',
+      ru: 'Закат над куполом Биби-Ханум с террасы',
+      en: 'Sunset Over Bibi-Khanym Dome',
+      es: 'Atardecer sobre la cúpula Bibi-Khanym',
+      zh: '露台视角：比比哈努姆日落',
+    },
+    caption: {
+      uz: 'Mehmonlarimizning sevimli kechki manzarasi — tarixiy gumbaz ustida olovli quyosh botishi',
+      ru: 'Любимый вечерний вид наших гостей — золотой закат прямо над историческим куполом',
+      en: 'Our guests’ favorite golden-hour view right across from the historic Samarkand skyline',
+      es: 'La vista favorita de nuestros invitados al caer el sol sobre la silueta histórica',
+      zh: '宾客最爱的日落时刻——历史穹顶在金色晚霞中熠熠生辉',
+    },
+  },
+  {
+    id: 'exterior-evening-courtyard',
+    src: '/assets/aistudio/photo_2026-12-31_01-15-02_0b3d113b.jpg',
+    perspective: 'exterior',
+    title: {
+      uz: 'Tungi hovli va kirish maydoni',
+      ru: 'Вечерний дворик и входная группа',
+      en: 'Evening Courtyard & Entrance',
+      es: 'Patio nocturno y entrada principal',
+      zh: '夜色庭院与主入口',
+    },
+    caption: {
+      uz: 'Keng yoritilgan hovli, palma daraxtlari va oilaviy kechki ovqat uchun qulay muhit',
+      ru: 'Просторный освещённый дворик, пальмы и уютная атмосфера для вечернего ужина',
+      en: 'Spacious illuminated courtyard framed by palms and traditional Samarkand brickwork',
+      es: 'Amplio patio iluminado con palmeras y arquitectura tradicional de ladrillo',
+      zh: '宽敞明亮的庭院与棕榈树影，适合家庭与朋友晚宴聚会',
+    },
+  },
+  {
+    id: 'exterior-day-terrace',
+    src: '/assets/aistudio/photo_2026-12-31_01-15-21_6dab5217.jpg',
+    perspective: 'exterior',
+    title: {
+      uz: 'Kunduzgi 2 qavatli bino va shisha ayvon',
+      ru: 'Дневной фасад и панорамная стеклянная терраса',
+      en: 'Daytime Facade & Panoramic Glass Terrace',
+      es: 'Fachada diurna y terraza acristalada',
+      zh: '日间双层建筑与全景玻璃露台',
+    },
+    caption: {
+      uz: 'Moviy panoramali oynalar bilan jihozlangan 2-qavat zali hamda keng zina',
+      ru: 'Двухэтажное здание Zargaron с панорамным остеклением и удобным входом',
+      en: 'Two-story Zargaron facade featuring blue panoramic terrace glass and grand stairs',
+      es: 'Edificio de dos plantas con cristalera panorámica azul y escalera de acceso',
+      zh: '两层Zargaron建筑外观，配全景蓝色玻璃露台与宽阔阶梯',
+    },
+  },
+  {
+    id: 'exterior-bibi-portal',
+    src: '/assets/aistudio/photo_2026-12-31_01-15-17_4e108db9.jpg',
+    perspective: 'exterior',
+    title: {
+      uz: 'Bibi Xonim masjidi fonidagi kirish arkasi',
+      ru: 'Входной портал на фоне мечети Биби-Ханум',
+      en: 'Entrance Arch Facing Bibi-Khanym',
+      es: 'Arco de entrada frente a Bibi-Khanym',
+      zh: '背靠比比哈努姆清真寺的入口拱门',
+    },
+    caption: {
+      uz: 'Samarqandning eng mashhur obidasidan bir necha qadam masofada joylashgan kirish qismi',
+      ru: 'Вход в ресторан в нескольких шагах от главной жемчужины Самарканда',
+      en: 'Welcoming portal just steps away from Samarkand’s iconic turquoise mosque dome',
+      es: 'Acceso principal a pocos pasos de la icónica cúpula turquesa de Samarcanda',
+      zh: '距离撒马尔罕标志性绿松石清真寺圆顶仅数步之遥的迎宾大门',
+    },
+  },
+  {
+    id: 'guest-photozone-welcome',
+    src: '/assets/aistudio/photo_2026-12-31_01-15-06_4d44f188.jpg',
+    perspective: 'guest_view',
+    title: {
+      uz: 'Zargaron kirish fotozonasi',
+      ru: 'Фирменная фотозона у входа Zargaron',
+      en: 'Zargaron Signature Welcome Photozone',
+      es: 'Zona de fotos en la entrada de Zargaron',
+      zh: 'Zargaron 迎宾打卡墙',
+    },
+    caption: {
+      uz: 'Gullarga burkangan va kechki chiroqlar bilan bezatilgan esdalik suratlar burchagi',
+      ru: 'Украшенный цветами и огнями уголок для памятных фотографий гостей',
+      en: 'Floral-framed golden-lit backdrop where guests capture memories of Samarkand',
+      es: 'Rincón floral iluminado donde nuestros huéspedes capturan recuerdos de su visita',
+      zh: '鲜花与暖灯点缀的专属拍照区，记录您的撒马尔罕美好回忆',
+    },
+  },
+  {
+    id: 'guest-carved-doors',
+    src: '/assets/aistudio/photo_2026-12-31_01-14-51_b6241d17.jpg',
+    perspective: 'guest_view',
+    title: {
+      uz: 'O‘ymakor yog‘och darvoza va koshin bezaklari',
+      ru: 'Резные деревянные двери и самаркандская майолика',
+      en: 'Hand-Carved Doors & Samarkand Tilework',
+      es: 'Puertas talladas a mano y azulejos tradicionales',
+      zh: '手工木雕大门与传统蓝釉瓷砖',
+    },
+    caption: {
+      uz: 'Samarqand ustalari qo‘li bilan ishlangan sharqona yog‘och o‘ymakorligi va moviy naqshlar',
+      ru: 'Тонкая ручная резьба по дереву и синяя мозаика от самаркандских мастеров',
+      en: 'Intricate hand-carved timber doors framed by classic cobalt Samarkand tilework',
+      es: 'Puertas de madera tallada artesanalmente enmarcadas en cerámica azul de Samarcanda',
+      zh: '撒马尔罕匠人手雕木门与经典钴蓝釉面瓷砖相映成趣',
+    },
+  },
+  {
+    id: 'guest-silk-road-mural',
+    src: '/assets/aistudio/photo_2026-12-31_01-14-58_821c1611.jpg',
+    perspective: 'guest_view',
+    title: {
+      uz: 'Buyuk Ipak yo‘li hovli panno bezagi',
+      ru: 'Вечернее панно «Великий Шёлковый путь»',
+      en: 'Evening Silk Road Courtyard Mural',
+      es: 'Mural nocturno de la Ruta de la Seda',
+      zh: '丝绸之路夜景壁画庭院',
+    },
+    caption: {
+      uz: 'Karvonlar va Sharq me’morchiligi aks etgan tungi yoritilgan hovli devoriy surati',
+      ru: 'Атмосферная роспись каравана Великого Шёлкового пути в вечерней подсветке',
+      en: 'Illuminated Silk Road caravan artwork welcoming travelers from around the world',
+      es: 'Mural iluminado de caravanas de la Ruta de la Seda que da la bienvenida a viajeros',
+      zh: '灯光映照下的丝路驼队壁画，热情迎候来自世界各地的贵宾',
+    },
+  },
+];
+
+export const INITIAL_GUEST_REVIEWS: GuestReview[] = [
+  {
+    id: 'rev-1',
+    author: 'Dilnoza Karimova',
+    origin: 'Toshkent',
+    rating: 5,
+    comment:
+      'Ikkinchi qavatdagi panoramali zaldan Bibi Xonim gumbazi juda chiroyli ko‘rinadi. Samarqand oshi va qo‘y go‘shtli qozon kabob mazasi og‘izda qoladi, xizmat ko‘rsatish esa juda samimiy.',
+    date: '2026-12-18',
+    lang: 'uz',
+  },
+  {
+    id: 'rev-2',
+    author: 'Алексей Морозов',
+    origin: 'Москва',
+    rating: 5,
+    comment:
+      'Потрясающий ужин на закате! Заказывали стейк рибай, салат с хрустящими баклажанами и чизкейк Сан-Себастьян — всё подали горячим и очень красиво. Обязательно вернёмся в Zargaron.',
+    date: '2026-12-12',
+    lang: 'ru',
+  },
+  {
+    id: 'rev-3',
+    author: 'Carlos Mendoza',
+    origin: 'Madrid',
+    rating: 5,
+    comment:
+      'Una joya en Samarcanda. El menú QR en español nos ayudó muchísimo, el shashlik de cordero estaba espectacular y las vistas al atardecer desde la terraza son inolvidables.',
+    date: '2026-12-05',
+    lang: 'es',
+  },
+  {
+    id: 'rev-4',
+    author: 'Lin Wei (林伟)',
+    origin: 'Shanghai',
+    rating: 5,
+    comment:
+      '就在比比哈努姆清真寺旁边，二楼蓝色穹顶大厅非常大气。手抓饭、烤肉和焦糖巴斯克芝士蛋糕都很惊艳，中文菜单点餐非常方便！',
+    date: '2026-11-29',
+    lang: 'zh',
+  },
+];

@@ -9,6 +9,8 @@ import type {
   ReservationValidationErrors,
 } from '../types/restaurant';
 import { getTodayIsoDate, validateReservation } from '../utils/reservationLogic';
+import { CornerNaqshFiligree, SamarkandMandalaBackdrop } from './OrientalOrnaments';
+import { ScrollReveal } from './ScrollReveal';
 
 interface ReservationSectionProps {
   lang: Language;
@@ -142,40 +144,45 @@ export function ReservationSection({
     <section
       id="reservation"
       aria-labelledby="reservation-heading"
-      className="scroll-mt-20 border-t border-[#D4AF37]/15 py-16 sm:py-24"
+      className="relative scroll-mt-20 overflow-hidden border-t border-[#D4AF37]/15 py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <SamarkandMandalaBackdrop className="absolute -bottom-28 -left-24 hidden h-80 w-80 opacity-[0.07] lg:block" />
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left editorial column */}
-          <div className="flex flex-col justify-between lg:col-span-5">
+          <ScrollReveal className="flex flex-col justify-between lg:col-span-5">
             <div>
               <h2
                 id="reservation-heading"
-                className="font-display text-3xl font-semibold tracking-tight text-[#F5F1E8] sm:text-5xl"
+                className="font-display text-3xl font-semibold tracking-tight text-[#F7F3EB] sm:text-5xl"
                 style={{ textWrap: 'balance' }}
               >
                 {t.reservation.sectionTitle}
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[#B6C5BD] sm:text-base">
+              <p className="mt-4 text-sm leading-relaxed text-[#B6ABA0] sm:text-base">
                 {t.reservation.sectionSubtitle}
               </p>
 
-              <div className="mt-8 space-y-4 border-t border-[#D4AF37]/15 pt-6 text-sm">
+              <div className="mt-8 space-y-5 border-t border-[#D4AF37]/20 pt-6 text-sm">
                 <div>
-                  <p className="text-xs font-medium text-[#D4AF37]">{t.hero.hoursLabel}</p>
-                  <p className="mt-1 text-[#F5F1E8] tabular-nums">
+                  <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#D4AF37]">
+                    {t.hero.hoursLabel}
+                  </p>
+                  <p className="mt-1.5 text-[#F7F3EB] tabular-nums">
                     {RESTAURANT_INFO.hoursMonSat[lang]}
                   </p>
-                  <p className="text-[#B6C5BD] tabular-nums">
+                  <p className="text-[#B6ABA0] tabular-nums">
                     {RESTAURANT_INFO.hoursSun[lang]}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs font-medium text-[#D4AF37]">{t.hero.phoneLabel}</p>
+                  <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#D4AF37]">
+                    {t.hero.phoneLabel}
+                  </p>
                   <a
                     href={RESTAURANT_INFO.phoneHref}
-                    className="mt-1 inline-flex items-center gap-2 font-semibold text-[#F5F1E8] tabular-nums transition-colors hover:text-[#E5C86B]"
+                    className="mt-1.5 inline-flex items-center gap-2 font-semibold text-[#F7F3EB] tabular-nums transition-colors hover:text-[#E8D5B5]"
                   >
                     <Phone className="h-4 w-4 text-[#D4AF37]" aria-hidden="true" />
                     <span>{RESTAURANT_INFO.phoneDisplay}</span>
@@ -184,26 +191,33 @@ export function ReservationSection({
               </div>
             </div>
 
-            <p className="mt-8 border-t border-[#D4AF37]/15 pt-5 text-xs leading-relaxed text-[#9BB0A5]">
+            <p className="mt-8 border-t border-[#D4AF37]/20 pt-5 text-xs leading-relaxed text-[#9E9388]">
               {t.reservation.telegramNote}
             </p>
-          </div>
+          </ScrollReveal>
 
           {/* Right reservation form / confirmation card */}
-          <div className="lg:col-span-7">
-            <div className="rounded-xl border border-[#D4AF37]/20 bg-[#0D261F] p-6 sm:p-8">
+          <ScrollReveal delayMs={100} className="lg:col-span-7">
+            <div className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/28 bg-[#141210] p-6 shadow-2xl shadow-black/40 sm:p-8">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#8B1E24]/80 to-transparent"
+              />
+              <CornerNaqshFiligree />
               {confirmation ? (
                 <div data-testid="reservation-confirmation" className="space-y-6">
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2
-                      className="mt-0.5 h-6 w-6 shrink-0 text-[#D4AF37]"
-                      aria-hidden="true"
-                    />
+                  <div className="flex items-start gap-3.5">
+                    <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#8B1E24]/30">
+                      <CheckCircle2
+                        className="h-5 w-5 text-[#E8D5B5]"
+                        aria-hidden="true"
+                      />
+                    </span>
                     <div>
-                      <h3 className="font-display text-3xl font-semibold text-[#F5F1E8]">
+                      <h3 className="font-display text-3xl font-semibold text-[#F7F3EB]">
                         {t.reservation.confirmation.title}
                       </h3>
-                      <p className="mt-1 text-sm text-[#B6C5BD]">
+                      <p className="mt-1 text-sm text-[#B6ABA0]">
                         {confirmation.api.telegramDelivered
                           ? t.reservation.confirmation.sentViaTelegram
                           : t.reservation.confirmation.awaitingBotSetup}
@@ -211,36 +225,36 @@ export function ReservationSection({
                     </div>
                   </div>
 
-                  <dl className="grid grid-cols-1 gap-4 border-y border-[#D4AF37]/15 py-5 text-sm sm:grid-cols-2">
+                  <dl className="grid grid-cols-1 gap-4 border-y border-[#D4AF37]/20 py-5 text-sm sm:grid-cols-2">
                     <div>
-                      <dt className="text-xs text-[#D4AF37]">
+                      <dt className="text-xs tracking-[0.1em] uppercase text-[#D4AF37]">
                         {t.reservation.confirmation.referenceLabel}
                       </dt>
-                      <dd className="mt-1 font-semibold text-[#F5F1E8] tabular-nums">
+                      <dd className="mt-1 font-semibold text-[#F7F3EB] tabular-nums">
                         {confirmation.api.referenceCode}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-[#D4AF37]">
+                      <dt className="text-xs tracking-[0.1em] uppercase text-[#D4AF37]">
                         {t.reservation.confirmation.guestLabel}
                       </dt>
-                      <dd className="mt-1 font-medium text-[#F5F1E8]">
+                      <dd className="mt-1 font-medium text-[#F7F3EB]">
                         {confirmation.submitted.name}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-[#D4AF37]">
+                      <dt className="text-xs tracking-[0.1em] uppercase text-[#D4AF37]">
                         {t.reservation.confirmation.dateTimeLabel}
                       </dt>
-                      <dd className="mt-1 font-medium text-[#F5F1E8] tabular-nums">
+                      <dd className="mt-1 font-medium text-[#F7F3EB] tabular-nums">
                         {confirmation.submitted.date} · {confirmation.submitted.time}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-[#D4AF37]">
+                      <dt className="text-xs tracking-[0.1em] uppercase text-[#D4AF37]">
                         {t.reservation.confirmation.guestsCountLabel}
                       </dt>
-                      <dd className="mt-1 font-medium text-[#F5F1E8] tabular-nums">
+                      <dd className="mt-1 font-medium text-[#F7F3EB] tabular-nums">
                         {confirmation.submitted.guests} {t.reservation.guestsUnit}
                       </dd>
                     </div>
@@ -249,7 +263,7 @@ export function ReservationSection({
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex min-h-[46px] cursor-pointer items-center justify-center rounded-lg border border-[#D4AF37]/40 bg-[#071A15] px-5 py-2.5 text-sm font-semibold text-[#F5F1E8] transition-colors hover:border-[#D4AF37] hover:bg-[#13332A]"
+                    className="inline-flex min-h-[46px] cursor-pointer items-center justify-center rounded-lg border border-[#D4AF37]/45 bg-[#0A0908] px-5 py-2.5 text-sm font-semibold text-[#F7F3EB] transition-colors hover:border-[#D4AF37] hover:bg-[#8B1E24]/30"
                   >
                     {t.reservation.confirmation.newReservation}
                   </button>
@@ -260,7 +274,7 @@ export function ReservationSection({
                     <div>
                       <label
                         htmlFor="reserve-name"
-                        className="block text-sm font-medium text-[#E8E4DA]"
+                        className="block text-sm font-medium text-[#E8D5B5]"
                       >
                         {t.reservation.nameLabel}
                       </label>
@@ -277,7 +291,7 @@ export function ReservationSection({
                         }}
                         placeholder={t.reservation.namePlaceholder}
                         aria-invalid={Boolean(errorText.name)}
-                        className="mt-2 min-h-[46px] w-full rounded-lg border border-[#D4AF37]/25 bg-[#071A15] px-4 py-2.5 text-sm text-[#F5F1E8] placeholder:text-[#7E958A] focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30"
+                        className="mt-2 min-h-[46px] w-full rounded-lg border border-[#D4AF37]/25 bg-[#0A0908] px-4 py-2.5 text-sm text-[#F7F3EB] placeholder:text-[#7E746A] focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25"
                       />
                       {errorText.name && (
                         <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#F4B4B4]">
@@ -290,7 +304,7 @@ export function ReservationSection({
                     <div>
                       <label
                         htmlFor="reserve-phone"
-                        className="block text-sm font-medium text-[#E8E4DA]"
+                        className="block text-sm font-medium text-[#E8D5B5]"
                       >
                         {t.reservation.phoneLabel}
                       </label>
@@ -307,7 +321,7 @@ export function ReservationSection({
                         }}
                         placeholder={t.reservation.phonePlaceholder}
                         aria-invalid={Boolean(errorText.phone)}
-                        className="mt-2 min-h-[46px] w-full rounded-lg border border-[#D4AF37]/25 bg-[#071A15] px-4 py-2.5 text-sm text-[#F5F1E8] tabular-nums placeholder:text-[#7E958A] focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30"
+                        className="mt-2 min-h-[46px] w-full rounded-lg border border-[#D4AF37]/25 bg-[#0A0908] px-4 py-2.5 text-sm text-[#F7F3EB] tabular-nums placeholder:text-[#7E746A] focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25"
                       />
                       {errorText.phone && (
                         <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#F4B4B4]">
@@ -322,7 +336,7 @@ export function ReservationSection({
                     <div>
                       <label
                         htmlFor="reserve-date"
-                        className="block text-sm font-medium text-[#E8E4DA]"
+                        className="block text-sm font-medium text-[#E8D5B5]"
                       >
                         {t.reservation.dateLabel}
                       </label>
@@ -338,7 +352,7 @@ export function ReservationSection({
                           if (errors.date) setErrors((prev) => ({ ...prev, date: undefined }));
                         }}
                         aria-invalid={Boolean(errorText.date)}
-                        className="mt-2 min-h-[46px] w-full rounded-lg border border-[#D4AF37]/25 bg-[#071A15] px-3.5 py-2.5 text-sm text-[#F5F1E8] tabular-nums focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30"
+                        className="mt-2 min-h-[46px] w-full rounded-lg border border-[#D4AF37]/25 bg-[#0A0908] px-3.5 py-2.5 text-sm text-[#F7F3EB] tabular-nums focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25"
                       />
                       {errorText.date && (
                         <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#F4B4B4]">
@@ -351,7 +365,7 @@ export function ReservationSection({
                     <div>
                       <label
                         htmlFor="reserve-time"
-                        className="block text-sm font-medium text-[#E8E4DA]"
+                        className="block text-sm font-medium text-[#E8D5B5]"
                       >
                         {t.reservation.timeLabel}
                       </label>
@@ -368,7 +382,7 @@ export function ReservationSection({
                           if (errors.time) setErrors((prev) => ({ ...prev, time: undefined }));
                         }}
                         aria-invalid={Boolean(errorText.time)}
-                        className="mt-2 min-h-[46px] w-full rounded-lg border border-[#D4AF37]/25 bg-[#071A15] px-3.5 py-2.5 text-sm text-[#F5F1E8] tabular-nums focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30"
+                        className="mt-2 min-h-[46px] w-full rounded-lg border border-[#D4AF37]/25 bg-[#0A0908] px-3.5 py-2.5 text-sm text-[#F7F3EB] tabular-nums focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25"
                       />
                       {errorText.time && (
                         <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#F4B4B4]">
@@ -381,11 +395,11 @@ export function ReservationSection({
                     <div>
                       <label
                         htmlFor="reserve-guests"
-                        className="block text-sm font-medium text-[#E8E4DA]"
+                        className="block text-sm font-medium text-[#E8D5B5]"
                       >
                         {t.reservation.guestsLabel}
                       </label>
-                      <div className="mt-2 flex min-h-[46px] items-center justify-between rounded-lg border border-[#D4AF37]/25 bg-[#071A15] px-1.5">
+                      <div className="mt-2 flex min-h-[46px] items-center justify-between rounded-lg border border-[#D4AF37]/25 bg-[#0A0908] px-1.5">
                         <button
                           type="button"
                           onClick={() =>
@@ -395,7 +409,7 @@ export function ReservationSection({
                             }))
                           }
                           aria-label="Decrease guests"
-                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#F5F1E8] hover:bg-[#13332A]"
+                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#F7F3EB] transition-colors hover:bg-[#1D1A17]"
                         >
                           <Minus className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -413,7 +427,7 @@ export function ReservationSection({
                               guests: Number.isNaN(parsed) ? 1 : Math.min(30, Math.max(1, parsed)),
                             }));
                           }}
-                          className="w-14 bg-transparent text-center text-sm font-semibold text-[#F5F1E8] tabular-nums focus:outline-none"
+                          className="w-14 bg-transparent text-center text-sm font-semibold text-[#F7F3EB] tabular-nums focus:outline-none"
                         />
                         <button
                           type="button"
@@ -424,7 +438,7 @@ export function ReservationSection({
                             }))
                           }
                           aria-label="Increase guests"
-                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#F5F1E8] hover:bg-[#13332A]"
+                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#F7F3EB] transition-colors hover:bg-[#1D1A17]"
                         >
                           <Plus className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -441,7 +455,7 @@ export function ReservationSection({
                   <div>
                     <label
                       htmlFor="reserve-notes"
-                      className="block text-sm font-medium text-[#E8E4DA]"
+                      className="block text-sm font-medium text-[#E8D5B5]"
                     >
                       {t.reservation.notesLabel}
                     </label>
@@ -454,14 +468,14 @@ export function ReservationSection({
                         setValues((prev) => ({ ...prev, notes: event.target.value }))
                       }
                       placeholder={t.reservation.notesPlaceholder}
-                      className="mt-2 w-full rounded-lg border border-[#D4AF37]/25 bg-[#071A15] px-4 py-3 text-sm text-[#F5F1E8] placeholder:text-[#7E958A] focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30"
+                      className="mt-2 w-full rounded-lg border border-[#D4AF37]/25 bg-[#0A0908] px-4 py-3 text-sm text-[#F7F3EB] placeholder:text-[#7E746A] focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25"
                     />
                   </div>
 
                   {submitError && (
                     <div
                       role="alert"
-                      className="flex items-center gap-2 rounded-lg border border-[#E57373]/40 bg-[#3B1818]/60 px-4 py-3 text-sm text-[#F4B4B4]"
+                      className="flex items-center gap-2 rounded-lg border border-[#8B1E24]/80 bg-[#8B1E24]/25 px-4 py-3 text-sm text-[#F6C4C4]"
                     >
                       <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>{submitError}</span>
@@ -469,13 +483,13 @@ export function ReservationSection({
                   )}
 
                   <div className="flex flex-col justify-between gap-4 pt-2 sm:flex-row sm:items-center">
-                    <p className="text-xs text-[#9BB0A5] tabular-nums">
+                    <p className="text-xs text-[#9E9388] tabular-nums">
                       {t.reservation.hoursHint}
                     </p>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-7 py-3 text-sm font-semibold text-[#071A15] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#E5C86B] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C86B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D261F]"
+                      className="btn-gold-shimmer inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-7 py-3 text-sm font-semibold text-[#0A0908] whitespace-nowrap shrink-0 transition-all duration-200 hover:bg-[#E8D5B5] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8D5B5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141210]"
                     >
                       <Send className="h-4 w-4" aria-hidden="true" />
                       <span>
@@ -488,7 +502,7 @@ export function ReservationSection({
                 </form>
               )}
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>
