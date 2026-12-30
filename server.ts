@@ -3,13 +3,7 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Language, ReservationFormValues } from './src/types/restaurant.ts';
-import {
-  formatTelegramReservationMessage,
-  generateReservationRef,
-  validateReservation,
-} from './src/utils/reservationLogic.ts';
-import { sendTelegramMessage } from './src/server/telegramConfig.ts';
+import reservationsHandler from './api/reservations.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,59 +19,8 @@ async function startServer() {
     res.json({ ok: true, service: 'zargaron-restaurant' });
   });
 
-  app.post('/api/reservations', async (req, res) => {
-    const body = req.body as Record<string, unknown> | undefined;
-    if (!body || typeof body !== 'object') {
-      res.status(400).json({ ok: false, error: 'Invalid request payload' });
-      return;
-    }
-
-    const rawLang = typeof body.lang === 'string' ? body.lang : 'uz';
-    const lang: Language =
-      rawLang === 'ru' || rawLang === 'en' || rawLang === 'uz' ? rawLang : 'uz';
-
-    const payload: ReservationFormValues = {
-      name: typeof body.name === 'string' ? body.name.slice(0, 120) : '',
-      phone: typeof body.phone === 'string' ? body.phone.slice(0, 40) : '',
-      date: typeof body.date === 'string' ? body.date.slice(0, 20) : '',
-      time: typeof body.time === 'string' ? body.time.slice(0, 10) : '',
-      guests: typeof body.guests === 'number' ? body.guests : Number(body.guests),
-      notes: typeof body.notes === 'string' ? body.notes.slice(0, 600) : '',
-    };
-
-    const validationErrors = validateReservation(payload);
-    if (Object.keys(validationErrors).length > 0) {
-      res.status(400).json({
-        ok: false,
-        error: 'Validation failed',
-        validationErrors,
-      });
-      return;
-    }
-
-    const referenceCode = generateReservationRef();
-    const formattedMessage = formatTelegramReservationMessage(payload, referenceCode, lang);
-
-    try {
-      const telegramResult = await sendTelegramMessage(formattedMessage);
-
-      res.json({
-        ok: true,
-        referenceCode,
-        telegramDelivered: telegramResult.delivered,
-        mode: telegramResult.mode,
-        formattedMessage,
-        ...(telegramResult.errorMessage ? { warning: telegramResult.errorMessage } : {}),
-      });
-    } catch {
-      res.json({
-        ok: true,
-        referenceCode,
-        telegramDelivered: false,
-        mode: 'awaiting_bot_config',
-        formattedMessage,
-      });
-    }
+  app.all('/api/reservations', async (req, res) => {
+    await reservationsHandler(req, res);
   });
 
   if (!isProduction) {

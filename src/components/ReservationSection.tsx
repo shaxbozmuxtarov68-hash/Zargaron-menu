@@ -98,15 +98,17 @@ export function ReservationSection({
         }),
       });
 
-      const data = (await response.json()) as ReservationApiResponse & {
-        validationErrors?: ReservationValidationErrors;
-      };
+      const data = (await response.json().catch(() => null)) as
+        | (ReservationApiResponse & {
+            validationErrors?: ReservationValidationErrors;
+          })
+        | null;
 
-      if (!response.ok || !data.ok) {
-        if (data.validationErrors) {
+      if (!response.ok || !data?.ok) {
+        if (data?.validationErrors) {
           setErrors(data.validationErrors);
         } else {
-          setSubmitError(t.reservation.errors.serverError);
+          setSubmitError(data?.error || t.reservation.errors.serverError);
         }
         return;
       }

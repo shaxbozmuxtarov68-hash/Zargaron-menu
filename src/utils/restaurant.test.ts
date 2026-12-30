@@ -108,3 +108,81 @@ test('escapeTelegramHtml and formatTelegramReservationMessage neutralize HTML ta
   assert.ok(msg.includes('Bibi Xonim view &amp; tea'));
   assert.ok(msg.includes('ZRG-12345'));
 });
+
+test('Vercel serverless /api/reservations.js handler validates methods, payloads, and returns confirmation', async () => {
+  const { default: reservationsHandler } = await import('../../api/reservations.js');
+
+  const createMockRes = () => {
+    const headers: Record<string, string> = {};
+    let statusCode = 200;
+    let jsonBody: unknown = null;
+    const res = {
+      setHeader(name: string, value: string) {
+        headers[name] = value;
+      },
+      status(code: number) {
+        statusCode = code;
+        return res;
+      },
+      json(payload: unknown) {
+        jsonBody = payload;
+      },
+      end() {},
+      getResult() {
+        return { statusCode, jsonBody, headers };
+      },
+    };
+    return res;
+  };
+
+  // 1. Rejects non-POST methods with 405
+  const getRes = createMockRes();
+  await reservationsHandler({ method: 'GET' }, getRes);
+  assert.equal(getRes.getResult().statusCode, 405);
+
+  // 2. Rejects invalid payload with 400
+  const badRes = createMockRes();
+  await reservationsHandler({ method: 'POST', body: { name: '', phone: '' } }, badRes);
+  assert.equal(badRes.getResult().statusCode, 400);
+
+  // 3. Accepts valid POST payload (and stringified JSON body)
+  const prevToken = process.env.TELEGRAM_BOT_TOKEN;
+  const prevChat = process.env.TELEGRAM_CHAT_ID;
+  delete process.env.TELEGRAM_BOT_TOKEN;
+  delete process.env.TELEGRAM_CHAT_ID;
+
+  try {
+    const okRes = createMockRes();
+    await reservationsHandler(
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          name: 'Dilshod <VIP>',
+          phone: '+998 90 199 99 88',
+          date: '2026-12-31',
+          time: '19:30',
+          guests: 4,
+          notes: 'Terasa & choy',
+          lang: 'uz',
+        }),
+      },
+      okRes,
+    );
+
+    const result = okRes.getResult();
+    assert.equal(result.statusCode, 200);
+    const body = result.jsonBody as {
+      ok: boolean;
+      referenceCode: string;
+      mode: string;
+      formattedMessage: string;
+    };
+    assert.equal(body.ok, true);
+    assert.ok(body.referenceCode.startsWith('ZRG-'));
+    assert.equal(body.mode, 'awaiting_bot_config');
+    assert.ok(body.formattedMessage.includes('Dilshod &lt;VIP&gt;'));
+  } finally {
+    if (prevToken !== undefined) process.env.TELEGRAM_BOT_TOKEN = prevToken;
+    if (prevChat !== undefined) process.env.TELEGRAM_CHAT_ID = prevChat;
+  }
+});
