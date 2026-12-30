@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-emerald-canvas: #071A15;
+  --color-emerald-surface: #0D261F;
+  --color-emerald-elevated: #13332A;
+  --color-gold-accent: #D4AF37;
+  --color-gold-soft: #E5C86B;
+  --color-ivory-text: #F5F1E8;
+  --color-sage-muted: #B6C5BD;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #071A15;
+    color: #F5F1E8;
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  /* Optical compensation for light typography on dark emerald surfaces */
+  body {
+    letter-spacing: 0.01em;
+  }
+
+  /* Ensure native date/time picker icons stay legible on dark surfaces */
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.85) sepia(0.35) saturate(2.5) hue-rotate(10deg);
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Hide horizontal scrollbar on mobile category strip while keeping scrollability */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Zargaron Restaurant",
+  "description": "Samarqanddagi Zargaron restorani — rasmiy veb-sayt, ko‘p tilli QR-menyu va stol bron qilish tizimi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
