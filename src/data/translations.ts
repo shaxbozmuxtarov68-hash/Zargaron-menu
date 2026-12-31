@@ -2,65 +2,179 @@ import type {
   DishCategoryId,
   GalleryPerspective,
   Language,
-  MenuCategoryId,
+  MenuSectionGroupId,
 } from '../types/restaurant';
 
+export interface AboutStatItem {
+  value: string;
+  label: string;
+}
+
+export interface HallShowcaseItem {
+  id: string;
+  name: string;
+  capacity: string;
+  description: string;
+  image: string;
+}
+
+export interface PhilosophyPillar {
+  number: string;
+  title: string;
+  description: string;
+}
+
+export interface BanquetPackage {
+  id: string;
+  tier: string;
+  title: string;
+  guests: string;
+  priceHint: string;
+  description: string;
+  highlights: string[];
+}
+
 export interface TranslationBundle {
+  code: Language;
+  label: string;
+  nativeName: string;
+  currency: string;
   nav: {
+    home: string;
     menu: string;
+    about: string;
+    banquets: string;
     gallery: string;
-    reviews: string;
-    reserve: string;
-    location: string;
+    contacts: string;
     reserveCta: string;
+    favoritesLabel: string;
+    languageLabel: string;
+    mobileMenuOpen: string;
+    mobileMenuClose: string;
+    viewAllMenu: string;
   };
-  hero: {
+  menuGroups: Record<MenuSectionGroupId, string>;
+  dishBadges: Record<DishCategoryId, string>;
+  home: {
+    heroKicker: string;
+    heroTitleLeading: string;
+    heroTitleItalic: string;
+    heroTitleTrailing: string;
+    heroSubtitle: string;
+    reserveButton: string;
+    menuButton: string;
+    philosophyKicker: string;
+    philosophyTitleLeading: string;
+    philosophyTitleItalic: string;
+    philosophyBody1: string;
+    philosophyBody2: string;
+    philosophyLink: string;
+    signatureKicker: string;
+    signatureTitleLeading: string;
+    signatureTitleItalic: string;
+    signatureSubtitle: string;
+    signatureViewAll: string;
+    banquetKicker: string;
+    banquetTitleLeading: string;
+    banquetTitleItalic: string;
+    banquetSubtitle: string;
+    banquetButton: string;
+    reviewsKicker: string;
+    reviewsTitleLeading: string;
+    reviewsTitleItalic: string;
+    reviewsViewAll: string;
+  };
+  menuPage: {
     kicker: string;
-    headline: string;
-    subheadline: string;
-    exploreMenu: string;
-    reserveTable: string;
-    openQrMenu: string;
-    scrollDown: string;
-    addressLabel: string;
-    hoursLabel: string;
-    phoneLabel: string;
-    viewLabel: string;
-    viewValue: string;
-    emblemCaption: string;
-  };
-  menu: {
-    sectionTitle: string;
-    sectionSubtitle: string;
+    titleLeading: string;
+    titleItalic: string;
+    subtitle: string;
+    serviceNotice: string;
     searchPlaceholder: string;
     searchAria: string;
     clearSearch: string;
-    serviceNotice: string;
     dishesCount: (count: number) => string;
-    emptyTitle: string;
-    emptySubtitle: string;
-    resetFilters: string;
-    addToOrder: string;
-    currency: string;
     signatureLabel: string;
-    qrButton: string;
-    categories: Record<MenuCategoryId, string>;
+    addToFavorites: string;
+    removeFromFavorites: string;
+    emptyTitle: string;
+    emptyDescription: string;
+    resetFilters: string;
   };
-  categoryShort: Record<DishCategoryId, string>;
-  gallery: {
-    sectionTitle: string;
-    sectionSubtitle: string;
-    perspectives: Record<GalleryPerspective, string>;
+  favorites: {
+    title: string;
+    subtitle: string;
+    emptyTitle: string;
+    emptyDescription: string;
+    exploreMenu: string;
+    itemsCount: (count: number) => string;
+    subtotalLabel: string;
+    serviceChargeLabel: string;
+    estimatedTotalLabel: string;
+    infoNote: string;
+    reserveWithDishes: string;
+    clearAll: string;
+    removeItem: string;
+    closeDrawer: string;
+    notePrefix: string;
+  };
+  aboutPage: {
+    kicker: string;
+    titleLeading: string;
+    titleItalic: string;
+    subtitle: string;
+    storyKicker: string;
+    storyTitle: string;
+    storyParagraphs: string[];
+    stats: AboutStatItem[];
+    hallsKicker: string;
+    hallsTitleLeading: string;
+    hallsTitleItalic: string;
+    halls: HallShowcaseItem[];
+    kitchenKicker: string;
+    kitchenTitleLeading: string;
+    kitchenTitleItalic: string;
+    kitchenPillars: PhilosophyPillar[];
+    ctaTitle: string;
+    ctaReserve: string;
+    ctaMenu: string;
+  };
+  banquetsPage: {
+    kicker: string;
+    titleLeading: string;
+    titleItalic: string;
+    subtitle: string;
+    formatsKicker: string;
+    formatsTitleLeading: string;
+    formatsTitleItalic: string;
+    packages: BanquetPackage[];
+    tourKicker: string;
+    tourTitle: string;
+    tourDescription: string;
+    tourAdvantages: string[];
+    hallsKicker: string;
+    hallsTitle: string;
+    ctaTitle: string;
+    ctaSubtitle: string;
+    ctaButton: string;
+    prefillNote: string;
+  };
+  galleryPage: {
+    kicker: string;
+    titleLeading: string;
+    titleItalic: string;
+    subtitle: string;
+    photosCount: (count: number) => string;
+    filters: Record<GalleryPerspective, string>;
     openPhoto: string;
     closeLightbox: string;
     prevPhoto: string;
     nextPhoto: string;
-    photosCount: (count: number) => string;
-  };
-  reviews: {
-    sectionTitle: string;
-    sectionSubtitle: string;
-    averageLabel: string;
+    reviewsKicker: string;
+    reviewsTitleLeading: string;
+    reviewsTitleItalic: string;
+    reviewsSubtitle: string;
+    averageRatingLabel: string;
     reviewsCount: (count: number) => string;
     formTitle: string;
     formSubtitle: string;
@@ -69,55 +183,36 @@ export interface TranslationBundle {
     originLabel: string;
     originPlaceholder: string;
     ratingLabel: string;
+    starAria: (n: number) => string;
     commentLabel: string;
     commentPlaceholder: string;
     submitButton: string;
     successMessage: string;
-    starAria: (star: number) => string;
     errors: {
       authorRequired: string;
       authorTooShort: string;
-      ratingInvalid: string;
       commentRequired: string;
       commentTooShort: string;
     };
   };
-  selection: {
-    barTitle: string;
-    itemsLabel: (count: number) => string;
-    viewList: string;
-    drawerTitle: string;
-    drawerSubtitle: string;
-    emptyNote: string;
-    totalLabel: string;
-    subtotalLabel: string;
-    serviceChargeLabel: string;
-    grandTotalLabel: string;
-    serviceHint: string;
-    showToWaiter: string;
-    receiptTitle: string;
-    receiptSubtitle: string;
-    backToCart: string;
-    printReceipt: string;
-    attachToReservation: string;
-    clearAll: string;
-    close: string;
-  };
-  qrModal: {
-    title: string;
+  contactsPage: {
+    kicker: string;
+    titleLeading: string;
+    titleItalic: string;
     subtitle: string;
-    scanHint: string;
-    copyLink: string;
-    copied: string;
-    printCard: string;
-    close: string;
-  };
-  reservation: {
-    sectionTitle: string;
-    sectionSubtitle: string;
+    addressLabel: string;
+    phoneLabel: string;
+    hoursLabel: string;
+    socialsLabel: string;
+    mapsLabel: string;
+    yandexMaps: string;
+    googleMaps: string;
+    callNow: string;
+    formTitle: string;
+    formSubtitle: string;
     nameLabel: string;
     namePlaceholder: string;
-    phoneLabel: string;
+    phoneInputLabel: string;
     phonePlaceholder: string;
     dateLabel: string;
     timeLabel: string;
@@ -152,175 +247,347 @@ export interface TranslationBundle {
       newReservation: string;
     };
   };
-  location: {
-    sectionTitle: string;
-    sectionSubtitle: string;
-    addressTitle: string;
-    hoursTitle: string;
-    phoneTitle: string;
-    socialsTitle: string;
-    yandexMaps: string;
-    googleMaps: string;
-    callButton: string;
-    landmarkNote: string;
-    instagramLabel: string;
-    telegramLabel: string;
+  cookie: {
+    message: string;
+    agreementLink: string;
+    acceptButton: string;
+    modalTitle: string;
+    modalBody: string;
+    modalClose: string;
   };
   footer: {
     tagline: string;
-    rights: string;
+    navigationTitle: string;
+    contactsTitle: string;
+    copyright: string;
   };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationBundle> = {
   uz: {
+    code: 'uz',
+    label: 'UZ',
+    nativeName: 'O‘zbekcha',
+    currency: 'so‘m',
     nav: {
+      home: 'Bosh sahifa',
       menu: 'Menyu',
+      about: 'Biz haqimizda',
+      banquets: 'Banketlar',
       gallery: 'Galereya',
-      reviews: 'Sharhlar',
-      reserve: 'Bron qilish',
-      location: 'Manzil',
+      contacts: 'Aloqa',
       reserveCta: 'Stol bron qilish',
+      favoritesLabel: 'Sevimlilar',
+      languageLabel: 'Tilni tanlash',
+      mobileMenuOpen: 'Menyuni ochish',
+      mobileMenuClose: 'Menyuni yopish',
+      viewAllMenu: 'Barcha taomlar',
     },
-    hero: {
-      kicker: 'Samarqand · Bibi Xonim masjidi yonida',
-      headline: 'Samarqand mehmondo‘stligi va nafis Sharq taomlari',
-      subheadline:
-        'Bibi Xonim masjidi manzarali 2-qavat panoramali zali, an’anaviy o‘zbek va yevropa oshxonasi, ko‘p tilli QR-menyu hamda tezkor stol bron qilish.',
-      exploreMenu: 'Menyuni ko‘rish',
-      reserveTable: 'Stol bron qilish',
-      openQrMenu: 'QR-menyu',
-      scrollDown: 'SCROLL DOWN · PASTGA · ',
-      addressLabel: 'Manzil',
-      hoursLabel: 'Ish vaqti',
-      phoneLabel: 'Telefon',
-      viewLabel: 'Muhit',
-      viewValue: 'Bibi Xonim gumbaziga panoramali zal va terasa',
-      emblemCaption: 'Samarqand · Zargaron Restaurant',
+    menuGroups: {
+      all: 'Barchasi',
+      mains: 'Asosiy taomlar',
+      mangal: 'Shashlik va Mangallar',
+      salads_snacks: 'Salatlar va Gazaklar',
+      soups: 'Sho‘rvalar',
+      desserts: 'Desertlar',
+      bar_tea: 'Bar va Choylar',
+      breakfast: 'Nonushta',
     },
-    menu: {
-      sectionTitle: 'Rasmiy menyu',
-      sectionSubtitle:
-        'Barcha taomlar, vazn va aniq so‘mdagi narxlar. Taomlarni tanlab, stol broningizga biriktirishingiz mumkin.',
-      searchPlaceholder: 'Taom yoki tarkib bo‘yicha qidirish (masalan: osh, shashlik, steyk)...',
-      searchAria: 'Menyudan qidirish',
-      clearSearch: 'Qidiruvni tozalash',
-      serviceNotice: 'Xizmat ko‘rsatish haqi: 15%',
-      dishesCount: (count) => `${count} ta taom`,
-      emptyTitle: 'Mos taom topilmadi',
-      emptySubtitle: 'Boshqa kalit so‘z kiriting yoki barcha kategoriyalarni ko‘ring.',
-      resetFilters: 'Filtrni tiklash',
-      addToOrder: 'Tanlash',
-      currency: 'so‘m',
-      signatureLabel: 'Tavsiya',
-      qrButton: 'QR-menyu',
-      categories: {
-        all: 'Barchasi',
-        cold_snacks: 'Sovuq gazaklar',
-        salads: 'Salatlar',
-        soups: 'Sho‘rvalar',
-        mains: 'Asosiy taomlar',
-        steaks: 'Steyklar',
-        banquet: 'Banket menyusi',
-        shashlik: 'Shashliklar',
-        sides_bread: 'Garnir va non',
-        desserts: 'Desertlar',
-        drinks: 'Ichimliklar',
-      },
-    },
-    categoryShort: {
-      cold_snacks: 'Gazak',
+    dishBadges: {
+      cold_snacks: 'Sovuq gazak',
       salads: 'Salat',
       soups: 'Sho‘rva',
       mains: 'Asosiy taom',
       steaks: 'Steyk',
-      banquet: 'Banket (4–6 kishi)',
-      shashlik: 'Shashlik',
-      sides_bread: 'Garnir / Non',
+      banquet: 'Banket taomi',
+      shashlik: 'Mangal',
+      sides_bread: 'Garnir va non',
       desserts: 'Desert',
-      drinks: 'Ichimlik',
+      drinks: 'Bar va choy',
+      breakfast: 'Nonushta',
     },
-    gallery: {
-      sectionTitle: 'Restoran muhiti va galereya',
-      sectionSubtitle:
-        'Zargaron restoranining tashqi me’morchiligi, Samarqand naqshli panoramali zali va mehmonlarimiz nigohidagi manzaralar.',
-      perspectives: {
-        all: 'Barcha suratlar',
-        exterior: 'Tashqaridan',
-        interior: 'Ichkaridan',
-        guest_view: 'Mehmonlar nazaridan',
+    home: {
+      heroKicker: 'Samarqand · Bibi Xonim 1-berk ko‘chasi, 179V',
+      heroTitleLeading: 'Zargaron — Samarqandning',
+      heroTitleItalic: 'zamonaviy mehmondo‘stligi',
+      heroTitleTrailing: '',
+      heroSubtitle:
+        'Tarixiy Bibi Xonim masjidi yonida an’anaviy o‘zbek ta’mi, mangal san’ati va nafis Yevropa servisi uyg‘unlashgan restoran.',
+      reserveButton: 'Stol bron qilish',
+      menuButton: 'Menyuni ko‘rish',
+      philosophyKicker: 'Restoran falsafasi',
+      philosophyTitleLeading: 'An’anaviy Samarqand ta’mi va',
+      philosophyTitleItalic: 'zamonaviy servis uyg‘unligi',
+      philosophyBody1:
+        'Zargaron restoranida har bir taom Samarqandning asrlik oshpazlik an’analariga hurmat va bugungi yuksak restoran madaniyati bilan tayyorlanadi. Biz faqat saralangan halol go‘sht, mahalliy dehqon sabzavotlari va xushbo‘y sharqona ziravorlardan foydalanamiz.',
+      philosophyBody2:
+        'Ikkinchi qavatdagi panoramali zalimizdan Bibi Xonim gumbazi manzarasi ochiladi — bu yerda oilaviy kechki ovqatlar, muhim uchrashuvlar va Samarqand mehmonlari uchun unutilmas oqshomlar o‘tadi.',
+      philosophyLink: 'Batafsil',
+      signatureKicker: 'Oshpaz tavsiyasi',
+      signatureTitleLeading: 'Zargaronning',
+      signatureTitleItalic: 'eng sara taomlari',
+      signatureSubtitle:
+        'Mehmonlarimiz tomonidan eng ko‘p tanlanadigan milliy va mualliflik taomlari — yoqqanlarini Sevimlilarga saqlab qo‘ying.',
+      signatureViewAll: 'To‘liq menyuga o‘tish',
+      banquetKicker: 'Banketlar va turistik guruhlar',
+      banquetTitleLeading: 'Oilaviy tantanalar va',
+      banquetTitleItalic: 'Samarqand tur guruhlari',
+      banquetSubtitle:
+        '90 o‘ringacha bo‘lgan panoramali zal, alohida VIP xonalar, oldindan kelishilgan set-menyular hamda sayyohlik guruhlari uchun tezkor sinxron xizmat ko‘rsatish.',
+      banquetButton: 'Batafsil',
+      reviewsKicker: 'Mehmonlar fikri',
+      reviewsTitleLeading: 'Mehmonlarimiz',
+      reviewsTitleItalic: 'taassurotlari',
+      reviewsViewAll: 'Barcha sharhlar',
+    },
+    menuPage: {
+      kicker: 'Zargaron Oshxonasi',
+      titleLeading: 'Restoran',
+      titleItalic: 'menyusi',
+      subtitle:
+        'Taomlar tarkibi, vazni va so‘mdagi aniq narxlari bilan tanishing. O‘zingizga yoqqan taomlarni Sevimlilar ro‘yxatiga saqlab qo‘yishingiz mumkin.',
+      serviceNotice: 'Barcha narxlar so‘mda ko‘rsatilgan. Xizmat haqi — 15%.',
+      searchPlaceholder: 'Taom nomi yoki tarkibi bo‘yicha qidirish...',
+      searchAria: 'Menyudan qidirish',
+      clearSearch: 'Qidiruvni tozalash',
+      dishesCount: (count) => `${count} ta taom`,
+      signatureLabel: 'Oshpaz tavsiyasi',
+      addToFavorites: 'Sevimlilarga qo‘shish',
+      removeFromFavorites: 'Sevimlilardan olib tashlash',
+      emptyTitle: 'Mos taom topilmadi',
+      emptyDescription: 'Boshqa kalit so‘z kiriting yoki barcha toifalarni ko‘ring.',
+      resetFilters: 'Barcha taomlarni ko‘rsatish',
+    },
+    favorites: {
+      title: 'Sevimlilar',
+      subtitle: 'O‘zingiz tanlab qo‘ygan taomlar ro‘yxati',
+      emptyTitle: 'Sevimlilar ro‘yxati hozircha bo‘sh',
+      emptyDescription:
+        'Menyudan yoqqan taomlaringizdagi yurakcha tugmasini bosing — ularni shu yerda saqlab, stol bron qilishda biriktirishingiz mumkin.',
+      exploreMenu: 'Menyuni ko‘rish',
+      itemsCount: (count) => `${count} ta taom`,
+      subtotalLabel: 'Taomlar yig‘indisi',
+      serviceChargeLabel: 'Xizmat haqi (15%)',
+      estimatedTotalLabel: 'Taxminiy jami',
+      infoNote: 'Hisob-kitob faqat ma’lumot uchun ko‘rsatilgan.',
+      reserveWithDishes: 'Ushbu taomlar bilan stol bron qilish',
+      clearAll: 'Ro‘yxatni tozalash',
+      removeItem: 'O‘chirish',
+      closeDrawer: 'Yopish',
+      notePrefix: 'Tanlangan taomlar:',
+    },
+    aboutPage: {
+      kicker: 'Biz haqimizda',
+      titleLeading: 'Samarqand ruhi va',
+      titleItalic: 'dasturxon madaniyati',
+      subtitle:
+        'Zargaron — tarixiy merosga hurmat, halol mahsulotlar sifati va zamonaviy mehmondo‘stlik standartlari uchrashadigan maskan.',
+      storyKicker: 'Tariximiz va tajribamiz',
+      storyTitle: 'Bibi Xonim etagida yaratilgan nafis dasturxon',
+      storyParagraphs: [
+        'Zargaron restorani Samarqandning qadimiy yuragi — Bibi Xonim masjidi va Islom Karimov ko‘chasiga tutash maskanda mehmonlarni qabul qiladi. Bizning maqsadimiz birinchi kundan boshlab aniq bo‘lgan: shahrimiz aholisi va dunyoning turli burchaklaridan keladigan sayyohlarga chinakam Samarqand ta’mini osoyishta, tartibli va yuqori darajadagi muhitda taqdim etish.',
+        'Restoranimiz me’morchiligi mahalliy ustalar tomonidan ishlangan yog‘och o‘ymakorligi, koshin naqshlar hamda keng panoramali zamonaviy yechimlarni birlashtiradi. Bu yerda shovqin-suron emas, balki iliq yorug‘lik, sifatli dasturxon va samimiy xizmat ustuvor.',
+        'Oshpazlar jamoamiz an’anaviy Samarqand to‘y oshi, sopol ko‘zacha sho‘rvalari va ko‘mir mangal shashliklari bilan bir qatorda, marmar mol go‘shtidan steyklar va mualliflik desertlarini ham mukammal me’yorda tayyorlaydi.',
+      ],
+      stats: [
+        { value: '12+', label: 'Yillik mehmondo‘stlik tajribasi' },
+        { value: '100%', label: 'Halol va saralangan mahsulotlar' },
+        { value: '85+', label: 'Milliy va Yevropa taomlari' },
+        { value: '4.9', label: 'Mehmonlar o‘rtacha bahosi' },
+      ],
+      hallsKicker: 'Zallarimiz',
+      hallsTitleLeading: 'Har bir uchrashuv uchun',
+      hallsTitleItalic: 'mos makon',
+      halls: [
+        {
+          id: 'main-hall',
+          name: '2-qavat panoramali zali',
+          capacity: '90 o‘ringacha',
+          description:
+            'Samarqand naqshli baland shift, keng panoramali oynalar va Bibi Xonim gumbaziga ochiluvchi asosiy tantanali zal.',
+          image: '/assets/aistudio/photo_2026-12-31_01-15-10_8f0aa8fa.jpg',
+        },
+        {
+          id: 'vip-rooms',
+          name: 'VIP xonalar',
+          capacity: '12 – 24 kishi',
+          description:
+            'Ishbilarmonlik muzokaralari, oilaviy davralar va maxsus mehmonlar uchun sokin, alohida xizmat ko‘rsatiladigan xonalar.',
+          image: '/assets/aistudio/photo_2026-12-31_01-14-51_b6241d17.jpg',
+        },
+        {
+          id: 'summer-terrace',
+          name: 'Yozgi terassa va hovli',
+          capacity: '60 o‘ringacha',
+          description:
+            'Kechki salqinlik, palma daraxtlari, iliq chiroqlar va tarixiy gumbaz ustida quyosh botishini kuzatish uchun ochiq ayvon.',
+          image: '/assets/aistudio/photo_2026-12-31_01-14-36_e6c491b4.jpg',
+        },
+      ],
+      kitchenKicker: 'Oshxona falsafasi',
+      kitchenTitleLeading: 'Ta’m ortidagi',
+      kitchenTitleItalic: 'uch tamoyil',
+      kitchenPillars: [
+        {
+          number: '01',
+          title: 'Halol va yangi mahsulotlar',
+          description:
+            'Har tong saralab olinadigan halol go‘sht, Samarqand bog‘larining mavsumiy sabzavot-mevalari va ishonchli dehqon mahsulotlari.',
+        },
+        {
+          number: '02',
+          title: 'Cho‘g‘ va qozon mahorati',
+          description:
+            'Haqiqiy mevali daraxt ko‘mirida pishiriladigan shashliklar, past olovda dimlangan qo‘y go‘shti va Samarqand qozon oshining asl uslubi.',
+        },
+        {
+          number: '03',
+          title: 'E’tiborli mehmondo‘stlik',
+          description:
+            'O‘zbek, rus, ingliz va boshqa tillarda erkin muloqot qiluvchi jamoa, shoshmasdan, ammo aniq vaqtida xizmat ko‘rsatish madaniyati.',
+        },
+      ],
+      ctaTitle: 'Zargaron dasturxonida sizni kutamiz',
+      ctaReserve: 'Stol bron qilish',
+      ctaMenu: 'Menyuni ko‘rish',
+    },
+    banquetsPage: {
+      kicker: 'Banketlar va turistik guruhlar',
+      titleLeading: 'Tantanali kechalar va',
+      titleItalic: 'guruhlar qabuli',
+      subtitle:
+        'Oilaviy marosimlar, tug‘ilgan kunlar, korporativ kechki ovqatlar hamda Samarqandga tashrif buyuruvchi xalqaro turistik guruhlar uchun mukammal tashkilotchilik.',
+      formatsKicker: 'Set-menyular va takliflar',
+      formatsTitleLeading: 'Tadbir formatiga mos',
+      formatsTitleItalic: 'dasturxon yechimlari',
+      packages: [
+        {
+          id: 'pkg-family',
+          tier: '01 · Oilaviy va tug‘ilgan kunlar',
+          title: 'Samarqand tantanali dasturxoni',
+          guests: '15 – 90 mehmon',
+          priceHint: 'Kelishilgan set-menyu',
+          description:
+            'Yubileylar, oilaviy bayramlar va yaqinlar davrasi uchun boy sovuq gazaklar, milliy taomlar va katta banket laganlari.',
+          highlights: [
+            'Go‘shtli, pishloqli va mevali assorti dasturxoni',
+            'Tandirda pishirilgan qo‘zichoq oyoqlari yoki Asado',
+            'Ko‘mir mangal shashliklari va Samarqand patirlari',
+            'Shaxsiy banket koordinatori va zal bezagi',
+          ],
+        },
+        {
+          id: 'pkg-corporate',
+          tier: '02 · Biznes va korporativ',
+          title: 'VIP uchrashuv va biznes kechki ovqati',
+          guests: '10 – 40 mehmon',
+          priceHint: 'Individual menyu',
+          description:
+            'Hamkorlar va rasmiy delegatsiyalar uchun alohida VIP xona, mualliflik steyklari, tinch muhit va yuqori protokollik servis.',
+          highlights: [
+            'Alohida yopiq VIP xona yoki panoramali zona',
+            'Marmar Ribay va T-bon steyklari tanlovi',
+            'Oldindan kelishilgan taom tortish jadvali',
+            'Hisob-kitob va korporativ hujjatlar qulayligi',
+          ],
+        },
+        {
+          id: 'pkg-tour',
+          tier: '03 · Sayyohlik agentliklari',
+          title: 'Turistik guruhlar uchun set-menyu',
+          guests: '10 – 100 sayyoh',
+          priceHint: 'Tezkor tushlik / kechki ovqat',
+          description:
+            'Bibi Xonim masjidi yonida joylashganimiz sababli ekskursiya yo‘nalishiga ideal tushadi. Guruh kelishi bilan issiq taomlar bir vaqtda tortiladi.',
+          highlights: [
+            '45–60 daqiqalik ekskursiya grafigiga to‘liq mos sinxron servis',
+            '5 tilda menyu (UZ / RU / EN / ES / ZH) va vegetarian tanlovlar',
+            'Samarqand oshi, somsa, ko‘zacha sho‘rva va milliy salatlar seti',
+            'Gid va haydovchilar uchun alohida qulay sharoitlar',
+          ],
+        },
+      ],
+      tourKicker: 'Tur operatorlar va gidlar uchun',
+      tourTitle: 'Samarqand marshrutidagi eng qulay bekat',
+      tourDescription:
+        'Bibi Xonim masjididan bir necha qadam narida joylashgan Zargaron restorani bir vaqtning o‘zida 100 nafargacha mehmonni qabul qila oladi. Oldindan band qilinganda stollar to‘liq bezatilgan, salat va choylar tayyor holda kutib oladi.',
+      tourAdvantages: [
+        'Bibi Xonim va Siyob bozori yo‘nalishidan piyoda 2 daqiqa',
+        'Halol, vegetarian va allergiyasiz muqobil set-menyular',
+        'Kattta zallar, konditsioner va qulay sanuzellar',
+        'Telegram orqali tezkor kelishuv va zaxiralash',
+      ],
+      hallsKicker: 'Zallar sig‘imi',
+      hallsTitle: 'Tadbirlar uchun zallarimiz',
+      ctaTitle: 'Banket yoki tur guruhini rejalashtiryapsizmi?',
+      ctaSubtitle:
+        'Sana, mehmonlar soni va istaklaringizni yuboring — administratorimiz siz bilan bog‘lanib, mos set-menyu taklif etadi.',
+      ctaButton: 'Banket / Guruh uchun ariza qoldirish',
+      prefillNote: 'Banket / Turistik guruh uchun ariza: ',
+    },
+    galleryPage: {
+      kicker: 'Galereya va sharhlar',
+      titleLeading: 'Zargaron muhiti',
+      titleItalic: 'suratlarda',
+      subtitle:
+        'Restoranimiz interyeri, kechki fasadi, mualliflik taomlari va mehmonlarimiz nigohidagi Samarqand manzaralari.',
+      photosCount: (count) => `${count} ta surat`,
+      filters: {
+        all: 'Barchasi',
+        interior: 'Interyer',
+        exterior: 'Tashqi ko‘rinish',
+        dishes: 'Taomlar',
+        guest_view: 'Mehmonlar',
       },
       openPhoto: 'Suratni kattalashtirib ko‘rish',
       closeLightbox: 'Yopish',
       prevPhoto: 'Oldingi surat',
       nextPhoto: 'Keyingi surat',
-      photosCount: (count) => `${count} ta surat`,
-    },
-    reviews: {
-      sectionTitle: 'Mehmonlarimiz sharhlari',
-      sectionSubtitle:
-        'Samarqand aholisi va dunyo bo‘ylab tashrif buyurgan mehmonlarning taassurotlari. O‘z fikringizni ham qoldiring.',
-      averageLabel: 'O‘rtacha baho',
+      reviewsKicker: 'Mehmonlar fikri',
+      reviewsTitleLeading: 'Mehmonlarimiz',
+      reviewsTitleItalic: 'otzivlari',
+      reviewsSubtitle:
+        'Samarqand aholisi va dunyo bo‘ylab kelgan mehmonlarning samimiy fikrlari. O‘z taassurotingizni ham qoldiring.',
+      averageRatingLabel: 'O‘rtacha baho',
       reviewsCount: (count) => `${count} ta sharh`,
       formTitle: 'Sharh qoldirish',
-      formSubtitle: 'Taomlar, xizmat va muhit haqidagi taassurotlaringiz biz uchun muhim.',
+      formSubtitle: 'Taomlar, xizmat va muhit haqidagi fikringiz biz uchun qadrli.',
       authorLabel: 'Ismingiz',
       authorPlaceholder: 'Masalan, Madina Karimova',
       originLabel: 'Shahar yoki mamlakat (ixtiyoriy)',
       originPlaceholder: 'Masalan, Samarqand',
       ratingLabel: 'Bahoyingiz',
-      commentLabel: 'Sharhingiz',
-      commentPlaceholder: 'Taomlar, xizmat va restoran muhiti haqida yozing...',
+      starAria: (n) => `${n} ball (5 dan)`,
+      commentLabel: 'Izohingiz',
+      commentPlaceholder: 'Taomlar, servis va restoran muhiti haqida yozing...',
       submitButton: 'Sharhni joylash',
       successMessage: 'Rahmat! Sharhingiz muvaffaqiyatli qo‘shildi.',
-      starAria: (star) => `${star} ball (5 dan)`,
       errors: {
         authorRequired: 'Iltimos, ismingizni kiriting.',
         authorTooShort: 'Ism kamida 2 ta harfdan iborat bo‘lishi kerak.',
-        ratingInvalid: '1 dan 5 gacha baho tanlang.',
-        commentRequired: 'Iltimos, sharhingizni yozing.',
-        commentTooShort: 'Sharh kamida 10 ta belgidan iborat bo‘lishi kerak.',
+        commentRequired: 'Iltimos, fikringizni yozing.',
+        commentTooShort: 'Sharh matni kamida 10 ta belgidan iborat bo‘lishi kerak.',
       },
     },
-    selection: {
-      barTitle: 'Tanlangan taomlar',
-      itemsLabel: (count) => `${count} ta pozitsiya`,
-      viewList: 'Ro‘yxatni ko‘rish',
-      drawerTitle: 'Stol uchun tanlangan taomlar',
-      drawerSubtitle:
-        'Ofitsiantga ko‘rsatishingiz yoki stol bron qilish izohiga biriktirishingiz mumkin.',
-      emptyNote: 'Hozircha taom tanlanmagan.',
-      totalLabel: 'Jami (15% bilan)',
-      subtotalLabel: 'Taomlar summasi',
-      serviceChargeLabel: 'Xizmat haqi (15%)',
-      grandTotalLabel: 'Jami to‘lov',
-      serviceHint: '15% xizmat haqi kiritilgan',
-      showToWaiter: 'Ofitsiantga ko‘rsatish',
-      receiptTitle: 'Buyurtma cheki',
-      receiptSubtitle: 'Ushbu ekranni ofitsiantga ko‘rsating — buyurtmangiz darhol oshxonaga uzatiladi.',
-      backToCart: 'Savatchaga qaytish',
-      printReceipt: 'Chekni chop etish',
-      attachToReservation: 'Stol broniga biriktirish',
-      clearAll: 'Tozalash',
-      close: 'Yopish',
-    },
-    qrModal: {
-      title: 'Zargaron QR-menyu',
+    contactsPage: {
+      kicker: 'Aloqa va bron qilish',
+      titleLeading: 'Biz bilan bog‘laning va',
+      titleItalic: 'stol bron qiling',
       subtitle:
-        'Mehmonlar telefon kamerasi orqali ushbu kodni skanerlab, 5 tildagi menyuni darhol ochishi mumkin.',
-      scanHint: 'Skanerlash yoki havolani nusxalash',
-      copyLink: 'Havolani nusxalash',
-      copied: 'Nusxalandi',
-      printCard: 'Chop etish',
-      close: 'Yopish',
-    },
-    reservation: {
-      sectionTitle: 'Stol bron qilish',
-      sectionSubtitle:
-        'Sana, vaqt va mehmonlar sonini kiriting — so‘rovingiz to‘g‘ridan-to‘g‘ri Zargaron administratorining Telegram botiga yuboriladi.',
+        'Samarqandning tarixiy markazida sizni kutamiz. Onlayn bron so‘rovingiz to‘g‘ridan-to‘g‘ri Zargaron administratorining Telegram botiga yetkaziladi.',
+      addressLabel: 'Manzil',
+      phoneLabel: 'Telefon',
+      hoursLabel: 'Ish vaqti',
+      socialsLabel: 'Ijtimoiy tarmoqlar',
+      mapsLabel: 'Xaritada ko‘rish',
+      yandexMaps: 'Yandex Maps',
+      googleMaps: 'Google Maps',
+      callNow: 'Qo‘ng‘iroq qilish',
+      formTitle: 'Stol bron qilish',
+      formSubtitle: 'Sana, vaqt va mehmonlar sonini kiriting — administrator tasdiqlash uchun bog‘lanadi.',
       nameLabel: 'Ismingiz',
       namePlaceholder: 'Masalan, Azizbek Rahimov',
-      phoneLabel: 'Telefon raqamingiz',
+      phoneInputLabel: 'Telefon raqamingiz',
       phonePlaceholder: '+998 90 123 45 67',
       dateLabel: 'Sana',
       timeLabel: 'Vaqt',
@@ -328,634 +595,1156 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       guestsUnit: 'kishi',
       notesLabel: 'Izoh (ixtiyoriy)',
       notesPlaceholder: 'Masalan: 2-qavat panoramali zal, oilaviy kechki ovqat...',
-      hoursHint: 'Ish vaqti: Du–Sha 11:00–23:00 · Ya 11:00–22:00',
+      hoursHint: 'Ish vaqti: Har kuni 11:00–23:00 (Yakshanba 22:00 gacha)',
       submitButton: 'Bron qilish',
       submittingButton: 'Yuborilmoqda...',
       telegramNote:
-        'Administrator tasdiqlashi uchun aloqa raqamingiz to‘g‘ri kiritilganiga ishonch hosil qiling.',
+        'Bron so‘rovi Zargaron administratorining Telegram botiga yuboriladi. Aloqa raqamingiz to‘g‘riligini tekshiring.',
       errors: {
         nameRequired: 'Iltimos, ismingizni kiriting.',
         nameTooShort: 'Ism kamida 2 ta harfdan iborat bo‘lishi kerak.',
-        phoneRequired: 'Iltimos, telefon raqamingizni kiriting.',
+        phoneRequired: 'Telefon raqamingizni kiriting.',
         phoneInvalid: 'To‘g‘ri telefon raqamini kiriting (masalan, +998 90 199 99 88).',
         dateRequired: 'Sanani tanlang.',
         datePast: 'O‘tgan sanani tanlab bo‘lmaydi.',
         timeRequired: 'Vaqtni tanlang.',
-        timeOutsideHours: 'Tanlangan vaqt ish vaqtidan tashqarida (Du–Sha 11:00–23:00, Ya 11:00–22:00).',
+        timeOutsideHours: 'Bron vaqti ish soatlariga mos kelishi kerak (Du–Sha 11:00–23:00, Ya 11:00–22:00).',
         guestsInvalid: 'Mehmonlar soni 1 dan 30 gacha bo‘lishi kerak.',
-        serverError: 'So‘rov yuborishda xatolik yuz berdi. Qayta urinib ko‘ring yoki qo‘ng‘iroq qiling.',
+        serverError: 'So‘rovni yuborishda xatolik yuz berdi. Iltimos, qayta urinib ko‘ring yoki +998 90 199 99 88 raqamiga qo‘ng‘iroq qiling.',
       },
       confirmation: {
         title: 'Bron so‘rovingiz qabul qilindi',
         referenceLabel: 'Bron raqami',
         guestLabel: 'Mehmon',
         dateTimeLabel: 'Sana va vaqt',
-        guestsCountLabel: 'Mehmonlar soni',
-        sentViaTelegram: 'So‘rov Telegram orqali Zargaron administratoriga muvaffaqiyatli yuborildi.',
+        guestsCountLabel: 'Mehmonlar',
+        sentViaTelegram: 'Ma’lumotlar Zargaron administratorining Telegram botiga muvaffaqiyatli yuborildi.',
         awaitingBotSetup:
-          'So‘rov qabul qilindi. Telegram bot tokeni sozlangach, xabarlar avtomatik ravishda administratorga yetib boradi.',
-        newReservation: 'Yangi bron yaratish',
+          'So‘rovingiz ro‘yxatga olindi. Tezkor tasdiqlash uchun +998 90 199 99 88 raqamiga qo‘ng‘iroq qilishingiz mumkin.',
+        newReservation: 'Yangi bron yuborish',
       },
     },
-    location: {
-      sectionTitle: 'Joylashuv va ijtimoiy tarmoqlar',
-      sectionSubtitle:
-        'Samarqandning qoq markazida, Bibi Xonim masjidi yaqinida joylashganmiz. Yangiliklarimizni Instagram va Telegramda kuzating.',
-      addressTitle: 'Manzil',
-      hoursTitle: 'Ish vaqti',
-      phoneTitle: 'Aloqa va tezkor bron',
-      socialsTitle: 'Ijtimoiy tarmoqlar',
-      yandexMaps: 'Yandex Xaritalar',
-      googleMaps: 'Google Xaritalar',
-      callButton: 'Qo‘ng‘iroq qilish',
-      landmarkNote: 'Mo‘ljal: Bibi Xonim masjidi va Islom Karimov ko‘chasi, 10',
-      instagramLabel: 'Instagram',
-      telegramLabel: 'Telegram',
+    cookie: {
+      message:
+        'Sayt cookie fayllaridan foydalanadi. Saytdan foydalanishda davom etish orqali siz shaxsiy ma’lumotlarni qayta ishlashga rozilik bildirasiz.',
+      agreementLink: 'Foydalanuvchi kelishuvi',
+      acceptButton: 'ROZIMAN',
+      modalTitle: 'Foydalanuvchi kelishuvi va Cookie siyosati',
+      modalBody:
+        'Zargaron Restaurant veb-sayti sizning tanlangan tilingiz, Sevimlilar ro‘yxatingiz va sahifa qulayligini saqlash uchun cookie hamda brauzer xotirasidan (localStorage) foydalanadi. Stol bron qilishda kiritilgan ism va telefon raqami faqat broningizni tasdiqlash maqsadida restoran administratoriga yuboriladi va uchinchi shaxslarga berilmaydi.',
+      modalClose: 'Tushunarli',
     },
     footer: {
-      tagline: 'Samarqand · Milliy va Yevropa oshxonasi · Rasmiy QR-menyu',
-      rights: 'Zargaron Restaurant. Barcha huquqlar himoyalangan.',
+      tagline: 'Samarqandning tarixiy markazida milliy va Yevropa oshxonasi.',
+      navigationTitle: 'Sahifalar',
+      contactsTitle: 'Aloqa',
+      copyright: '© 2026 Zargaron Restaurant Samarkand. Barcha huquqlar himoyalangan.',
     },
   },
+
   ru: {
+    code: 'ru',
+    label: 'RU',
+    nativeName: 'Русский',
+    currency: 'сум',
     nav: {
+      home: 'Главная',
       menu: 'Меню',
+      about: 'О нас',
+      banquets: 'Банкеты',
       gallery: 'Галерея',
-      reviews: 'Отзывы',
-      reserve: 'Бронь',
-      location: 'Контакты',
-      reserveCta: 'Забронировать',
+      contacts: 'Контакты',
+      reserveCta: 'Забронировать стол',
+      favoritesLabel: 'Избранное',
+      languageLabel: 'Выбор языка',
+      mobileMenuOpen: 'Открыть меню',
+      mobileMenuClose: 'Закрыть меню',
+      viewAllMenu: 'Всё меню',
     },
-    hero: {
-      kicker: 'Самарканд · Рядом с мечетью Биби-Ханум',
-      headline: 'Восточное гостеприимство в самом сердце Самарканда',
-      subheadline:
-        'Панорамный зал 2-го этажа с видом на Биби-Ханум, традиционная узбекская и европейская кухня, интерактивное QR-меню на 5 языках и мгновенное бронирование.',
-      exploreMenu: 'Смотреть меню',
-      reserveTable: 'Забронировать стол',
-      openQrMenu: 'QR-меню',
-      scrollDown: 'SCROLL DOWN · ВНИЗ · ',
-      addressLabel: 'Адрес',
-      hoursLabel: 'Часы работы',
-      phoneLabel: 'Телефон',
-      viewLabel: 'Атмосфера',
-      viewValue: 'Панорамный зал и терраса с видом на Биби-Ханум',
-      emblemCaption: 'Самарканд · Zargaron Restaurant',
+    menuGroups: {
+      all: 'Все разделы',
+      mains: 'Основное',
+      mangal: 'Мангал',
+      salads_snacks: 'Салаты и закуски',
+      soups: 'Супы',
+      desserts: 'Десерты',
+      bar_tea: 'Бар и Чай',
+      breakfast: 'Завтраки',
     },
-    menu: {
-      sectionTitle: 'Официальное меню',
-      sectionSubtitle:
-        'Полное меню ресторана Zargaron с точными ценами в сумах. Добавьте блюда в список, чтобы прикрепить их к бронированию.',
-      searchPlaceholder: 'Поиск по блюду или составу (например: плов, шашлык, стейк)...',
-      searchAria: 'Поиск по меню',
-      clearSearch: 'Очистить поиск',
-      serviceNotice: 'Обслуживание: 15%',
-      dishesCount: (count) => `${count} блюд`,
-      emptyTitle: 'Блюда не найдены',
-      emptySubtitle: 'Попробуйте другое название или сбросьте выбранные фильтры.',
-      resetFilters: 'Сбросить фильтры',
-      addToOrder: 'Выбрать',
-      currency: 'сум',
-      signatureLabel: 'Хит',
-      qrButton: 'QR-меню',
-      categories: {
-        all: 'Все',
-        cold_snacks: 'Холодные закуски',
-        salads: 'Салаты',
-        soups: 'Супы',
-        mains: 'Вторые блюда',
-        steaks: 'Стейки',
-        banquet: 'Банкетное меню',
-        shashlik: 'Шашлык',
-        sides_bread: 'Гарниры и хлеб',
-        desserts: 'Десерты',
-        drinks: 'Напитки',
-      },
-    },
-    categoryShort: {
+    dishBadges: {
       cold_snacks: 'Закуска',
       salads: 'Салат',
       soups: 'Суп',
-      mains: 'Горячее',
+      mains: 'Основное',
       steaks: 'Стейк',
-      banquet: 'Банкет (4–6 перс.)',
-      shashlik: 'Шашлык',
-      sides_bread: 'Гарнир / Хлеб',
+      banquet: 'Банкетное',
+      shashlik: 'Мангал',
+      sides_bread: 'Гарнир и хлеб',
       desserts: 'Десерт',
-      drinks: 'Напиток',
+      drinks: 'Бар и чай',
+      breakfast: 'Завтрак',
     },
-    gallery: {
-      sectionTitle: 'Галерея ресторана',
-      sectionSubtitle:
-        'Посмотрите на Zargaron снаружи, изнутри панорамного зала и глазами наших гостей на закате.',
-      perspectives: {
-        all: 'Все фото',
-        exterior: 'Снаружи',
-        interior: 'Внутри',
-        guest_view: 'Глазами гостей',
+    home: {
+      heroKicker: 'Самарканд · 1-й тупик Биби-Ханум, 179В',
+      heroTitleLeading: 'Zargaron — современное',
+      heroTitleItalic: 'гостеприимство Самарканда',
+      heroTitleTrailing: '',
+      heroSubtitle:
+        'Ресторан рядом с мечетью Биби-Ханум, где подлинные традиции узбекской кухни и искусство мангала сочетаются с высоким европейским сервисом.',
+      reserveButton: 'Забронировать стол',
+      menuButton: 'Смотреть меню',
+      philosophyKicker: 'Философия ресторана',
+      philosophyTitleLeading: 'Традиционный вкус Самарканда и',
+      philosophyTitleItalic: 'современный сервис',
+      philosophyBody1:
+        'В Zargaron каждое блюдо создаётся с уважением к вековой самаркандской гастрономии и стандартам современной высокой кухни. Мы работаем исключительно с отборным халяльным мясом, фермерскими овощами и ароматными пряностями Востока.',
+      philosophyBody2:
+        'Из панорамного зала второго этажа открывается вид на величественный купол Биби-Ханум — идеальная атмосфера для семейных ужинов, деловых встреч и незабываемых вечеров в Самарканде.',
+      philosophyLink: 'Подробнее',
+      signatureKicker: 'Рекомендация шефа',
+      signatureTitleLeading: 'Фирменные блюда',
+      signatureTitleItalic: 'Zargaron',
+      signatureSubtitle:
+        'Четыре знаковых блюда нашего меню — сохраняйте понравившиеся позиции в Избранное.',
+      signatureViewAll: 'Перейти к полному меню',
+      banquetKicker: 'Банкеты и туристические группы',
+      banquetTitleLeading: 'Торжества и приём',
+      banquetTitleItalic: 'туристических групп',
+      banquetSubtitle:
+        'Панорамный зал до 90 персон, уединённые VIP-комнаты, продуманные сет-меню и синхронная подача для туристических групп Самарканда.',
+      banquetButton: 'Подробнее',
+      reviewsKicker: 'Отзывы гостей',
+      reviewsTitleLeading: 'Впечатления',
+      reviewsTitleItalic: 'наших гостей',
+      reviewsViewAll: 'Все отзывы',
+    },
+    menuPage: {
+      kicker: 'Кухня Zargaron',
+      titleLeading: 'Меню',
+      titleItalic: 'ресторана',
+      subtitle:
+        'Познакомьтесь со всеми блюдами, составом и ценами. Сохраняйте понравившиеся позиции в Избранное, чтобы обсудить выбор с официантом или прикрепить к брони.',
+      serviceNotice: 'Все цены указаны в сумах. Сервисный сбор — 15%.',
+      searchPlaceholder: 'Поиск по названию блюда или ингредиентам...',
+      searchAria: 'Поиск по меню',
+      clearSearch: 'Очистить поиск',
+      dishesCount: (count) => `${count} блюд`,
+      signatureLabel: 'Выбор шефа',
+      addToFavorites: 'Добавить в избранное',
+      removeFromFavorites: 'Убрать из избранного',
+      emptyTitle: 'Блюда не найдены',
+      emptyDescription: 'Попробуйте другой запрос или выберите другой раздел меню.',
+      resetFilters: 'Показать все блюда',
+    },
+    favorites: {
+      title: 'Избранное',
+      subtitle: 'Сохранённые вами блюда',
+      emptyTitle: 'Список избранного пока пуст',
+      emptyDescription:
+        'Отмечайте понравившиеся блюда в меню сердечком — они сохранятся здесь, и вы сможете прикрепить их к бронированию стола.',
+      exploreMenu: 'Перейти в меню',
+      itemsCount: (count) => `${count} поз.`,
+      subtotalLabel: 'Сумма выбранных блюд',
+      serviceChargeLabel: 'Сервисный сбор (15%)',
+      estimatedTotalLabel: 'Ориентировочно итого',
+      infoNote: 'Расчёт носит информационный характер.',
+      reserveWithDishes: 'Забронировать стол с этими блюдами',
+      clearAll: 'Очистить список',
+      removeItem: 'Удалить',
+      closeDrawer: 'Закрыть',
+      notePrefix: 'Избранные блюда:',
+    },
+    aboutPage: {
+      kicker: 'О ресторане',
+      titleLeading: 'Дух Самарканда и',
+      titleItalic: 'культура дастархана',
+      subtitle:
+        'Zargaron — место, где бережное отношение к историческому наследию встречается с безупречным качеством продуктов и современным сервисом.',
+      storyKicker: 'История и опыт',
+      storyTitle: 'Изысканное гостеприимство у подножия Биби-Ханум',
+      storyParagraphs: [
+        'Ресторан Zargaron расположен в историческом сердце Самарканда — в нескольких шагах от мечети Биби-Ханум и улицы Ислама Каримова. С первого дня мы ставили перед собой ясную цель: подарить жителям города и гостям со всего мира подлинный вкус самаркандской кухни в спокойной, благородной атмосфере.',
+        'В интерьере соединились ручная резьба по дереву самаркандских мастеров, традиционные мозаичные орнаменты и светлые панорамные пространства. Здесь царят тёплый свет, безупречная сервировка и искреннее внимание к каждому гостю.',
+        'Команда наших поваров одинаково виртуозно готовит классический самаркандский плов, наваристые супы в глиняных горшочках и сочный шашлык на углях, а также стейки из мраморной говядины и авторские десерты.',
+      ],
+      stats: [
+        { value: '12+', label: 'Лет гастрономического опыта' },
+        { value: '100%', label: 'Халяльные отборные продукты' },
+        { value: '85+', label: 'Национальных и европейских блюд' },
+        { value: '4.9', label: 'Средняя оценка гостей' },
+      ],
+      hallsKicker: 'Наши залы',
+      hallsTitleLeading: 'Пространство для',
+      hallsTitleItalic: 'любого события',
+      halls: [
+        {
+          id: 'main-hall',
+          name: 'Панорамный зал 2-го этажа',
+          capacity: 'До 90 гостей',
+          description:
+            'Просторный зал с резным самаркандским потолком, панорамными окнами и прямым видом на купол мечети Биби-Ханум.',
+          image: '/assets/aistudio/photo_2026-12-31_01-15-10_8f0aa8fa.jpg',
+        },
+        {
+          id: 'vip-rooms',
+          name: 'VIP-комнаты',
+          capacity: '12 – 24 гостя',
+          description:
+            'Уединённые залы с индивидуальным обслуживанием для деловых переговоров, семейных торжеств и почётных гостей.',
+          image: '/assets/aistudio/photo_2026-12-31_01-14-51_b6241d17.jpg',
+        },
+        {
+          id: 'summer-terrace',
+          name: 'Летняя терраса и дворик',
+          capacity: 'До 60 гостей',
+          description:
+            'Открытая терраса и благоустроенный дворик с вечерней подсветкой для ужинов на свежем воздухе на закате.',
+          image: '/assets/aistudio/photo_2026-12-31_01-14-36_e6c491b4.jpg',
+        },
+      ],
+      kitchenKicker: 'Философия кухни',
+      kitchenTitleLeading: 'Три принципа',
+      kitchenTitleItalic: 'нашей кухни',
+      kitchenPillars: [
+        {
+          number: '01',
+          title: '100% Халяль и свежесть',
+          description:
+            'Ежедневные поставки отборного халяльного мяса, свежих сезонных овощей и фруктов из лучших садов Самарканда.',
+        },
+        {
+          number: '02',
+          title: 'Секреты огня и казана',
+          description:
+            'Приготовление шашлыков на настоящих фруктовых углях, медленное томление в чугунном казане и авторские соусы.',
+        },
+        {
+          number: '03',
+          title: 'Внимательный сервис',
+          description:
+            'Персонал, свободно владеющий узбекским, русским и английским языками, — тактичность, точность и тёплое радушие.',
+        },
+      ],
+      ctaTitle: 'Будем рады видеть вас в Zargaron',
+      ctaReserve: 'Забронировать стол',
+      ctaMenu: 'Смотреть меню',
+    },
+    banquetsPage: {
+      kicker: 'Банкеты и туристические группы',
+      titleLeading: 'Торжества и приём',
+      titleItalic: 'гостей Самарканда',
+      subtitle:
+        'Семейные праздники, дни рождения, корпоративные ужины и организованный приём туристических групп с индивидуальным сет-меню.',
+      formatsKicker: 'Форматы и сет-меню',
+      formatsTitleLeading: 'Решения под формат',
+      formatsTitleItalic: 'вашего мероприятия',
+      packages: [
+        {
+          id: 'pkg-family',
+          tier: '01 · Семейные торжества и юбилеи',
+          title: 'Праздничный дастархан Zargaron',
+          guests: '15 – 90 гостей',
+          priceHint: 'Индивидуальный расчёт',
+          description:
+            'Щедрая подача холодных закусок, фирменные банкетные блюда в стол и уютная атмосфера для ваших близких.',
+          highlights: [
+            'Мясное, сырное и фруктовое ассорти в стол',
+            'Запечённая баранья нога или томлёные рёбра Асадо',
+            'Ассорти шашлыков с мангала и горячие самаркандские лепёшки',
+            'Персональный координатор банкета и торжественная сервировка',
+          ],
+        },
+        {
+          id: 'pkg-corporate',
+          tier: '02 · Деловые встречи и корпоративы',
+          title: 'Деловой и VIP-ужин',
+          guests: '10 – 40 гостей',
+          priceHint: 'Персональное меню',
+          description:
+            'Безупречный протокол, приватные VIP-залы, коллекция стейков и выверенная подача блюд без суеты.',
+          highlights: [
+            'Закрытая VIP-комната или выделенная зона панорамного зала',
+            'Стейки Рибай, Ти-бон и авторские горячие блюда',
+            'Чёткий тайминг подачи курсов по вашему сценарию',
+            'Удобные условия для корпоративных клиентов',
+          ],
+        },
+        {
+          id: 'pkg-tour',
+          tier: '03 · Туроператорам и гидам',
+          title: 'Сет-меню для туристических групп',
+          guests: '10 – 100 туристов',
+          priceHint: 'Оперативный обед / ужин',
+          description:
+            'Идеальное расположение у мечети Биби-Ханум и отработанная кухня позволяют накормить группу горячими национальными блюдами точно по расписанию.',
+          highlights: [
+            'Синхронная подача в рамках 45–60 минутной остановки',
+            'Меню на 5 языках (UZ / RU / EN / ES / ZH) и вегетарианские сеты',
+            'Самаркандский плов, шурпа, самса, свежие салаты и зелёный чай',
+            'Специальные условия для гидов и туроператоров',
+          ],
+        },
+      ],
+      tourKicker: 'Для туроператоров и гидов',
+      tourTitle: 'Удобнейшая точка на маршруте по Самарканду',
+      tourDescription:
+        'Всего в двух минутах пешком от Биби-Ханум и Сиабского базара ресторан Zargaron комфортно принимает группы до 100 человек. К приходу гостей столы уже накрыты, а горячие блюда подаются без ожидания.',
+      tourAdvantages: [
+        '2 минуты пешком от мечети Биби-Ханум и Сиабского базара',
+        'Халяль, вегетарианские и индивидуальные сеты по запросу',
+        'Просторные залы с климат-контролем и панорамными видами',
+        'Быстрое согласование заявки через Telegram-администратора',
+      ],
+      hallsKicker: 'Вместимость залов',
+      hallsTitle: 'Наши площадки для банкетов',
+      ctaTitle: 'Планируете банкет или приезд группы?',
+      ctaSubtitle:
+        'Оставьте заявку с датой и количеством гостей — наш администратор свяжется с вами и подготовит оптимальное предложение.',
+      ctaButton: 'Оставить заявку на банкет / группу',
+      prefillNote: 'Заявка на банкет / туристическую группу: ',
+    },
+    galleryPage: {
+      kicker: 'Галерея и отзывы',
+      titleLeading: 'Атмосфера Zargaron',
+      titleItalic: 'в деталях',
+      subtitle:
+        'Интерьеры панорамного зала, вечерний фасад, авторские блюда и виды Самарканда глазами наших гостей.',
+      photosCount: (count) => `${count} фото`,
+      filters: {
+        all: 'Все',
+        interior: 'Интерьер',
+        exterior: 'Экстерьер',
+        dishes: 'Блюда',
+        guest_view: 'Гости',
       },
-      openPhoto: 'Открыть фото в полном размере',
+      openPhoto: 'Открыть фото на весь экран',
       closeLightbox: 'Закрыть',
       prevPhoto: 'Предыдущее фото',
       nextPhoto: 'Следующее фото',
-      photosCount: (count) => `${count} фото`,
-    },
-    reviews: {
-      sectionTitle: 'Отзывы гостей',
-      sectionSubtitle:
-        'Впечатления жителей Самарканда и путешественников со всего мира. Будем рады и вашему отзыву.',
-      averageLabel: 'Средняя оценка',
+      reviewsKicker: 'Отзывы гостей',
+      reviewsTitleLeading: 'Отзывы',
+      reviewsTitleItalic: 'о ресторане',
+      reviewsSubtitle:
+        'Искренние впечатления жителей Самарканда и путешественников со всего мира. Поделитесь и своим мнением.',
+      averageRatingLabel: 'Средняя оценка',
       reviewsCount: (count) => `${count} отзывов`,
       formTitle: 'Оставить отзыв',
-      formSubtitle: 'Поделитесь впечатлениями о кухне, сервисе и атмосфере Zargaron.',
+      formSubtitle: 'Нам важно ваше мнение о кухне, атмосфере и сервисе.',
       authorLabel: 'Ваше имя',
-      authorPlaceholder: 'Например, Алексей Смирнов',
+      authorPlaceholder: 'Например, Елена Соколова',
       originLabel: 'Город или страна (необязательно)',
-      originPlaceholder: 'Например, Самарканд',
+      originPlaceholder: 'Например, Москва',
       ratingLabel: 'Ваша оценка',
+      starAria: (n) => `${n} из 5`,
       commentLabel: 'Ваш отзыв',
-      commentPlaceholder: 'Расскажите о понравившихся блюдах и обслуживании...',
+      commentPlaceholder: 'Расскажите о блюдах, атмосфере и обслуживании...',
       submitButton: 'Опубликовать отзыв',
-      successMessage: 'Спасибо! Ваш отзыв успешно опубликован.',
-      starAria: (star) => `${star} из 5 звёзд`,
+      successMessage: 'Спасибо! Ваш отзыв опубликован.',
       errors: {
         authorRequired: 'Пожалуйста, укажите ваше имя.',
         authorTooShort: 'Имя должно содержать минимум 2 символа.',
-        ratingInvalid: 'Выберите оценку от 1 до 5.',
         commentRequired: 'Пожалуйста, напишите текст отзыва.',
         commentTooShort: 'Отзыв должен содержать минимум 10 символов.',
       },
     },
-    selection: {
-      barTitle: 'Выбранные блюда',
-      itemsLabel: (count) => `${count} поз.`,
-      viewList: 'Открыть список',
-      drawerTitle: 'Ваш выбор блюд',
-      drawerSubtitle:
-        'Покажите список официанту или добавьте его в комментарий к бронированию стола.',
-      emptyNote: 'Вы ещё не выбрали блюда.',
-      totalLabel: 'Итого (с 15%)',
-      subtotalLabel: 'Сумма блюд',
-      serviceChargeLabel: 'Обслуживание (15%)',
-      grandTotalLabel: 'К оплате',
-      serviceHint: 'Включая 15% за обслуживание',
-      showToWaiter: 'Показать официанту',
-      receiptTitle: 'Чек для официанта',
-      receiptSubtitle: 'Покажите этот экран официанту для быстрого оформления вашего заказа.',
-      backToCart: 'Вернуться в корзину',
-      printReceipt: 'Печать чека',
-      attachToReservation: 'Добавить к брони стола',
-      clearAll: 'Очистить',
-      close: 'Закрыть',
-    },
-    qrModal: {
-      title: 'QR-меню Zargaron',
+    contactsPage: {
+      kicker: 'Контакты и бронирование',
+      titleLeading: 'Свяжитесь с нами и',
+      titleItalic: 'забронируйте стол',
       subtitle:
-        'Отсканируйте код камерой смартфона, чтобы открыть официальное меню на 5 языках прямо за столом.',
-      scanHint: 'Наведите камеру или скопируйте ссылку',
-      copyLink: 'Копировать ссылку',
-      copied: 'Скопировано',
-      printCard: 'Печать',
-      close: 'Закрыть',
-    },
-    reservation: {
-      sectionTitle: 'Бронирование стола',
-      sectionSubtitle:
-        'Выберите дату, время и количество гостей — заявка мгновенно отправляется администратору в Telegram.',
+        'Ждём вас в историческом центре Самарканда. Заявка на бронь мгновенно отправляется в Telegram администратору ресторана.',
+      addressLabel: 'Адрес',
+      phoneLabel: 'Телефон',
+      hoursLabel: 'Часы работы',
+      socialsLabel: 'Социальные сети',
+      mapsLabel: 'Как добраться',
+      yandexMaps: 'Яндекс Карты',
+      googleMaps: 'Google Карты',
+      callNow: 'Позвонить',
+      formTitle: 'Бронирование стола',
+      formSubtitle: 'Укажите дату, время и число гостей — администратор подтвердит бронь.',
       nameLabel: 'Ваше имя',
-      namePlaceholder: 'Например, Тимур Каримов',
-      phoneLabel: 'Номер телефона',
+      namePlaceholder: 'Например, Тимур Алимов',
+      phoneInputLabel: 'Номер телефона',
       phonePlaceholder: '+998 90 123 45 67',
       dateLabel: 'Дата',
       timeLabel: 'Время',
-      guestsLabel: 'Гостей',
-      guestsUnit: 'чел.',
+      guestsLabel: 'Количество гостей',
+      guestsUnit: 'гостей',
       notesLabel: 'Пожелания (необязательно)',
       notesPlaceholder: 'Например: панорамный зал 2-го этажа, семейный ужин...',
-      hoursHint: 'Часы работы: Пн–Сб 11:00–23:00 · Вс 11:00–22:00',
-      submitButton: 'Забронировать стол',
+      hoursHint: 'Часы работы: ежедневно 11:00–23:00 (вс до 22:00)',
+      submitButton: 'Забронировать',
       submittingButton: 'Отправка...',
       telegramNote:
-        'Укажите актуальный номер телефона, чтобы администратор оперативно подтвердил бронь.',
+        'Заявка поступает напрямую в Telegram-бот администратора Zargaron. Пожалуйста, проверьте номер телефона.',
       errors: {
-        nameRequired: 'Пожалуйста, укажите ваше имя.',
+        nameRequired: 'Пожалуйста, введите ваше имя.',
         nameTooShort: 'Имя должно содержать минимум 2 символа.',
-        phoneRequired: 'Укажите номер телефона.',
-        phoneInvalid: 'Введите корректный номер (например, +998 90 199 99 88).',
-        dateRequired: 'Выберите дату визита.',
+        phoneRequired: 'Введите номер телефона.',
+        phoneInvalid: 'Введите корректный номер телефона (например, +998 90 199 99 88).',
+        dateRequired: 'Выберите дату.',
         datePast: 'Нельзя выбрать прошедшую дату.',
-        timeRequired: 'Выберите время визита.',
-        timeOutsideHours: 'Время вне графика работы (Пн–Сб 11:00–23:00, Вс 11:00–22:00).',
+        timeRequired: 'Выберите время.',
+        timeOutsideHours: 'Время брони должно соответствовать часам работы (Пн–Сб 11:00–23:00, Вс 11:00–22:00).',
         guestsInvalid: 'Количество гостей должно быть от 1 до 30.',
-        serverError: 'Не удалось отправить заявку. Попробуйте снова или позвоните нам.',
+        serverError: 'Не удалось отправить бронь. Повторите попытку или позвоните по номеру +998 90 199 99 88.',
       },
       confirmation: {
         title: 'Заявка на бронь принята',
         referenceLabel: 'Номер брони',
         guestLabel: 'Гость',
         dateTimeLabel: 'Дата и время',
-        guestsCountLabel: 'Количество гостей',
-        sentViaTelegram: 'Заявка успешно доставлена администратору Zargaron в Telegram.',
+        guestsCountLabel: 'Гостей',
+        sentViaTelegram: 'Данные успешно отправлены администратору Zargaron в Telegram.',
         awaitingBotSetup:
-          'Заявка оформлена. После подключения токена Telegram-бота уведомления будут приходить автоматически.',
-        newReservation: 'Оформить ещё одну бронь',
+          'Заявка зарегистрирована. Для мгновенного подтверждения вы можете позвонить по номеру +998 90 199 99 88.',
+        newReservation: 'Новое бронирование',
       },
     },
-    location: {
-      sectionTitle: 'Как нас найти и соцсети',
-      sectionSubtitle:
-        'Мы находимся в историческом центре Самарканда, рядом с мечетью Биби-Ханум. Подписывайтесь на нас в Instagram и Telegram.',
-      addressTitle: 'Адрес',
-      hoursTitle: 'Режим работы',
-      phoneTitle: 'Телефон для связи',
-      socialsTitle: 'Мы в соцсетях',
-      yandexMaps: 'Яндекс Карты',
-      googleMaps: 'Google Карты',
-      callButton: 'Позвонить',
-      landmarkNote: 'Ориентир: мечеть Биби-Ханум, ул. Ислама Каримова, 10',
-      instagramLabel: 'Instagram',
-      telegramLabel: 'Telegram',
+    cookie: {
+      message:
+        'Сайт использует файлы cookie. Продолжая пользоваться сайтом, вы даёте согласие на обработку персональных данных.',
+      agreementLink: 'Пользовательское соглашение',
+      acceptButton: 'СОГЛАСЕН',
+      modalTitle: 'Пользовательское соглашение и политика Cookie',
+      modalBody:
+        'Сайт Zargaron Restaurant использует файлы cookie и локальное хранилище браузера для сохранения выбранного языка, списка Избранного и корректной работы интерфейса. Контактные данные, указанные при бронировании стола, передаются исключительно администратору ресторана для подтверждения визита.',
+      modalClose: 'Закрыть',
     },
     footer: {
-      tagline: 'Самарканд · Национальная и европейская кухня · Официальное QR-меню',
-      rights: 'Zargaron Restaurant. Все права защищены.',
+      tagline: 'Национальная и европейская кухня в историческом сердце Самарканда.',
+      navigationTitle: 'Разделы',
+      contactsTitle: 'Контакты',
+      copyright: '© 2026 Zargaron Restaurant Samarkand. Все права защищены.',
     },
   },
+
   en: {
+    code: 'en',
+    label: 'EN',
+    nativeName: 'English',
+    currency: 'UZS',
     nav: {
+      home: 'Home',
       menu: 'Menu',
+      about: 'About',
+      banquets: 'Banquets',
       gallery: 'Gallery',
-      reviews: 'Reviews',
-      reserve: 'Reserve',
-      location: 'Location',
-      reserveCta: 'Reserve Table',
+      contacts: 'Contacts',
+      reserveCta: 'Reserve a Table',
+      favoritesLabel: 'Favorites',
+      languageLabel: 'Select language',
+      mobileMenuOpen: 'Open navigation',
+      mobileMenuClose: 'Close navigation',
+      viewAllMenu: 'View Full Menu',
     },
-    hero: {
-      kicker: 'Samarkand · Steps from Bibi-Khanym Mosque',
-      headline: 'Timeless Samarkand hospitality and refined Eastern cuisine',
-      subheadline:
-        'Panoramic 2nd-floor dining hall overlooking Bibi-Khanym, authentic Uzbek & European cuisine, interactive 5-language QR menu, and instant table reservations.',
-      exploreMenu: 'Explore Menu',
-      reserveTable: 'Reserve a Table',
-      openQrMenu: 'QR Menu',
-      scrollDown: 'SCROLL DOWN · EXPLORE · ',
-      addressLabel: 'Address',
-      hoursLabel: 'Opening Hours',
-      phoneLabel: 'Phone',
-      viewLabel: 'Setting',
-      viewValue: 'Panoramic dining hall & terrace facing Bibi-Khanym',
-      emblemCaption: 'Samarkand · Zargaron Restaurant',
+    menuGroups: {
+      all: 'All Dishes',
+      mains: 'Main Courses',
+      mangal: 'Shashlik & Grill',
+      salads_snacks: 'Salads & Starters',
+      soups: 'Soups',
+      desserts: 'Desserts',
+      bar_tea: 'Bar & Tea',
+      breakfast: 'Breakfast',
     },
-    menu: {
-      sectionTitle: 'Official Menu',
-      sectionSubtitle:
-        'Complete Zargaron Restaurant menu with exact UZS prices. Build a table list or attach your favorite dishes to a reservation.',
-      searchPlaceholder: 'Search by dish or ingredient (e.g. pilaf, kebab, ribeye)...',
-      searchAria: 'Search menu',
-      clearSearch: 'Clear search',
-      serviceNotice: 'Service charge: 15%',
-      dishesCount: (count) => `${count} dishes`,
-      emptyTitle: 'No matching dishes',
-      emptySubtitle: 'Try a different keyword or reset your category filter.',
-      resetFilters: 'Reset filters',
-      addToOrder: 'Add',
-      currency: 'UZS',
-      signatureLabel: 'Signature',
-      qrButton: 'QR Menu',
-      categories: {
-        all: 'All',
-        cold_snacks: 'Cold Snacks',
-        salads: 'Salads',
-        soups: 'Soups',
-        mains: 'Main Courses',
-        steaks: 'Steaks',
-        banquet: 'Banquet Menu',
-        shashlik: 'Shashlik',
-        sides_bread: 'Sides & Bread',
-        desserts: 'Desserts',
-        drinks: 'Drinks',
-      },
-    },
-    categoryShort: {
-      cold_snacks: 'Cold Snack',
+    dishBadges: {
+      cold_snacks: 'Starter',
       salads: 'Salad',
       soups: 'Soup',
       mains: 'Main Course',
       steaks: 'Steak',
-      banquet: 'Banquet (4–6 ppl)',
-      shashlik: 'Shashlik',
-      sides_bread: 'Side / Bread',
+      banquet: 'Banquet',
+      shashlik: 'Mangal Grill',
+      sides_bread: 'Sides & Bread',
       desserts: 'Dessert',
-      drinks: 'Drink',
+      drinks: 'Bar & Tea',
+      breakfast: 'Breakfast',
     },
-    gallery: {
-      sectionTitle: 'Atmosphere & Photo Gallery',
-      sectionSubtitle:
-        'Explore Zargaron Restaurant from the illuminated facade, inside our carved Samarkand dining hall, and through our guests’ eyes.',
-      perspectives: {
-        all: 'All Photos',
-        exterior: 'Exterior',
+    home: {
+      heroKicker: 'Samarkand · 179V Bibi-Khanym 1st Lane',
+      heroTitleLeading: 'Zargaron — Contemporary',
+      heroTitleItalic: 'Samarkand Hospitality',
+      heroTitleTrailing: '',
+      heroSubtitle:
+        'Steps from Bibi-Khanym Mosque, uniting authentic Uzbek culinary heritage, open-ember grilling, and refined European dining service.',
+      reserveButton: 'Reserve a Table',
+      menuButton: 'Explore Menu',
+      philosophyKicker: 'Our Philosophy',
+      philosophyTitleLeading: 'Timeless Samarkand flavor,',
+      philosophyTitleItalic: 'modern dining craft',
+      philosophyBody1:
+        'At Zargaron, every dish honors centuries-old Samarkand recipes through disciplined modern execution. We cook exclusively with certified Halal cuts, seasonal orchard produce, and freshly ground Silk Road spices.',
+      philosophyBody2:
+        'From our second-floor panoramic hall overlooking the turquoise dome of Bibi-Khanym, we welcome families, business leaders, and travelers from around the world.',
+      philosophyLink: 'Discover Our Story',
+      signatureKicker: 'Chef’s Selection',
+      signatureTitleLeading: 'Signature Dishes of',
+      signatureTitleItalic: 'Zargaron',
+      signatureSubtitle:
+        'Our most beloved national classics and grill masterpieces — tap the heart to save favorites for your visit.',
+      signatureViewAll: 'View Full Menu',
+      banquetKicker: 'Banquets & Tour Groups',
+      banquetTitleLeading: 'Private Celebrations &',
+      banquetTitleItalic: 'Samarkand Tour Groups',
+      banquetSubtitle:
+        'Panoramic dining hall for up to 90 guests, private VIP rooms, tailored set menus, and punctual synchronized service for travel agencies.',
+      banquetButton: 'Learn More',
+      reviewsKicker: 'Guest Impressions',
+      reviewsTitleLeading: 'Words From',
+      reviewsTitleItalic: 'Our Guests',
+      reviewsViewAll: 'All Reviews',
+    },
+    menuPage: {
+      kicker: 'Zargaron Kitchen',
+      titleLeading: 'The',
+      titleItalic: 'Menu',
+      subtitle:
+        'Explore our complete menu with weights, ingredients, and transparent UZS prices. Save dishes to your Favorites list to reference at your table or attach to a reservation.',
+      serviceNotice: 'All prices are in UZS. Service charge — 15%.',
+      searchPlaceholder: 'Search dishes or ingredients...',
+      searchAria: 'Search menu',
+      clearSearch: 'Clear search',
+      dishesCount: (count) => `${count} dishes`,
+      signatureLabel: 'Chef’s Choice',
+      addToFavorites: 'Save to favorites',
+      removeFromFavorites: 'Remove from favorites',
+      emptyTitle: 'No matching dishes',
+      emptyDescription: 'Try a different keyword or browse all menu sections.',
+      resetFilters: 'Show All Dishes',
+    },
+    favorites: {
+      title: 'Favorites',
+      subtitle: 'Dishes you saved for your table',
+      emptyTitle: 'Your favorites list is empty',
+      emptyDescription:
+        'Tap the heart icon on any dish in the menu to curate your personal selection and attach it directly to your table booking.',
+      exploreMenu: 'Browse Menu',
+      itemsCount: (count) => `${count} dishes`,
+      subtotalLabel: 'Selected dishes subtotal',
+      serviceChargeLabel: 'Service charge (15%)',
+      estimatedTotalLabel: 'Estimated total',
+      infoNote: 'Totals are provided for informational planning only.',
+      reserveWithDishes: 'Reserve a Table With These Dishes',
+      clearAll: 'Clear list',
+      removeItem: 'Remove',
+      closeDrawer: 'Close',
+      notePrefix: 'Saved dishes:',
+    },
+    aboutPage: {
+      kicker: 'About Zargaron',
+      titleLeading: 'The Spirit of Samarkand,',
+      titleItalic: 'Served With Grace',
+      subtitle:
+        'Where architectural heritage, 100% Halal ingredients, and attentive contemporary hospitality come together in the heart of the Silk Road.',
+      storyKicker: 'Heritage & Experience',
+      storyTitle: 'A Refined Table Beside Historic Bibi-Khanym',
+      storyParagraphs: [
+        'Zargaron Restaurant welcomes guests just steps from Samarkand’s iconic Bibi-Khanym Mosque and Islam Karimov Street. From our very first evening, our vision has remained unwavering: to present the true depth of Samarkand gastronomy in a calm, impeccably appointed setting.',
+        'Our interiors pair hand-carved timber doors and intricate Samarkand ceiling artistry with expansive panoramic windows. Every detail — warm lighting, crisp linens, unhurried pacing — is composed for genuine conversation and pleasure.',
+        'In the kitchen, seasoned masters craft layered Samarkand wedding plov, clay-pot shurpa, and fruitwood charcoal shashlik alongside marbled ribeye steaks and house-baked Basque desserts.',
+      ],
+      stats: [
+        { value: '12+', label: 'Years of culinary hospitality' },
+        { value: '100%', label: 'Certified Halal ingredients' },
+        { value: '85+', label: 'National & European dishes' },
+        { value: '4.9', label: 'Average guest rating' },
+      ],
+      hallsKicker: 'Our Spaces',
+      hallsTitleLeading: 'Dining Rooms for',
+      hallsTitleItalic: 'Every Occasion',
+      halls: [
+        {
+          id: 'main-hall',
+          name: '2nd-Floor Panoramic Hall',
+          capacity: 'Up to 90 guests',
+          description:
+            'Our signature dining hall crowned by a hand-painted Samarkand ceiling and wide windows framing the Bibi-Khanym dome.',
+          image: '/assets/aistudio/photo_2026-12-31_01-15-10_8f0aa8fa.jpg',
+        },
+        {
+          id: 'vip-rooms',
+          name: 'Private VIP Rooms',
+          capacity: '12 – 24 guests',
+          description:
+            'Discreet, quiet suites with dedicated staff designed for diplomatic lunches, business dinners, and intimate family gatherings.',
+          image: '/assets/aistudio/photo_2026-12-31_01-14-51_b6241d17.jpg',
+        },
+        {
+          id: 'summer-terrace',
+          name: 'Summer Terrace & Courtyard',
+          capacity: 'Up to 60 guests',
+          description:
+            'Open-air sunset terrace and palm-lined evening courtyard offering cool Samarkand breezes beneath historic domes.',
+          image: '/assets/aistudio/photo_2026-12-31_01-14-36_e6c491b4.jpg',
+        },
+      ],
+      kitchenKicker: 'Kitchen Philosophy',
+      kitchenTitleLeading: 'Three Pillars of',
+      kitchenTitleItalic: 'Our Craft',
+      kitchenPillars: [
+        {
+          number: '01',
+          title: '100% Halal & Seasonal Sourcing',
+          description:
+            'Daily morning deliveries of certified Halal lamb and beef, sun-ripened Samarkand produce, and mountain honey.',
+        },
+        {
+          number: '02',
+          title: 'Open Fire & Cast-Iron Mastery',
+          description:
+            'Charcoal mangal grilling over fruitwood embers, slow cast-iron kazans, and balanced house marinades.',
+        },
+        {
+          number: '03',
+          title: 'Multilingual Hospitality',
+          description:
+            'Warm, composed service in Uzbek, Russian, and English, supported by full 5-language menus for global travelers.',
+        },
+      ],
+      ctaTitle: 'We look forward to welcoming you at Zargaron',
+      ctaReserve: 'Reserve a Table',
+      ctaMenu: 'Explore Menu',
+    },
+    banquetsPage: {
+      kicker: 'Banquets & Tour Groups',
+      titleLeading: 'Celebrations &',
+      titleItalic: 'Group Dining',
+      subtitle:
+        'Tailored hosting for family milestones, corporate dinners, and international tour groups exploring historic Samarkand.',
+      formatsKicker: 'Curated Set Menus',
+      formatsTitleLeading: 'Designed Around',
+      formatsTitleItalic: 'Your Gathering',
+      packages: [
+        {
+          id: 'pkg-family',
+          tier: '01 · Family Milestones & Birthdays',
+          title: 'Grand Samarkand Banquet Table',
+          guests: '15 – 90 guests',
+          priceHint: 'Bespoke set menu',
+          description:
+            'Abundant cold platters, centerpiece roasted banquet dishes, and gracious service for unforgettable family occasions.',
+          highlights: [
+            'Artisanal meat, cheese, and orchard fruit platters',
+            'Slow-roasted whole lamb leg or braised Asado ribs',
+            'Charcoal shashlik assortment and warm Samarkand flatbreads',
+            'Dedicated event coordinator and ceremonial table styling',
+          ],
+        },
+        {
+          id: 'pkg-corporate',
+          tier: '02 · Business & Delegations',
+          title: 'Executive VIP Dinner',
+          guests: '10 – 40 guests',
+          priceHint: 'Tailored course menu',
+          description:
+            'Private VIP suites, prime steaks, discreet service, and timed course delivery for business partners and delegations.',
+          highlights: [
+            'Private enclosed VIP room or reserved panoramic section',
+            'Marbled Ribeye, T-Bone steaks, and signature Uzbek classics',
+            'Precise course timing aligned with your schedule',
+            'Seamless invoicing and coordinator support',
+          ],
+        },
+        {
+          id: 'pkg-tour',
+          tier: '03 · Tour Operators & Guides',
+          title: 'Samarkand Tour Group Set Menu',
+          guests: '10 – 100 travelers',
+          priceHint: 'Express lunch / dinner',
+          description:
+            'Located steps from Bibi-Khanym Mosque, our kitchen delivers piping-hot Uzbek tasting courses right on schedule for bus groups.',
+          highlights: [
+            'Synchronized 45–60 minute service tailored to itinerary timing',
+            '5-language menus (UZ / RU / EN / ES / ZH) & vegetarian options',
+            'Samarkand plov, clay-pot soup, samsa, fresh salads, and green tea',
+            'Dedicated hospitality arrangements for tour guides and drivers',
+          ],
+        },
+      ],
+      tourKicker: 'For Travel Agencies & Guides',
+      tourTitle: 'The Premier Culinary Stop Beside Bibi-Khanym',
+      tourDescription:
+        'Just a two-minute walk from Bibi-Khanym Mosque and Siab Bazaar, Zargaron comfortably seats up to 100 guests simultaneously. Pre-booked tables greet arriving groups with chilled starters, fresh tea, and immediate hot service.',
+      tourAdvantages: [
+        '2-minute walk from Bibi-Khanym Mosque & Siab Bazaar',
+        'Halal, vegetarian, and allergy-conscious set menu options',
+        'Climate-controlled halls with panoramic monument views',
+        'Fast direct confirmation via our Telegram reservations desk',
+      ],
+      hallsKicker: 'Hall Capacities',
+      hallsTitle: 'Event Spaces at Zargaron',
+      ctaTitle: 'Planning a Banquet or Tour Group?',
+      ctaSubtitle:
+        'Share your preferred date and party size — our manager will respond promptly with custom menu proposals.',
+      ctaButton: 'Request a Banquet / Group Booking',
+      prefillNote: 'Banquet / Tour Group Inquiry: ',
+    },
+    galleryPage: {
+      kicker: 'Gallery & Reviews',
+      titleLeading: 'Inside Zargaron,',
+      titleItalic: 'Frame by Frame',
+      subtitle:
+        'Explore our panoramic dining room, evening architecture, real dishes, and sunset views captured by our guests.',
+      photosCount: (count) => `${count} photos`,
+      filters: {
+        all: 'All',
         interior: 'Interior',
-        guest_view: 'Guest View',
+        exterior: 'Exterior',
+        dishes: 'Dishes',
+        guest_view: 'Guests',
       },
-      openPhoto: 'Open full-size photo',
+      openPhoto: 'View full-size photograph',
       closeLightbox: 'Close',
       prevPhoto: 'Previous photo',
       nextPhoto: 'Next photo',
-      photosCount: (count) => `${count} photos`,
-    },
-    reviews: {
-      sectionTitle: 'Guest Reviews',
-      sectionSubtitle:
-        'Stories from Samarkand locals and travelers from across the globe. Share your own dining experience below.',
-      averageLabel: 'Average Rating',
+      reviewsKicker: 'Guest Reviews',
+      reviewsTitleLeading: 'What Our Guests',
+      reviewsTitleItalic: 'Remember',
+      reviewsSubtitle:
+        'Authentic impressions from Samarkand locals and international visitors. We invite you to share your own experience.',
+      averageRatingLabel: 'Average rating',
       reviewsCount: (count) => `${count} reviews`,
       formTitle: 'Leave a Review',
-      formSubtitle: 'Tell future guests about your favorite dishes, service, and evening view.',
+      formSubtitle: 'Tell us about the dishes, atmosphere, and service during your visit.',
       authorLabel: 'Your Name',
-      authorPlaceholder: 'e.g. Elena Ross',
+      authorPlaceholder: 'e.g., Sarah Jenkins',
       originLabel: 'City or Country (optional)',
-      originPlaceholder: 'e.g. London',
+      originPlaceholder: 'e.g., London',
       ratingLabel: 'Your Rating',
+      starAria: (n) => `${n} out of 5`,
       commentLabel: 'Your Review',
-      commentPlaceholder: 'Share your impressions of the food, atmosphere, and hospitality...',
-      submitButton: 'Post Review',
+      commentPlaceholder: 'Share your thoughts on the food, view, and hospitality...',
+      submitButton: 'Publish Review',
       successMessage: 'Thank you! Your review has been published.',
-      starAria: (star) => `${star} out of 5 stars`,
       errors: {
         authorRequired: 'Please enter your name.',
         authorTooShort: 'Name must be at least 2 characters.',
-        ratingInvalid: 'Please select a rating between 1 and 5.',
         commentRequired: 'Please write your review.',
         commentTooShort: 'Review must be at least 10 characters.',
       },
     },
-    selection: {
-      barTitle: 'Table Selection',
-      itemsLabel: (count) => `${count} items`,
-      viewList: 'View List',
-      drawerTitle: 'Your Table Selection',
-      drawerSubtitle:
-        'Show this list to your waiter or attach it directly to your reservation notes.',
-      emptyNote: 'No dishes selected yet.',
-      totalLabel: 'Total (incl. 15%)',
-      subtotalLabel: 'Subtotal',
-      serviceChargeLabel: 'Service charge (15%)',
-      grandTotalLabel: 'Grand Total',
-      serviceHint: 'Includes 15% service charge',
-      showToWaiter: 'Show to Waiter',
-      receiptTitle: 'Waiter Order Check',
-      receiptSubtitle: 'Present this screen to your server to place your table order effortlessly.',
-      backToCart: 'Back to Cart',
-      printReceipt: 'Print Receipt',
-      attachToReservation: 'Attach to Reservation',
-      clearAll: 'Clear',
-      close: 'Close',
-    },
-    qrModal: {
-      title: 'Zargaron QR Menu',
+    contactsPage: {
+      kicker: 'Contacts & Reservations',
+      titleLeading: 'Visit Us &',
+      titleItalic: 'Reserve a Table',
       subtitle:
-        'Guests can scan this code at the table to browse the full 5-language menu instantly.',
-      scanHint: 'Scan with phone camera or copy link',
-      copyLink: 'Copy Link',
-      copied: 'Copied',
-      printCard: 'Print Card',
-      close: 'Close',
-    },
-    reservation: {
-      sectionTitle: 'Reserve a Table',
-      sectionSubtitle:
-        'Choose your date, time, and party size — your booking request is sent straight to the Zargaron host team via Telegram.',
-      nameLabel: 'Full Name',
-      namePlaceholder: 'e.g. Azizbek Rahimov',
-      phoneLabel: 'Phone Number',
+        'Find us in the historic center of Samarkand. Online bookings are transmitted directly to Zargaron’s Telegram reservations desk.',
+      addressLabel: 'Address',
+      phoneLabel: 'Phone',
+      hoursLabel: 'Opening Hours',
+      socialsLabel: 'Social Media',
+      mapsLabel: 'Directions',
+      yandexMaps: 'Yandex Maps',
+      googleMaps: 'Google Maps',
+      callNow: 'Call Restaurant',
+      formTitle: 'Table Reservation',
+      formSubtitle: 'Select your date, time, and guest count — our host will confirm shortly.',
+      nameLabel: 'Your Name',
+      namePlaceholder: 'e.g., David Miller',
+      phoneInputLabel: 'Phone Number',
       phonePlaceholder: '+998 90 123 45 67',
       dateLabel: 'Date',
       timeLabel: 'Time',
       guestsLabel: 'Guests',
       guestsUnit: 'guests',
       notesLabel: 'Special Requests (optional)',
-      notesPlaceholder: 'e.g. 2nd-floor panoramic window table, celebration dinner...',
-      hoursHint: 'Hours: Mon–Sat 11:00–23:00 · Sun 11:00–22:00',
-      submitButton: 'Book Table',
+      notesPlaceholder: 'e.g., 2nd-floor panoramic window table, celebration...',
+      hoursHint: 'Open daily 11:00–23:00 (Sunday until 22:00)',
+      submitButton: 'Reserve Table',
       submittingButton: 'Sending...',
       telegramNote:
-        'Please double-check your phone number so our host team can promptly confirm your table.',
+        'Your reservation is routed directly to our administrator’s Telegram bot. Please double-check your phone number.',
       errors: {
         nameRequired: 'Please enter your name.',
         nameTooShort: 'Name must be at least 2 characters.',
-        phoneRequired: 'Please enter your phone number.',
-        phoneInvalid: 'Enter a valid phone number (e.g. +998 90 199 99 88).',
-        dateRequired: 'Please choose a date.',
+        phoneRequired: 'Please enter a phone number.',
+        phoneInvalid: 'Please enter a valid phone number (e.g. +998 90 199 99 88).',
+        dateRequired: 'Please select a date.',
         datePast: 'Date cannot be in the past.',
-        timeRequired: 'Please choose a time.',
-        timeOutsideHours: 'Selected time is outside opening hours (Mon–Sat 11:00–23:00, Sun 11:00–22:00).',
-        guestsInvalid: 'Party size must be between 1 and 30 guests.',
-        serverError: 'Unable to submit right now. Please try again or call us directly.',
+        timeRequired: 'Please select a time.',
+        timeOutsideHours: 'Time must be within opening hours (Mon–Sat 11:00–23:00, Sun 11:00–22:00).',
+        guestsInvalid: 'Guests must be between 1 and 30.',
+        serverError: 'Could not submit reservation. Please try again or call +998 90 199 99 88.',
       },
       confirmation: {
         title: 'Reservation Request Received',
-        referenceLabel: 'Booking Reference',
+        referenceLabel: 'Reference Code',
         guestLabel: 'Guest',
         dateTimeLabel: 'Date & Time',
         guestsCountLabel: 'Party Size',
-        sentViaTelegram: 'Your reservation was delivered to the Zargaron host team via Telegram.',
+        sentViaTelegram: 'Your booking details were delivered directly to Zargaron via Telegram.',
         awaitingBotSetup:
-          'Your booking request is logged. Once the Telegram bot credentials are configured, requests will deliver automatically.',
+          'Your booking is recorded. For immediate confirmation, please call +998 90 199 99 88.',
         newReservation: 'Make Another Reservation',
       },
     },
-    location: {
-      sectionTitle: 'Location & Socials',
-      sectionSubtitle:
-        'Located in the heart of historic Samarkand beside Bibi-Khanym Mosque. Follow us on Instagram and Telegram.',
-      addressTitle: 'Address',
-      hoursTitle: 'Opening Hours',
-      phoneTitle: 'Direct Reservations',
-      socialsTitle: 'Follow Zargaron',
-      yandexMaps: 'Yandex Maps',
-      googleMaps: 'Google Maps',
-      callButton: 'Call Restaurant',
-      landmarkNote: 'Landmark: Bibi-Khanym Mosque & 10 Islam Karimov Street',
-      instagramLabel: 'Instagram',
-      telegramLabel: 'Telegram',
+    cookie: {
+      message:
+        'This website uses cookies. By continuing to browse the site, you consent to the processing of personal data.',
+      agreementLink: 'User Agreement',
+      acceptButton: 'I AGREE',
+      modalTitle: 'User Agreement & Cookie Policy',
+      modalBody:
+        'Zargaron Restaurant uses cookies and browser storage solely to remember your preferred language, saved Favorites list, and site preferences. Contact details submitted in the table reservation form are used strictly to confirm your booking with our restaurant host.',
+      modalClose: 'Close',
     },
     footer: {
-      tagline: 'Samarkand · Uzbek & European Cuisine · Official QR Menu',
-      rights: 'Zargaron Restaurant. All rights reserved.',
+      tagline: 'Uzbek and European fine dining in the historic heart of Samarkand.',
+      navigationTitle: 'Navigation',
+      contactsTitle: 'Contacts',
+      copyright: '© 2026 Zargaron Restaurant Samarkand. All rights reserved.',
     },
   },
+
   es: {
+    code: 'es',
+    label: 'ES',
+    nativeName: 'Español',
+    currency: 'UZS',
     nav: {
+      home: 'Inicio',
       menu: 'Menú',
+      about: 'Nosotros',
+      banquets: 'Banquetes',
       gallery: 'Galería',
-      reviews: 'Reseñas',
-      reserve: 'Reservar',
-      location: 'Ubicación',
+      contacts: 'Contacto',
       reserveCta: 'Reservar mesa',
+      favoritesLabel: 'Favoritos',
+      languageLabel: 'Seleccionar idioma',
+      mobileMenuOpen: 'Abrir menú',
+      mobileMenuClose: 'Cerrar menú',
+      viewAllMenu: 'Ver todo el menú',
     },
-    hero: {
-      kicker: 'Samarcanda · Junto a la Mezquita Bibi-Khanym',
-      headline: 'Hospitalidad de Samarcanda y alta cocina oriental',
-      subheadline:
-        'Salón panorámico en la 2.ª planta con vistas a Bibi-Khanym, cocina tradicional uzbeka y europea, menú QR en 5 idiomas y reserva de mesa al instante.',
-      exploreMenu: 'Ver el menú',
-      reserveTable: 'Reservar mesa',
-      openQrMenu: 'Menú QR',
-      scrollDown: 'SCROLL DOWN · BAJAR · ',
-      addressLabel: 'Dirección',
-      hoursLabel: 'Horario',
-      phoneLabel: 'Teléfono',
-      viewLabel: 'Entorno',
-      viewValue: 'Salón panorámico y terraza frente a Bibi-Khanym',
-      emblemCaption: 'Samarcanda · Zargaron Restaurant',
+    menuGroups: {
+      all: 'Todos',
+      mains: 'Platos principales',
+      mangal: 'Brasas y Shashlik',
+      salads_snacks: 'Ensaladas y Entrantes',
+      soups: 'Sopas',
+      desserts: 'Postres',
+      bar_tea: 'Bar y Tés',
+      breakfast: 'Desayunos',
     },
-    menu: {
-      sectionTitle: 'Menú Oficial',
-      sectionSubtitle:
-        'Carta completa de Zargaron Restaurant con precios exactos en UZS. Selecciona tus platos y añádelos a tu reserva.',
-      searchPlaceholder: 'Buscar por plato o ingrediente (ej. plov, shashlik, ribeye)...',
-      searchAria: 'Buscar en el menú',
-      clearSearch: 'Limpiar búsqueda',
-      serviceNotice: 'Cargo por servicio: 15%',
-      dishesCount: (count) => `${count} platos`,
-      emptyTitle: 'No se encontraron platos',
-      emptySubtitle: 'Prueba con otra palabra clave o restablece los filtros.',
-      resetFilters: 'Restablecer filtros',
-      addToOrder: 'Añadir',
-      currency: 'UZS',
-      signatureLabel: 'Recomendado',
-      qrButton: 'Menú QR',
-      categories: {
-        all: 'Todos',
-        cold_snacks: 'Entrantes fríos',
-        salads: 'Ensaladas',
-        soups: 'Sopas',
-        mains: 'Platos principales',
-        steaks: 'Carnes y Steaks',
-        banquet: 'Menú banquete',
-        shashlik: 'Shashlik a la brasa',
-        sides_bread: 'Guarniciones y pan',
-        desserts: 'Postres',
-        drinks: 'Bebidas',
-      },
-    },
-    categoryShort: {
+    dishBadges: {
       cold_snacks: 'Entrante',
       salads: 'Ensalada',
       soups: 'Sopa',
       mains: 'Principal',
-      steaks: 'Steak',
-      banquet: 'Banquete (4–6 pers.)',
-      shashlik: 'Shashlik',
-      sides_bread: 'Guarnición / Pan',
+      steaks: 'Corte a la brasa',
+      banquet: 'Banquete',
+      shashlik: 'Mangal',
+      sides_bread: 'Guarnición y pan',
       desserts: 'Postre',
-      drinks: 'Bebida',
+      drinks: 'Bar y té',
+      breakfast: 'Desayuno',
     },
-    gallery: {
-      sectionTitle: 'Ambiente y Galería',
-      sectionSubtitle:
-        'Descubre Zargaron desde su fachada iluminada, dentro de nuestro salón panorámico de Samarcanda y a través de la mirada de nuestros huéspedes.',
-      perspectives: {
-        all: 'Todas las fotos',
-        exterior: 'Exterior',
+    home: {
+      heroKicker: 'Samarcanda · 1.er callejón Bibi-Khanym, 179V',
+      heroTitleLeading: 'Zargaron — Hospitalidad',
+      heroTitleItalic: 'contemporánea de Samarcanda',
+      heroTitleTrailing: '',
+      heroSubtitle:
+        'A pasos de la mezquita Bibi-Khanym, uniendo la cocina tradicional uzbeka, el arte del carbón y un servicio europeo impecable.',
+      reserveButton: 'Reservar mesa',
+      menuButton: 'Ver el menú',
+      philosophyKicker: 'Nuestra filosofía',
+      philosophyTitleLeading: 'Sabor tradicional de Samarcanda y',
+      philosophyTitleItalic: 'servicio contemporáneo',
+      philosophyBody1:
+        'En Zargaron cada plato honra recetas centenarias de Samarcanda con una ejecución serena y precisa. Cocinamos exclusivamente con carnes certificadas Halal, productos frescos de temporada y especias de la Ruta de la Seda.',
+      philosophyBody2:
+        'Desde nuestro salón panorámico del segundo piso se contempla la cúpula de Bibi-Khanym: un escenario inolvidable para cenas familiares, reuniones y viajeros.',
+      philosophyLink: 'Conocer más',
+      signatureKicker: 'Selección del chef',
+      signatureTitleLeading: 'Platos emblemáticos de',
+      signatureTitleItalic: 'Zargaron',
+      signatureSubtitle:
+        'Nuestros clásicos más apreciados — guarda tus platos favoritos con el corazón para tu próxima visita.',
+      signatureViewAll: 'Ir al menú completo',
+      banquetKicker: 'Banquetes y grupos turísticos',
+      banquetTitleLeading: 'Celebraciones privadas y',
+      banquetTitleItalic: 'grupos turísticos',
+      banquetSubtitle:
+        'Salón panorámico para hasta 90 invitados, salones VIP privados, menús cerrados y servicio puntual para agencias de viaje.',
+      banquetButton: 'Más información',
+      reviewsKicker: 'Opiniones',
+      reviewsTitleLeading: 'Experiencias de',
+      reviewsTitleItalic: 'nuestros huéspedes',
+      reviewsViewAll: 'Todas las reseñas',
+    },
+    menuPage: {
+      kicker: 'Cocina Zargaron',
+      titleLeading: 'Nuestro',
+      titleItalic: 'menú',
+      subtitle:
+        'Descubre todos nuestros platos, ingredientes, gramajes y precios en UZS. Guarda tus preferidos en Favoritos para adjuntarlos a tu reserva.',
+      serviceNotice: 'Todos los precios están en UZS. Cargo por servicio — 15%.',
+      searchPlaceholder: 'Buscar por plato o ingrediente...',
+      searchAria: 'Buscar en el menú',
+      clearSearch: 'Limpiar búsqueda',
+      dishesCount: (count) => `${count} platos`,
+      signatureLabel: 'Recomendación del chef',
+      addToFavorites: 'Añadir a favoritos',
+      removeFromFavorites: 'Quitar de favoritos',
+      emptyTitle: 'No se encontraron platos',
+      emptyDescription: 'Prueba con otro término o revisa todas las secciones.',
+      resetFilters: 'Mostrar todos los platos',
+    },
+    favorites: {
+      title: 'Favoritos',
+      subtitle: 'Tu selección personal de platos',
+      emptyTitle: 'Tu lista de favoritos está vacía',
+      emptyDescription:
+        'Pulsa el corazón en cualquier plato del menú para guardarlo aquí y adjuntarlo al reservar tu mesa.',
+      exploreMenu: 'Explorar menú',
+      itemsCount: (count) => `${count} platos`,
+      subtotalLabel: 'Subtotal de platos',
+      serviceChargeLabel: 'Servicio (15%)',
+      estimatedTotalLabel: 'Total estimado',
+      infoNote: 'Importe orientativo solo para consulta.',
+      reserveWithDishes: 'Reservar mesa con estos platos',
+      clearAll: 'Vaciar lista',
+      removeItem: 'Eliminar',
+      closeDrawer: 'Cerrar',
+      notePrefix: 'Platos favoritos:',
+    },
+    aboutPage: {
+      kicker: 'Sobre nosotros',
+      titleLeading: 'El alma de Samarcanda',
+      titleItalic: 'en cada mesa',
+      subtitle:
+        'Donde la herencia arquitectónica, ingredientes 100% Halal y una hospitalidad atenta convergen en el corazón de la Ruta de la Seda.',
+      storyKicker: 'Historia y experiencia',
+      storyTitle: 'Hospitalidad refinada junto a Bibi-Khanym',
+      storyParagraphs: [
+        'Zargaron Restaurant recibe a sus invitados a pocos pasos de la histórica mezquita Bibi-Khanym y la calle Islam Karimov. Desde nuestra apertura, nuestro propósito ha sido claro: ofrecer la autenticidad culinaria de Samarcanda en un entorno sereno y cuidado.',
+        'La arquitectura combina madera tallada a mano por artesanos locales, azulejos clásicos y amplios ventanales panorámicos. Luz cálida, mantelería impecable y un ritmo pausado definen cada velada.',
+        'Nuestros chefs dominan tanto el plov tradicional de Samarcanda, las sopas en vasija de barro y el shashlik al carbón como los cortes de ternera a la brasa y la repostería artesanal.',
+      ],
+      stats: [
+        { value: '12+', label: 'Años de trayectoria gastronómica' },
+        { value: '100%', label: 'Ingredientes certificados Halal' },
+        { value: '85+', label: 'Platos nacionales y europeos' },
+        { value: '4.9', label: 'Valoración media de clientes' },
+      ],
+      hallsKicker: 'Nuestros salones',
+      hallsTitleLeading: 'Espacios para',
+      hallsTitleItalic: 'cada encuentro',
+      halls: [
+        {
+          id: 'main-hall',
+          name: 'Salón panorámico (2.ª planta)',
+          capacity: 'Hasta 90 personas',
+          description:
+            'Salón principal coronado por un techo artesanal de Samarcanda y ventanales con vistas directas a Bibi-Khanym.',
+          image: '/assets/aistudio/photo_2026-12-31_01-15-10_8f0aa8fa.jpg',
+        },
+        {
+          id: 'vip-rooms',
+          name: 'Salones VIP privados',
+          capacity: '12 – 24 personas',
+          description:
+            'Espacios reservados con atención dedicada para comidas de negocios, celebraciones privadas y delegaciones.',
+          image: '/assets/aistudio/photo_2026-12-31_01-14-51_b6241d17.jpg',
+        },
+        {
+          id: 'summer-terrace',
+          name: 'Terraza de verano y patio',
+          capacity: 'Hasta 60 personas',
+          description:
+            'Terraza al aire libre y patio iluminado para disfrutar del atardecer sobre las cúpulas históricas.',
+          image: '/assets/aistudio/photo_2026-12-31_01-14-36_e6c491b4.jpg',
+        },
+      ],
+      kitchenKicker: 'Filosofía culinaria',
+      kitchenTitleLeading: 'Tres pilares de',
+      kitchenTitleItalic: 'nuestra cocina',
+      kitchenPillars: [
+        {
+          number: '01',
+          title: '100% Halal y producto fresco',
+          description:
+            'Selección diaria de carnes Halal de primera calidad y frutas y verduras recién cosechadas de Samarcanda.',
+        },
+        {
+          number: '02',
+          title: 'Brasas y caldero tradicional',
+          description:
+            'Shashlik sobre carbón de madera frutal, cocciones lentas en kazán de hierro y salsas caseras.',
+        },
+        {
+          number: '03',
+          title: 'Hospitalidad multilingüe',
+          description:
+            'Equipo atento que da la bienvenida a visitantes de todo el mundo con cartas en 5 idiomas.',
+        },
+      ],
+      ctaTitle: 'Será un honor recibirle en Zargaron',
+      ctaReserve: 'Reservar mesa',
+      ctaMenu: 'Ver el menú',
+    },
+    banquetsPage: {
+      kicker: 'Banquetes y grupos turísticos',
+      titleLeading: 'Eventos privados y',
+      titleItalic: 'grupos organizados',
+      subtitle:
+        'Celebraciones familiares, cenas corporativas y acogida especializada para grupos turísticos que visitan Samarcanda.',
+      formatsKicker: 'Propuestas y menús cerrados',
+      formatsTitleLeading: 'A la medida de',
+      formatsTitleItalic: 'tu celebración',
+      packages: [
+        {
+          id: 'pkg-family',
+          tier: '01 · Celebraciones familiares',
+          title: 'Gran Mesa de Banquete Zargaron',
+          guests: '15 – 90 invitados',
+          priceHint: 'Menú personalizado',
+          description:
+            'Generosos entrantes para compartir, piezas principales al horno y servicio dedicado para momentos inolvidables.',
+          highlights: [
+            'Tablas de carnes frías, quesos y fruta de temporada',
+            'Pierna de cordero al horno o costillas Asado braseadas',
+            'Surtido de brochetas a la brasa y pan tradicional caliente',
+            'Coordinador dedicado y montaje ceremonial de mesa',
+          ],
+        },
+        {
+          id: 'pkg-corporate',
+          tier: '02 · Empresas y delegaciones',
+          title: 'Cena Ejecutiva VIP',
+          guests: '10 – 40 invitados',
+          priceHint: 'Menú por tiempos',
+          description:
+            'Privacidad en salones VIP, cortes selectos a la brasa y servicio coordinado para socios y clientes.',
+          highlights: [
+            'Salón VIP cerrado o zona reservada panorámica',
+            'Ribeye, T-Bone y clásicos selectos de cocina uzbeka',
+            'Ritmo de servicio adaptado a su agenda',
+            'Gestión directa y atención personalizada',
+          ],
+        },
+        {
+          id: 'pkg-tour',
+          tier: '03 · Agencias de viaje y guías',
+          title: 'Menú Especial para Grupos Turísticos',
+          guests: '10 – 100 viajeros',
+          priceHint: 'Almuerzo / cena puntual',
+          description:
+            'Ubicación inmejorable junto a Bibi-Khanym con cocina preparada para servir platos calientes de forma sincronizada.',
+          highlights: [
+            'Servicio ágil adaptado a escalas de 45–60 minutos',
+            'Carta en 5 idiomas (UZ / RU / EN / ES / ZH) y opciones vegetarianas',
+            'Plov de Samarcanda, sopa tradicional, samsa, ensaladas y té verde',
+            'Atención preferente para guías y conductores',
+          ],
+        },
+      ],
+      tourKicker: 'Para operadores turísticos',
+      tourTitle: 'La mejor parada gastronómica junto a Bibi-Khanym',
+      tourDescription:
+        'A dos minutos a pie de la mezquita Bibi-Khanym y el bazar Siab, Zargaron acoge hasta 100 comensales a la vez. Con reserva previa, las mesas reciben al grupo listas y sin esperas.',
+      tourAdvantages: [
+        'A 2 minutos a pie de Bibi-Khanym y el bazar Siab',
+        'Opciones Halal, vegetarianas y menús adaptados',
+        'Salones climatizados con vistas monumentales',
+        'Confirmación rápida vía Telegram con administración',
+      ],
+      hallsKicker: 'Capacidad de salones',
+      hallsTitle: 'Espacios disponibles',
+      ctaTitle: '¿Organizas un banquete o un grupo turístico?',
+      ctaSubtitle:
+        'Envíanos fecha y número de asistentes para recibir una propuesta de menú a medida.',
+      ctaButton: 'Solicitar reserva para banquete / grupo',
+      prefillNote: 'Solicitud de banquete / grupo turístico: ',
+    },
+    galleryPage: {
+      kicker: 'Galería y reseñas',
+      titleLeading: 'El universo Zargaron',
+      titleItalic: 'en imágenes',
+      subtitle:
+        'Explora nuestros salones, la fachada iluminada, nuestros platos reales y las vistas capturadas por nuestros invitados.',
+      photosCount: (count) => `${count} fotos`,
+      filters: {
+        all: 'Todas',
         interior: 'Interior',
-        guest_view: 'Vista de huéspedes',
+        exterior: 'Exterior',
+        dishes: 'Platos',
+        guest_view: 'Huéspedes',
       },
-      openPhoto: 'Ver foto a tamaño completo',
+      openPhoto: 'Ampliar fotografía',
       closeLightbox: 'Cerrar',
       prevPhoto: 'Foto anterior',
       nextPhoto: 'Foto siguiente',
-      photosCount: (count) => `${count} fotos`,
-    },
-    reviews: {
-      sectionTitle: 'Opiniones de Huéspedes',
-      sectionSubtitle:
-        'Experiencias reales de visitantes locales e internacionales en Samarcanda. Comparte también tu reseña.',
-      averageLabel: 'Valoración media',
+      reviewsKicker: 'Opiniones de clientes',
+      reviewsTitleLeading: 'Reseñas de',
+      reviewsTitleItalic: 'nuestros invitados',
+      reviewsSubtitle:
+        'Experiencias reales de visitantes locales e internacionales. Te invitamos a dejar tu valoración.',
+      averageRatingLabel: 'Nota media',
       reviewsCount: (count) => `${count} reseñas`,
       formTitle: 'Dejar una reseña',
-      formSubtitle: 'Cuéntanos qué te parecieron nuestros platos, el servicio y el ambiente.',
+      formSubtitle: 'Cuéntanos qué te parecieron nuestros platos y el servicio.',
       authorLabel: 'Tu nombre',
-      authorPlaceholder: 'Ej. María González',
+      authorPlaceholder: 'Ej. Lucía Fernández',
       originLabel: 'Ciudad o país (opcional)',
       originPlaceholder: 'Ej. Madrid',
       ratingLabel: 'Tu puntuación',
-      commentLabel: 'Tu opinión',
-      commentPlaceholder: 'Escribe tu experiencia sobre la comida y la atención...',
+      starAria: (n) => `${n} de 5`,
+      commentLabel: 'Tu comentario',
+      commentPlaceholder: 'Comparte tu experiencia en Zargaron...',
       submitButton: 'Publicar reseña',
-      successMessage: '¡Gracias! Tu reseña se ha publicado correctamente.',
-      starAria: (star) => `${star} de 5 estrellas`,
+      successMessage: '¡Gracias! Tu reseña ha sido publicada.',
       errors: {
-        authorRequired: 'Por favor, introduce tu nombre.',
+        authorRequired: 'Por favor, escribe tu nombre.',
         authorTooShort: 'El nombre debe tener al menos 2 caracteres.',
-        ratingInvalid: 'Selecciona una puntuación entre 1 y 5.',
         commentRequired: 'Por favor, escribe tu comentario.',
         commentTooShort: 'El comentario debe tener al menos 10 caracteres.',
       },
     },
-    selection: {
-      barTitle: 'Selección de mesa',
-      itemsLabel: (count) => `${count} platos`,
-      viewList: 'Ver lista',
-      drawerTitle: 'Tu selección de platos',
-      drawerSubtitle:
-        'Muestra esta lista al camarero o adjúntala directamente a las notas de tu reserva.',
-      emptyNote: 'Todavía no has seleccionado platos.',
-      totalLabel: 'Total (con 15%)',
-      subtotalLabel: 'Subtotal',
-      serviceChargeLabel: 'Servicio (15%)',
-      grandTotalLabel: 'Total final',
-      serviceHint: 'Incluye 15% de servicio',
-      showToWaiter: 'Mostrar al camarero',
-      receiptTitle: 'Comanda para el camarero',
-      receiptSubtitle: 'Muestra esta pantalla a tu camarero para confirmar tu pedido en mesa.',
-      backToCart: 'Volver al carrito',
-      printReceipt: 'Imprimir recibo',
-      attachToReservation: 'Adjuntar a la reserva',
-      clearAll: 'Vaciar',
-      close: 'Cerrar',
-    },
-    qrModal: {
-      title: 'Menú QR Zargaron',
+    contactsPage: {
+      kicker: 'Contacto y reservas',
+      titleLeading: 'Contáctanos y',
+      titleItalic: 'reserva tu mesa',
       subtitle:
-        'Escanea este código desde tu mesa para explorar el menú completo en 5 idiomas al instante.',
-      scanHint: 'Escanea con la cámara o copia el enlace',
-      copyLink: 'Copiar enlace',
-      copied: 'Copiado',
-      printCard: 'Imprimir',
-      close: 'Cerrar',
-    },
-    reservation: {
-      sectionTitle: 'Reservar una Mesa',
-      sectionSubtitle:
-        'Elige fecha, hora y número de comensales — enviaremos tu solicitud directamente al equipo de Zargaron por Telegram.',
-      nameLabel: 'Nombre completo',
+        'Te esperamos en el centro histórico de Samarcanda. Tu solicitud se envía al instante al Telegram de nuestro equipo.',
+      addressLabel: 'Dirección',
+      phoneLabel: 'Teléfono',
+      hoursLabel: 'Horario',
+      socialsLabel: 'Redes sociales',
+      mapsLabel: 'Cómo llegar',
+      yandexMaps: 'Yandex Maps',
+      googleMaps: 'Google Maps',
+      callNow: 'Llamar ahora',
+      formTitle: 'Reservar una mesa',
+      formSubtitle: 'Indica fecha, hora y comensales; confirmaremos tu mesa cuanto antes.',
+      nameLabel: 'Tu nombre',
       namePlaceholder: 'Ej. Carlos Mendoza',
-      phoneLabel: 'Número de teléfono',
+      phoneInputLabel: 'Teléfono',
       phonePlaceholder: '+998 90 123 45 67',
       dateLabel: 'Fecha',
       timeLabel: 'Hora',
       guestsLabel: 'Comensales',
       guestsUnit: 'personas',
-      notesLabel: 'Comentarios (opcional)',
-      notesPlaceholder: 'Ej. mesa junto a la ventana en la 2.ª planta, cena familiar...',
-      hoursHint: 'Horario: Lun–Sáb 11:00–23:00 · Dom 11:00–22:00',
+      notesLabel: 'Notas (opcional)',
+      notesPlaceholder: 'Ej. Mesa panorámica en la 2.ª planta, celebración...',
+      hoursHint: 'Abierto todos los días 11:00–23:00 (domingo hasta 22:00)',
       submitButton: 'Confirmar reserva',
       submittingButton: 'Enviando...',
       telegramNote:
-        'Verifica tu número de teléfono para que nuestro equipo confirme tu mesa rápidamente.',
+        'La reserva se envía directamente al Telegram del administrador de Zargaron. Verifica tu teléfono.',
       errors: {
-        nameRequired: 'Por favor, indica tu nombre.',
+        nameRequired: 'Por favor, introduce tu nombre.',
         nameTooShort: 'El nombre debe tener al menos 2 caracteres.',
-        phoneRequired: 'Por favor, indica tu teléfono.',
+        phoneRequired: 'Introduce tu número de teléfono.',
         phoneInvalid: 'Introduce un teléfono válido (ej. +998 90 199 99 88).',
         dateRequired: 'Selecciona una fecha.',
         datePast: 'La fecha no puede ser anterior a hoy.',
         timeRequired: 'Selecciona una hora.',
-        timeOutsideHours: 'Hora fuera del horario de apertura (Lun–Sáb 11:00–23:00, Dom 11:00–22:00).',
-        guestsInvalid: 'El número de comensales debe estar entre 1 y 30.',
-        serverError: 'No se pudo enviar la solicitud. Inténtalo de nuevo o llámanos.',
+        timeOutsideHours: 'La hora debe estar dentro del horario (Lun–Sáb 11:00–23:00, Dom 11:00–22:00).',
+        guestsInvalid: 'El número de personas debe ser entre 1 y 30.',
+        serverError: 'Error al enviar la reserva. Inténtalo de nuevo o llama al +998 90 199 99 88.',
       },
       confirmation: {
         title: 'Solicitud de reserva recibida',
@@ -963,200 +1752,359 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
         guestLabel: 'Huésped',
         dateTimeLabel: 'Fecha y hora',
         guestsCountLabel: 'Comensales',
-        sentViaTelegram: 'Tu reserva fue enviada con éxito al equipo de Zargaron por Telegram.',
+        sentViaTelegram: 'Los datos se enviaron correctamente al equipo de Zargaron por Telegram.',
         awaitingBotSetup:
-          'Tu solicitud ha sido registrada. Cuando se configure el bot de Telegram, llegará automáticamente.',
+          'Tu solicitud ha quedado registrada. Para confirmación inmediata llama al +998 90 199 99 88.',
         newReservation: 'Hacer otra reserva',
       },
     },
-    location: {
-      sectionTitle: 'Ubicación y Redes Sociales',
-      sectionSubtitle:
-        'En el corazón histórico de Samarcanda, junto a la Mezquita Bibi-Khanym. Síguenos en Instagram y Telegram.',
-      addressTitle: 'Dirección',
-      hoursTitle: 'Horario de apertura',
-      phoneTitle: 'Reservas directas',
-      socialsTitle: 'Redes oficiales',
-      yandexMaps: 'Yandex Maps',
-      googleMaps: 'Google Maps',
-      callButton: 'Llamar al restaurante',
-      landmarkNote: 'Referencia: Mezquita Bibi-Khanym y C/ Islam Karimov, 10',
-      instagramLabel: 'Instagram',
-      telegramLabel: 'Telegram',
+    cookie: {
+      message:
+        'Este sitio utiliza cookies. Al continuar navegando, aceptas el tratamiento de datos personales.',
+      agreementLink: 'Acuerdo de usuario',
+      acceptButton: 'ACEPTO',
+      modalTitle: 'Acuerdo de usuario y política de Cookies',
+      modalBody:
+        'Zargaron Restaurant utiliza cookies y almacenamiento local únicamente para guardar tu idioma preferido, tu lista de Favoritos y tus preferencias de navegación. Los datos ingresados en el formulario de reserva solo se utilizan para confirmar tu mesa con el restaurante.',
+      modalClose: 'Cerrar',
     },
     footer: {
-      tagline: 'Samarcanda · Cocina uzbeka y europea · Menú QR oficial',
-      rights: 'Zargaron Restaurant. Todos los derechos reservados.',
+      tagline: 'Alta cocina uzbeka y europea en el corazón histórico de Samarcanda.',
+      navigationTitle: 'Navegación',
+      contactsTitle: 'Contacto',
+      copyright: '© 2026 Zargaron Restaurant Samarkand. Todos los derechos reservados.',
     },
   },
+
   zh: {
+    code: 'zh',
+    label: 'ZH',
+    nativeName: '中文',
+    currency: '苏姆',
     nav: {
+      home: '首页',
       menu: '菜单',
-      gallery: '环境图集',
-      reviews: '宾客评价',
-      reserve: '在线预订',
-      location: '地址联系',
+      about: '关于我们',
+      banquets: '宴会与团队',
+      gallery: '画廊',
+      contacts: '联系与预订',
       reserveCta: '预订餐桌',
+      favoritesLabel: '收藏夹',
+      languageLabel: '选择语言',
+      mobileMenuOpen: '打开导航',
+      mobileMenuClose: '关闭导航',
+      viewAllMenu: '查看全部菜单',
     },
-    hero: {
-      kicker: '撒马尔罕 · 紧邻比比哈努姆清真寺',
-      headline: '撒马尔罕传统待客之道与精致东方美馔',
-      subheadline:
-        '二楼全景大厅直望比比哈努姆穹顶，甄选地道乌兹别克与欧洲佳肴，支持五语扫码点单与快捷在线订座。',
-      exploreMenu: '浏览菜单',
-      reserveTable: '预订餐桌',
-      openQrMenu: '扫码菜单',
-      scrollDown: 'SCROLL DOWN · 向下浏览 · ',
-      addressLabel: '地址',
-      hoursLabel: '营业时间',
-      phoneLabel: '联系电话',
-      viewLabel: '用餐环境',
-      viewValue: '俯瞰比比哈努姆清真寺的二楼全景大厅与露台',
-      emblemCaption: '撒马尔罕 · Zargaron Restaurant',
+    menuGroups: {
+      all: '全部菜品',
+      mains: '主菜与热食',
+      mangal: '炭火烤肉',
+      salads_snacks: '沙拉与冷盘',
+      soups: '汤品',
+      desserts: '甜点',
+      bar_tea: '茶饮与吧台',
+      breakfast: '精选早餐',
     },
-    menu: {
-      sectionTitle: '官方菜单',
-      sectionSubtitle:
-        'Zargaron 餐厅完整菜品与苏姆（UZS）实价明细。您可以提前勾选心仪菜品并附在订座备注中。',
-      searchPlaceholder: '按菜名或食材搜索（如：手抓饭、烤肉、牛排）...',
-      searchAria: '搜索菜单',
-      clearSearch: '清除搜索',
-      serviceNotice: '服务费：15%',
-      dishesCount: (count) => `共 ${count} 道菜品`,
-      emptyTitle: '未找到相关菜品',
-      emptySubtitle: '请尝试其他关键词或重置分类筛选。',
-      resetFilters: '重置筛选',
-      addToOrder: '加入清单',
-      currency: 'UZS',
-      signatureLabel: '招牌推荐',
-      qrButton: '扫码菜单',
-      categories: {
-        all: '全部菜品',
-        cold_snacks: '冷盘前菜',
-        salads: '精选沙拉',
-        soups: '特色汤品',
-        mains: '经典主菜',
-        steaks: '精选牛排',
-        banquet: '宴会大菜',
-        shashlik: '炭火烤肉',
-        sides_bread: '配菜与馕饼',
-        desserts: '精致甜点',
-        drinks: '茶饮果汁',
-      },
-    },
-    categoryShort: {
+    dishBadges: {
       cold_snacks: '冷盘',
       salads: '沙拉',
       soups: '汤品',
       mains: '主菜',
       steaks: '牛排',
-      banquet: '宴会菜（4–6人）',
-      shashlik: '烤肉',
-      sides_bread: '配菜 / 馕',
+      banquet: '宴会硬菜',
+      shashlik: '炭火烤肉',
+      sides_bread: '配菜与馕',
       desserts: '甜点',
-      drinks: '饮品',
+      drinks: '茶饮',
+      breakfast: '早餐',
     },
-    gallery: {
-      sectionTitle: '餐厅环境与实景图集',
-      sectionSubtitle:
-        '从璀璨建筑外观、撒马尔罕精雕全景大厅到宾客视角下的金色日落，全方位感受 Zargaron 的典雅氛围。',
-      perspectives: {
-        all: '全部照片',
-        exterior: '餐厅外观',
-        interior: '室内大厅',
+    home: {
+      heroKicker: '撒马尔罕 · 比比哈努姆1巷179V号',
+      heroTitleLeading: 'Zargaron — 撒马尔罕的',
+      heroTitleItalic: '当代待客之道',
+      heroTitleTrailing: '',
+      heroSubtitle:
+        '毗邻比比哈努姆清真寺，将地道乌兹别克传统风味、明火烤肉艺术与典雅欧式服务融为一体。',
+      reserveButton: '预订餐桌',
+      menuButton: '浏览菜单',
+      philosophyKicker: '餐厅理念',
+      philosophyTitleLeading: '传承撒马尔罕古韵，',
+      philosophyTitleItalic: '演绎现代精致餐饮',
+      philosophyBody1:
+        '在 Zargaron，每一道菜肴都致敬撒马尔罕百年烹饪传承，并以当代高端餐厅的标准精工细作。我们坚持选用100%清真优质食材、本地时令蔬果与天然香料。',
+      philosophyBody2:
+        '二楼全景大厅直望比比哈努姆清真寺穹顶，无论是家庭聚宴、商务会谈还是丝路旅途晚宴，皆能享受从容优雅的用餐时光。',
+      philosophyLink: '了解更多',
+      signatureKicker: '主厨甄选',
+      signatureTitleLeading: 'Zargaron',
+      signatureTitleItalic: '招牌名菜',
+      signatureSubtitle: '宾客口碑精选代表菜品——点击心形图标收藏您喜爱的美味。',
+      signatureViewAll: '查看完整菜单',
+      banquetKicker: '宴会与旅游团队',
+      banquetTitleLeading: '私享庆典与',
+      banquetTitleItalic: '撒马尔罕旅行团接待',
+      banquetSubtitle:
+        '可容纳90人的全景大厅、私密VIP包间、定制宴会套餐及专为国际旅行团打造的高效同步出餐服务。',
+      banquetButton: '了解详情',
+      reviewsKicker: '宾客口碑',
+      reviewsTitleLeading: '来自世界各地宾客的',
+      reviewsTitleItalic: '真实评价',
+      reviewsViewAll: '查看全部评价',
+    },
+    menuPage: {
+      kicker: 'Zargaron 臻味菜单',
+      titleLeading: '餐厅',
+      titleItalic: '正式菜单',
+      subtitle:
+        '浏览全部菜品的分量、配料与透明苏姆标价。您可以将喜爱的菜品加入“收藏夹”，方便到店点餐或随餐桌预订一并备注。',
+      serviceNotice: '所有价格均以乌兹别克斯坦苏姆标示。服务费 — 15%。',
+      searchPlaceholder: '搜索菜名或食材...',
+      searchAria: '搜索菜单',
+      clearSearch: '清除搜索',
+      dishesCount: (count) => `共 ${count} 道菜品`,
+      signatureLabel: '主厨推荐',
+      addToFavorites: '加入收藏',
+      removeFromFavorites: '取消收藏',
+      emptyTitle: '未找到相关菜品',
+      emptyDescription: '请尝试其他关键词或切换菜单分类。',
+      resetFilters: '显示全部菜品',
+    },
+    favorites: {
+      title: '收藏夹',
+      subtitle: '您收藏的心仪菜品清单',
+      emptyTitle: '收藏夹暂无菜品',
+      emptyDescription: '点击菜单中菜品右上角的心形按钮即可收藏，并在预订餐桌时一键附带您的喜好。',
+      exploreMenu: '浏览菜单',
+      itemsCount: (count) => `${count} 道菜品`,
+      subtotalLabel: '菜品参考小计',
+      serviceChargeLabel: '服务费 (15%)',
+      estimatedTotalLabel: '参考总计',
+      infoNote: '金额仅供参考，不构成在线下单扣款。',
+      reserveWithDishes: '附带以上菜品预订餐桌',
+      clearAll: '清空收藏',
+      removeItem: '移除',
+      closeDrawer: '关闭',
+      notePrefix: '心仪菜品：',
+    },
+    aboutPage: {
+      kicker: '关于 Zargaron',
+      titleLeading: '撒马尔罕之魂，',
+      titleItalic: '典雅款待之道',
+      subtitle: '在丝绸之路历史核心区，将建筑艺术、100%清真甄选食材与当代精致服务融为一体。',
+      storyKicker: '品牌故事与积淀',
+      storyTitle: '比比哈努姆清真寺旁的雅致食府',
+      storyParagraphs: [
+        'Zargaron 餐厅坐落于撒马尔罕历史核心区，距比比哈努姆清真寺与伊斯兰·卡里莫夫步行街仅数步之遥。自创立伊始，我们便致力于为本地食客与全球旅人呈现从容、高雅且地道纯正的撒马尔罕美食体验。',
+        '建筑空间融汇本地匠人手工木雕、传统彩釉瓷砖与通透全景玻璃设计。柔和灯光、考究餐桌礼仪与不疾不徐的款待节奏，成就难忘的相聚时光。',
+        '后厨团队既精通传统撒马尔罕大锅手抓饭、陶罐炖汤与果木炭火烤肉，也擅长大理石纹肋眼牛排与手工甜点，满足多元味蕾需求。',
+      ],
+      stats: [
+        { value: '12+', label: '年高端餐饮待客经验' },
+        { value: '100%', label: '清真认证新鲜食材' },
+        { value: '85+', label: '道乌兹别克与欧式菜品' },
+        { value: '4.9', label: '宾客综合好评评分' },
+      ],
+      hallsKicker: '用餐空间',
+      hallsTitleLeading: '为不同相聚打造的',
+      hallsTitleItalic: '优雅厅堂',
+      halls: [
+        {
+          id: 'main-hall',
+          name: '二楼全景大厅',
+          capacity: '最多容纳 90 位宾客',
+          description: '挑高撒马尔罕彩绘藻井天花板，宽阔全景窗直望比比哈努姆清真寺穹顶。',
+          image: '/assets/aistudio/photo_2026-12-31_01-15-10_8f0aa8fa.jpg',
+        },
+        {
+          id: 'vip-rooms',
+          name: '私密 VIP 包间',
+          capacity: '12 – 24 位宾客',
+          description: '安静雅致的独立包间配专属服务团队，适合商务宴请、重要会晤与家庭私宴。',
+          image: '/assets/aistudio/photo_2026-12-31_01-14-51_b6241d17.jpg',
+        },
+        {
+          id: 'summer-terrace',
+          name: '夏日露台与庭院',
+          capacity: '最多容纳 60 位宾客',
+          description: '傍晚微风拂面的露天观景露台与棕榈庭院，尽赏历史古迹日落余晖。',
+          image: '/assets/aistudio/photo_2026-12-31_01-14-36_e6c491b4.jpg',
+        },
+      ],
+      kitchenKicker: '烹饪哲学',
+      kitchenTitleLeading: '美味背后的',
+      kitchenTitleItalic: '三大坚持',
+      kitchenPillars: [
+        {
+          number: '01',
+          title: '100% 清真与每日鲜选',
+          description: '每日清晨严选清真牛羊肉、撒马尔罕本地果蔬与高山蜂蜜，坚守本味纯净。',
+        },
+        {
+          number: '02',
+          title: '炭火与铁锅匠艺',
+          description: '果木明火炭烤串烧、传统铸铁大锅慢火烹制，锁住肉汁与香料层次。',
+        },
+        {
+          number: '03',
+          title: '多语种贴心服务',
+          description: '专业团队提供五语菜单支持与细心款待，让每位远道而来的贵宾宾至如归。',
+        },
+      ],
+      ctaTitle: '期待在 Zargaron 迎接您的光临',
+      ctaReserve: '预订餐桌',
+      ctaMenu: '浏览菜单',
+    },
+    banquetsPage: {
+      kicker: '宴会与旅游团队',
+      titleLeading: '盛大宴请与',
+      titleItalic: '旅行团专属接待',
+      subtitle: '承接家庭庆典、生日晚宴、企业团建以及到访撒马尔罕的国际旅游团队定制餐饮服务。',
+      formatsKicker: '定制方案与套餐',
+      formatsTitleLeading: '契合您的',
+      formatsTitleItalic: '活动规格',
+      packages: [
+        {
+          id: 'pkg-family',
+          tier: '01 · 家庭庆典与生日宴',
+          title: '撒马尔罕华美宴席',
+          guests: '15 – 90 位宾客',
+          priceHint: '定制宴会套餐',
+          description: '丰盛冷盘拼盘、整只烤羊腿等宴会大菜与典雅布席，为重要纪念日增添仪式感。',
+          highlights: [
+            '精选中亚肉类、芝士与时令鲜果拼盘',
+            '整只烤小羊腿或慢炖阿萨多牛肋排主菜',
+            '炭火烤肉拼盘与现烤撒马尔罕热馕',
+            '专属宴会统筹与精致餐桌布置',
+          ],
+        },
+        {
+          id: 'pkg-corporate',
+          tier: '02 · 商务宴请与企业活动',
+          title: '尊享 VIP 商务晚宴',
+          guests: '10 – 40 位宾客',
+          priceHint: '按需定制菜单',
+          description: '私密VIP包间、顶级炭烤牛排与精准分餐礼仪，助力重要商务交流。',
+          highlights: [
+            '独立VIP包间或全景大厅专属礼宾区',
+            '大理石纹肋眼牛排、T骨牛排与精选招牌热菜',
+            '严格按会议行程安排的上菜节奏',
+            '专人对接与灵活结算支持',
+          ],
+        },
+        {
+          id: 'pkg-tour',
+          tier: '03 · 旅行社与专业导游',
+          title: '旅游团队专属定制套餐',
+          guests: '10 – 100 位游客',
+          priceHint: '高效午宴 / 晚宴',
+          description: '紧邻比比哈努姆清真寺景区，提前备餐实现团队抵店即享热气腾腾的乌兹别克风味。',
+          highlights: [
+            '契合 45–60 分钟景区游览节奏的同步出餐服务',
+            '五语菜单 (UZ / RU / EN / ES / ZH) 及素食/清淡选项',
+            '撒马尔罕手抓饭、陶罐汤、烤包子、鲜蔬沙拉与绿茶',
+            '为领队、导游与司机提供贴心礼遇',
+          ],
+        },
+      ],
+      tourKicker: '致旅行社与导游伙伴',
+      tourTitle: '撒马尔罕经典游览线路上的理想美食驿站',
+      tourDescription:
+        '距比比哈努姆清真寺与西亚布集市仅步行2分钟，Zargaron 可同时舒适接待多达100位宾客。提前预约后，凉菜与热茶提前就位，热菜随团即刻上桌。',
+      tourAdvantages: [
+        '步行2分钟直达比比哈努姆清真寺与西亚布集市',
+        '100%清真、素食及定制过敏原替代套餐',
+        '宽敞空调大厅与古迹全景视野',
+        '通过 Telegram 管理员快速确认档期与菜单',
+      ],
+      hallsKicker: '厅堂容量',
+      hallsTitle: '可供预订的宴会空间',
+      ctaTitle: '正在筹备宴会或旅行团用餐？',
+      ctaSubtitle: '提交日期与人数，我们的餐厅经理将尽快为您定制专属套餐方案。',
+      ctaButton: '提交宴会 / 团队预订申请',
+      prefillNote: '宴会 / 旅游团队预订咨询：',
+    },
+    galleryPage: {
+      kicker: '画廊与宾客评价',
+      titleLeading: 'Zargaron',
+      titleItalic: '光影画廊',
+      subtitle: '感受全景大厅、夜色建筑、实拍臻味菜品以及宾客镜头下的撒马尔罕日落。',
+      photosCount: (count) => `共 ${count} 张照片`,
+      filters: {
+        all: '全部',
+        interior: '室内空间',
+        exterior: '建筑外观',
+        dishes: '精致菜品',
         guest_view: '宾客视角',
       },
       openPhoto: '查看大图',
       closeLightbox: '关闭',
       prevPhoto: '上一张',
       nextPhoto: '下一张',
-      photosCount: (count) => `${count} 张实景照片`,
-    },
-    reviews: {
-      sectionTitle: '宾客真实评价',
-      sectionSubtitle:
-        '来自撒马尔罕本地食客与世界各地旅客的真实用餐体验，也欢迎您留下宝贵评价。',
-      averageLabel: '综合评分',
-      reviewsCount: (count) => `${count} 条评价`,
+      reviewsKicker: '宾客口碑',
+      reviewsTitleLeading: '宾客真实',
+      reviewsTitleItalic: '评价',
+      reviewsSubtitle: '来自撒马尔罕本地食客与国际旅人的真实反馈，欢迎分享您的用餐体验。',
+      averageRatingLabel: '综合评分',
+      reviewsCount: (count) => `共 ${count} 条评价`,
       formTitle: '发表评价',
-      formSubtitle: '欢迎分享您对 Zargaron 菜品、服务与用餐环境的感受。',
+      formSubtitle: '欢迎分享您对菜品、氛围与服务的感受。',
       authorLabel: '您的姓名',
       authorPlaceholder: '例如：林伟',
       originLabel: '城市或国家（选填）',
       originPlaceholder: '例如：上海',
       ratingLabel: '您的评分',
+      starAria: (n) => `${n} 分（满分5分）`,
       commentLabel: '评价内容',
-      commentPlaceholder: '分享您最喜欢的菜品、服务或露台风景...',
+      commentPlaceholder: '请分享您的用餐感受...',
       submitButton: '提交评价',
-      successMessage: '感谢您的反馈！您的评价已成功发布。',
-      starAria: (star) => `${star} 星评分`,
+      successMessage: '感谢您的宝贵评价，已成功发布！',
       errors: {
-        authorRequired: '请填写您的姓名。',
+        authorRequired: '请输入您的姓名。',
         authorTooShort: '姓名至少需要 2 个字符。',
-        ratingInvalid: '请选择 1 到 5 星评分。',
-        commentRequired: '请填写您的评价内容。',
+        commentRequired: '请输入评价内容。',
         commentTooShort: '评价内容至少需要 10 个字符。',
       },
     },
-    selection: {
-      barTitle: '已选菜品清单',
-      itemsLabel: (count) => `已选 ${count} 份`,
-      viewList: '查看清单',
-      drawerTitle: '您的点菜清单',
-      drawerSubtitle: '您可在到店时向服务员展示此清单，或直接附加到订座备注中。',
-      emptyNote: '暂未选择菜品。',
-      totalLabel: '合计（含15%服务费）',
-      subtotalLabel: '菜品小计',
-      serviceChargeLabel: '服务费 (15%)',
-      grandTotalLabel: '总计金额',
-      serviceHint: '已包含 15% 餐厅服务费',
-      showToWaiter: '出示给服务员',
-      receiptTitle: '服务员点餐单',
-      receiptSubtitle: '请直接向服务员展示此点餐小票，厨房将立即为您安排制作。',
-      backToCart: '返回点菜清单',
-      printReceipt: '打印点餐单',
-      attachToReservation: '附加到订座备注',
-      clearAll: '清空',
-      close: '关闭',
-    },
-    qrModal: {
-      title: 'Zargaron 扫码菜单',
-      subtitle: '手机扫描下方二维码，即可在餐桌旁即时浏览五语官方菜单。',
-      scanHint: '使用相机扫码或复制菜单链接',
-      copyLink: '复制链接',
-      copied: '已复制',
-      printCard: '打印桌卡',
-      close: '关闭',
-    },
-    reservation: {
-      sectionTitle: '在线预订餐桌',
-      sectionSubtitle:
-        '选择用餐日期、时间与人数，您的预订将通过 Telegram 即时发送至 Zargaron 餐厅前台。',
+    contactsPage: {
+      kicker: '联系与在线预订',
+      titleLeading: '联系我们并',
+      titleItalic: '预订餐桌',
+      subtitle: '期待在撒马尔罕历史中心迎接您。在线预订信息将直达 Zargaron 餐厅管理员的 Telegram。',
+      addressLabel: '地址',
+      phoneLabel: '电话',
+      hoursLabel: '营业时间',
+      socialsLabel: '社交媒体',
+      mapsLabel: '地图导航',
+      yandexMaps: 'Yandex 地图',
+      googleMaps: 'Google 地图',
+      callNow: '立即致电',
+      formTitle: '在线预订餐桌',
+      formSubtitle: '请填写日期、时间与人数，餐厅接待将尽快为您确认。',
       nameLabel: '您的姓名',
-      namePlaceholder: '例如：张明',
-      phoneLabel: '联系电话',
+      namePlaceholder: '例如：陈明',
+      phoneInputLabel: '联系电话',
       phonePlaceholder: '+998 90 123 45 67',
-      dateLabel: '用餐日期',
-      timeLabel: '用餐时间',
+      dateLabel: '日期',
+      timeLabel: '时间',
       guestsLabel: '用餐人数',
       guestsUnit: '位',
-      notesLabel: '特别备注（选填）',
-      notesPlaceholder: '例如：二楼观景靠窗座、家庭聚餐...',
-      hoursHint: '营业时间：周一至周六 11:00–23:00 · 周日 11:00–22:00',
-      submitButton: '确认预订',
+      notesLabel: '备注（选填）',
+      notesPlaceholder: '例如：二楼全景窗边座、家庭聚餐...',
+      hoursHint: '每日营业 11:00–23:00（周日至 22:00）',
+      submitButton: '提交预订',
       submittingButton: '正在提交...',
-      telegramNote: '请核对联系电话，以便前台工作人员尽快与您确认餐桌。',
+      telegramNote: '您的预订将直接发送至 Zargaron 管理员 Telegram，请确保联系电话准确。',
       errors: {
-        nameRequired: '请填写您的姓名。',
+        nameRequired: '请输入您的姓名。',
         nameTooShort: '姓名至少需要 2 个字符。',
-        phoneRequired: '请填写联系电话。',
+        phoneRequired: '请输入联系电话。',
         phoneInvalid: '请输入有效的电话号码（如 +998 90 199 99 88）。',
         dateRequired: '请选择日期。',
         datePast: '不能选择过去的日期。',
         timeRequired: '请选择时间。',
-        timeOutsideHours: '所选时间不在营业时间内（周一至周六 11:00–23:00，周日 11:00–22:00）。',
-        guestsInvalid: '用餐人数需在 1 至 30 人之间。',
-        serverError: '提交失败，请重试或直接致电餐厅。',
+        timeOutsideHours: '预订时间须在营业时间内（周一至周六 11:00–23:00，周日 11:00–22:00）。',
+        guestsInvalid: '用餐人数须为 1 至 30 人。',
+        serverError: '提交失败，请稍后重试或致电 +998 90 199 99 88。',
       },
       confirmation: {
         title: '预订申请已收到',
@@ -1164,29 +2112,27 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
         guestLabel: '宾客姓名',
         dateTimeLabel: '日期与时间',
         guestsCountLabel: '用餐人数',
-        sentViaTelegram: '您的预订信息已通过 Telegram 成功发送至 Zargaron 前台。',
-        awaitingBotSetup: '预订已记录。配置 Telegram 机器人后，所有预订将自动实时推送。',
-        newReservation: '继续预订',
+        sentViaTelegram: '预订详情已通过 Telegram 成功发送至 Zargaron 管理员。',
+        awaitingBotSetup: '预订信息已登记，如需即时确认请致电 +998 90 199 99 88。',
+        newReservation: '提交新的预订',
       },
     },
-    location: {
-      sectionTitle: '餐厅位置与官方社媒',
-      sectionSubtitle:
-        '坐落于撒马尔罕老城中心，比比哈努姆清真寺旁。欢迎关注我们的官方 Instagram 与 Telegram。',
-      addressTitle: '详细地址',
-      hoursTitle: '营业时间',
-      phoneTitle: '预订热线',
-      socialsTitle: '官方社交媒体',
-      yandexMaps: 'Yandex 地图',
-      googleMaps: 'Google 地图',
-      callButton: '立即致电',
-      landmarkNote: '地标：比比哈努姆清真寺旁，伊斯兰·卡里莫夫街 10 号',
-      instagramLabel: 'Instagram',
-      telegramLabel: 'Telegram',
+    cookie: {
+      message: '本网站使用 Cookie。继续浏览即表示您同意我们按相关协议处理个人数据。',
+      agreementLink: '用户协议',
+      acceptButton: '同意',
+      modalTitle: '用户协议与 Cookie 政策',
+      modalBody:
+        'Zargaron Restaurant 仅使用 Cookie 与浏览器本地存储保存您的语言偏好、收藏夹菜品列表与浏览体验。您在餐桌预订表单中填写的联系方式仅用于餐厅管理员确认您的预订，绝不向第三方泄露。',
+      modalClose: '关闭',
     },
     footer: {
-      tagline: '撒马尔罕 · 乌兹别克与欧洲风味料理 · 官方扫码菜单',
-      rights: 'Zargaron Restaurant. 保留所有权利。',
+      tagline: '坐落于撒马尔罕历史核心区的乌兹别克与欧式精致餐厅。',
+      navigationTitle: '网站导航',
+      contactsTitle: '联系方式',
+      copyright: '© 2026 Zargaron Restaurant Samarkand. 保留所有权利。',
     },
   },
 };
+
+export const LANGUAGE_LIST: Language[] = ['uz', 'ru', 'en', 'es', 'zh'];

@@ -1,15 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MENU_ITEMS } from '../data/menuItems';
-import { GALLERY_PHOTOS, INITIAL_GUEST_REVIEWS, RESTAURANT_INFO } from '../data/restaurantInfo';
+import {
+  GALLERY_PHOTOS,
+  HERO_SLIDES,
+  INITIAL_GUEST_REVIEWS,
+  RESTAURANT_INFO,
+} from '../data/restaurantInfo';
 import { TRANSLATIONS } from '../data/translations';
 import {
-  buildSelectionNoteSummary,
-  calculateReceiptBreakdown,
-  calculateSelectionTotals,
+  buildFavoritesNoteSummary,
+  calculateFavoritesBreakdown,
+  filterMenuBySectionGroup,
   filterMenuItems,
   formatPriceUzs,
-  updateSelectionQuantity,
+  MENU_DROPDOWN_ORDER,
+  toggleFavoriteId,
 } from './menuLogic';
 import {
   escapeTelegramHtml,
@@ -22,6 +28,7 @@ import {
   createGuestReviewEntry,
   validateGuestReview,
 } from './reviewsLogic';
+import { buildHashRoute, parseHashRoute } from './routerLogic';
 
 test('formatPriceUzs formats Som amounts with space grouping', () => {
   assert.equal(formatPriceUzs(45000), '45 000');
@@ -30,8 +37,10 @@ test('formatPriceUzs formats Som amounts with space grouping', () => {
   assert.equal(formatPriceUzs(-50), '0');
 });
 
-test('official Zargaron menu contains all 80 dishes, exact UZS prices, and zero Yulduz mentions', () => {
-  assert.equal(MENU_ITEMS.length, 80);
+test('official Zargaron menu contains 85 dishes (80 core + 5 breakfast), exact UZS prices, and zero Yulduz mentions', () => {
+  assert.equal(MENU_ITEMS.length, 85);
+  assert.equal(HERO_SLIDES.length, 4);
+  assert.equal(GALLERY_PHOTOS.length, 13);
 
   const byId = new Map(MENU_ITEMS.map((item) => [item.id, item]));
   assert.equal(byId.get('samarkand-pilaf')?.priceUzs, 45000);
@@ -40,58 +49,100 @@ test('official Zargaron menu contains all 80 dishes, exact UZS prices, and zero 
   assert.equal(byId.get('cheesecake-san-sebastian')?.priceUzs, 60000);
   assert.equal(byId.get('shashlik-lyulya-beef')?.priceUzs, 30000);
   assert.equal(byId.get('chocolate-fondant')?.priceUzs, 35000);
+  assert.equal(byId.get('samarkand-royal-breakfast')?.category, 'breakfast');
 
-  // Verify fixed typo in Chocolate Fondant, zero "Yulduz" strings, and zero fake generated image paths
-  const serialized = JSON.stringify({ MENU_ITEMS, RESTAURANT_INFO, GALLERY_PHOTOS, TRANSLATIONS }).toLowerCase();
+  const serialized = JSON.stringify({
+    MENU_ITEMS,
+    RESTAURANT_INFO,
+    HERO_SLIDES,
+    GALLERY_PHOTOS,
+    TRANSLATIONS,
+  }).toLowerCase();
   assert.equal(serialized.includes('yulduz'), false);
   assert.equal(serialized.includes('bitch'), false);
-  assert.equal(MENU_ITEMS.some((item) => item.image?.startsWith('/src/assets/images/')), false);
+  assert.equal(
+    MENU_ITEMS.some((item) => item.image?.startsWith('/src/assets/images/')),
+    false,
+  );
 });
 
-test('filterMenuItems filters by category and 5-language search queries (UZ/RU/EN/ES/ZH)', () => {
-  const shashliks = filterMenuItems(MENU_ITEMS, 'shashlik', '');
-  assert.equal(shashliks.length, 17);
-  assert.ok(shashliks.every((d) => d.category === 'shashlik'));
+test('routerLogic parses and builds hash routes for all 6 pages and Menu category deep links', () => {
+  assert.deepEqual(parseHashRoute(''), { page: 'home', menuGroup: 'all' });
+  assert.deepEqual(parseHashRoute('#home'), { page: 'home', menuGroup: 'all' });
+  assert.deepEqual(parseHashRoute('#about'), { page: 'about', menuGroup: 'all' });
+  assert.deepEqual(parseHashRoute('#banquets'), { page: 'banquets', menuGroup: 'all' });
+  assert.deepEqual(parseHashRoute('#gallery'), { page: 'gallery', menuGroup: 'all' });
+  assert.deepEqual(parseHashRoute('#contacts'), { page: 'contacts', menuGroup: 'all' });
+  assert.deepEqual(parseHashRoute('#menu?cat=mangal'), {
+    page: 'menu',
+    menuGroup: 'mangal',
+  });
+  assert.deepEqual(parseHashRoute('#menu?cat=breakfast'), {
+    page: 'menu',
+    menuGroup: 'breakfast',
+  });
+  assert.deepEqual(parseHashRoute('#menu?cat=unknown'), {
+    page: 'menu',
+    menuGroup: 'all',
+  });
+  assert.deepEqual(parseHashRoute('#nonexistent'), {
+    page: 'home',
+    menuGroup: 'all',
+  });
 
-  const uzMatches = filterMenuItems(MENU_ITEMS, 'all', 'qozon kabob');
-  assert.equal(uzMatches.length, 2);
+  assert.equal(buildHashRoute('home'), '#home');
+  assert.equal(buildHashRoute('menu', 'all'), '#menu');
+  assert.equal(buildHashRoute('menu', 'desserts'), '#menu?cat=desserts');
+  assert.equal(buildHashRoute('contacts'), '#contacts');
+});
 
-  const ruMatches = filterMenuItems(MENU_ITEMS, 'all', 'рибай');
-  assert.equal(ruMatches.length, 1);
-  assert.equal(ruMatches[0].id, 'ribeye-steak-corn');
+test('Novikov 7-section menu groups filter all 85 dishes with zero uncovered categories', () => {
+  assert.equal(MENU_DROPDOWN_ORDER.length, 7);
+
+  let coveredTotal = 0;
+  for (const group of MENU_DROPDOWN_ORDER) {
+    const groupDishes = filterMenuBySectionGroup(MENU_ITEMS, group, '');
+    assert.ok(groupDishes.length > 0, `Group ${group} must not be empty`);
+    coveredTotal += groupDishes.length;
+  }
+  assert.equal(coveredTotal, MENU_ITEMS.length);
+
+  const mangal = filterMenuBySectionGroup(MENU_ITEMS, 'mangal', '');
+  assert.equal(mangal.length, 17);
+  assert.ok(mangal.every((item) => item.category === 'shashlik'));
+
+  const breakfasts = filterMenuBySectionGroup(MENU_ITEMS, 'breakfast', '');
+  assert.equal(breakfasts.length, 5);
+
+  const zhMatches = filterMenuBySectionGroup(MENU_ITEMS, 'all', '手抓饭');
+  assert.equal(zhMatches.length, 1);
+  assert.equal(zhMatches[0].id, 'samarkand-pilaf');
 
   const esMatches = filterMenuItems(MENU_ITEMS, 'all', 'San Sebastián');
   assert.equal(esMatches.length, 1);
   assert.equal(esMatches[0].id, 'cheesecake-san-sebastian');
-
-  const zhMatches = filterMenuItems(MENU_ITEMS, 'all', '手抓饭');
-  assert.equal(zhMatches.length, 1);
-  assert.equal(zhMatches[0].id, 'samarkand-pilaf');
-
-  const emptyMatches = filterMenuItems(MENU_ITEMS, 'desserts', 'steak');
-  assert.equal(emptyMatches.length, 0);
 });
 
-test('table selection updates quantities and calculates accurate UZS totals', () => {
-  let sel = updateSelectionQuantity([], 'samarkand-pilaf', 2);
-  sel = updateSelectionQuantity(sel, 'samarkand-green-tea', 1);
-  const totals = calculateSelectionTotals(sel, MENU_ITEMS);
-  assert.equal(totals.totalItems, 3);
-  assert.equal(totals.totalUzs, 45000 * 2 + 24000);
+test('Favorites (Sevimlilar) toggles dish IDs, computes 15% informational total, and builds reservation notes', () => {
+  let favs = toggleFavoriteId([], 'samarkand-pilaf');
+  favs = toggleFavoriteId(favs, 'cheesecake-san-sebastian');
+  assert.deepEqual(favs, ['samarkand-pilaf', 'cheesecake-san-sebastian']);
 
-  const noteEs = buildSelectionNoteSummary(sel, MENU_ITEMS, 'es');
-  assert.ok(noteEs.includes('Plov tradicional de Samarcanda ×2'));
+  const breakdown = calculateFavoritesBreakdown(favs, MENU_ITEMS, 15);
+  assert.equal(breakdown.count, 2);
+  assert.equal(breakdown.subtotalUzs, 45000 + 60000);
+  assert.equal(breakdown.serviceChargeUzs, 15750);
+  assert.equal(breakdown.grandTotalUzs, 120750);
 
-  const noteZh = buildSelectionNoteSummary(sel, MENU_ITEMS, 'zh');
-  assert.ok(noteZh.includes('撒马尔罕传统手抓饭 ×2'));
+  const summaryUz = buildFavoritesNoteSummary(favs, MENU_ITEMS, 'uz');
+  assert.ok(summaryUz.includes('Samarqandcha'));
+  assert.ok(summaryUz.includes('San-Sebastyan'));
 
-  const receipt = calculateReceiptBreakdown(sel, MENU_ITEMS, 15);
-  assert.equal(receipt.subtotalUzs, 114000);
-  assert.equal(receipt.serviceChargeUzs, 17100);
-  assert.equal(receipt.grandTotalUzs, 131100);
+  const summaryRu = buildFavoritesNoteSummary(favs, MENU_ITEMS, 'ru');
+  assert.ok(summaryRu.toLowerCase().includes('плов'));
 
-  sel = updateSelectionQuantity(sel, 'samarkand-green-tea', -1);
-  assert.equal(sel.length, 1);
+  favs = toggleFavoriteId(favs, 'samarkand-pilaf');
+  assert.deepEqual(favs, ['cheesecake-san-sebastian']);
 });
 
 test('reviewsLogic validates form inputs, calculates average rating, and builds review entries', () => {
@@ -165,7 +216,10 @@ test('validateReservation rejects invalid fields and accepts valid reservations'
 });
 
 test('escapeTelegramHtml and formatTelegramReservationMessage neutralize HTML tags', () => {
-  assert.equal(escapeTelegramHtml('<script>a & b</script>'), '&lt;script&gt;a &amp; b&lt;/script&gt;');
+  assert.equal(
+    escapeTelegramHtml('<script>a & b</script>'),
+    '&lt;script&gt;a &amp; b&lt;/script&gt;',
+  );
   const msg = formatTelegramReservationMessage(
     {
       name: 'Alisher <Admin>',

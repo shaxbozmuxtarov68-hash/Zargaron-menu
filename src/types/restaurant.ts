@@ -1,5 +1,17 @@
 export type Language = 'uz' | 'ru' | 'en' | 'es' | 'zh';
 
+export type PageId = 'home' | 'menu' | 'about' | 'banquets' | 'gallery' | 'contacts';
+
+export type MenuSectionGroupId =
+  | 'all'
+  | 'mains'
+  | 'mangal'
+  | 'salads_snacks'
+  | 'soups'
+  | 'desserts'
+  | 'bar_tea'
+  | 'breakfast';
+
 export type MenuCategoryId =
   | 'all'
   | 'cold_snacks'
@@ -11,7 +23,8 @@ export type MenuCategoryId =
   | 'shashlik'
   | 'sides_bread'
   | 'desserts'
-  | 'drinks';
+  | 'drinks'
+  | 'breakfast';
 
 export type DishCategoryId = Exclude<MenuCategoryId, 'all'>;
 
@@ -51,7 +64,7 @@ export interface MenuItem {
   signature?: boolean;
 }
 
-export type GalleryPerspective = 'all' | 'exterior' | 'interior' | 'guest_view';
+export type GalleryPerspective = 'all' | 'interior' | 'exterior' | 'dishes' | 'guest_view';
 
 export interface GalleryPhoto {
   id: string;
@@ -60,6 +73,7 @@ export interface GalleryPhoto {
   title: LocalizedText;
   caption: LocalizedText;
   featured?: boolean;
+  isDishCutout?: boolean;
 }
 
 export interface GuestReview {

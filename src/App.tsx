@@ -1,177 +1,251 @@
-import { useEffect, useState } from 'react';
-import { GallerySection } from './components/GallerySection';
-import { HeroSection } from './components/HeroSection';
-import { LocationFooter } from './components/LocationFooter';
-import { MenuSection } from './components/MenuSection';
+import { useCallback, useEffect, useState } from 'react';
+import { CookieBanner } from './components/CookieBanner';
+import { FavoritesDrawer } from './components/FavoritesDrawer';
+import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
-import { SectionNaqshDivider } from './components/OrientalOrnaments';
 import { Preloader } from './components/Preloader';
-import { QrMenuModal } from './components/QrMenuModal';
-import { ReservationSection } from './components/ReservationSection';
-import { ReviewsSection } from './components/ReviewsSection';
-import { SelectionDrawer } from './components/SelectionDrawer';
-import { MENU_ITEMS } from './data/menuItems';
-import { GALLERY_PHOTOS, INITIAL_GUEST_REVIEWS } from './data/restaurantInfo';
+import { INITIAL_GUEST_REVIEWS } from './data/restaurantInfo';
 import { TRANSLATIONS } from './data/translations';
-import type { GuestReview, Language, TableSelectionItem } from './types/restaurant';
-import { buildSelectionNoteSummary, updateSelectionQuantity } from './utils/menuLogic';
+import { AboutPage } from './pages/AboutPage';
+import { BanquetsPage } from './pages/BanquetsPage';
+import { ContactsPage } from './pages/ContactsPage';
+import { GalleryReviewsPage } from './pages/GalleryReviewsPage';
+import { HomePage } from './pages/HomePage';
+import { MenuPage } from './pages/MenuPage';
+import type {
+  GuestReview,
+  Language,
+  MenuSectionGroupId,
+  PageId,
+} from './types/restaurant';
+import { toggleFavoriteId } from './utils/menuLogic';
+import { buildHashRoute, parseHashRoute } from './utils/routerLogic';
 
-const LANG_STORAGE_KEY = 'zargaron_lang';
-const REVIEWS_STORAGE_KEY = 'zargaron_guest_reviews_v1';
+const LANG_STORAGE_KEY = 'zargaron_lang_v1';
+const FAVORITES_STORAGE_KEY = 'zargaron_favorites_v1';
+const REVIEWS_STORAGE_KEY = 'zargaron_reviews_v1';
 
-function loadInitialLanguage(): Language {
-  try {
-    const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
-    if (
-      saved === 'uz' ||
-      saved === 'ru' ||
-      saved === 'en' ||
-      saved === 'es' ||
-      saved === 'zh'
-    ) {
-      return saved;
-    }
-  } catch {
-    // Ignore storage read errors in restricted iframes
-  }
-  return 'uz';
-}
+const VALID_LANGUAGES: readonly Language[] = ['uz', 'ru', 'en', 'es', 'zh'] as const;
 
-function loadInitialReviews(): GuestReview[] {
-  try {
-    const raw = window.localStorage.getItem(REVIEWS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as unknown;
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed as GuestReview[];
+export function App() {
+  const [route, setRoute] = useState(() => parseHashRoute(window.location.hash));
+
+  const [lang, setLang] = useState<Language>(() => {
+    try {
+      const saved = window.localStorage.getItem(LANG_STORAGE_KEY) as Language | null;
+      if (saved && VALID_LANGUAGES.includes(saved)) {
+        return saved;
       }
+    } catch {
+      // ignore storage errors
     }
-  } catch {
-    // Ignore storage parse/read errors
-  }
-  return INITIAL_GUEST_REVIEWS;
-}
+    return 'uz';
+  });
 
-export default function App() {
-  const [lang, setLang] = useState<Language>(loadInitialLanguage);
-  const [selection, setSelection] = useState<TableSelectionItem[]>([]);
-  const [reviews, setReviews] = useState<GuestReview[]>(loadInitialReviews);
-  const [qrModalOpen, setQrModalOpen] = useState(false);
-  const [selectionDrawerOpen, setSelectionDrawerOpen] = useState(false);
-  const [selectionDrawerMode, setSelectionDrawerMode] = useState<'cart' | 'receipt'>('cart');
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((id): id is string => typeof id === 'string');
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return [];
+  });
+
+  const [reviews, setReviews] = useState<GuestReview[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(REVIEWS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed as GuestReview[];
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return INITIAL_GUEST_REVIEWS;
+  });
+
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [prefilledNotes, setPrefilledNotes] = useState('');
 
-  const t = TRANSLATIONS[lang];
+  // Sync URL hash changes (back/forward buttons or direct hash edits)
+  useEffect(() => {
+    const handleHashChange = () => {
+      setRoute(parseHashRoute(window.location.hash));
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
 
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  // Persist language & update <html lang>
   useEffect(() => {
     document.documentElement.lang = lang;
     try {
       window.localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {
-      // Ignore storage write errors
+      // ignore
     }
   }, [lang]);
 
+  // Persist favorites
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favoriteIds));
+    } catch {
+      // ignore
+    }
+  }, [favoriteIds]);
+
+  // Persist guest reviews
   useEffect(() => {
     try {
       window.localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(reviews));
     } catch {
-      // Ignore storage write errors
+      // ignore
     }
   }, [reviews]);
 
-  const handleUpdateQuantity = (itemId: string, delta: number) => {
-    setSelection((prev) => updateSelectionQuantity(prev, itemId, delta));
-  };
+  const navigateTo = useCallback((page: PageId, menuGroup?: MenuSectionGroupId) => {
+    const nextGroup: MenuSectionGroupId =
+      page === 'menu' ? (menuGroup ?? 'all') : 'all';
+    const nextHash = buildHashRoute(page, nextGroup);
 
-  const handleOpenSelection = (mode: 'cart' | 'receipt' = 'cart') => {
-    setSelectionDrawerMode(mode);
-    setSelectionDrawerOpen(true);
-  };
-
-  const handleAddReview = (newReview: GuestReview) => {
-    setReviews((prev) => [newReview, ...prev]);
-  };
-
-  const handleAttachToReservation = () => {
-    const summary = buildSelectionNoteSummary(selection, MENU_ITEMS, lang);
-    if (summary) {
-      setPrefilledNotes(summary);
+    setRoute({ page, menuGroup: nextGroup });
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
     }
-    setSelectionDrawerOpen(false);
-    const target = document.getElementById('reservation');
-    target?.scrollIntoView({ behavior: 'smooth' });
-  };
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleMenuGroupChange = useCallback((group: MenuSectionGroupId) => {
+    const nextHash = buildHashRoute('menu', group);
+    setRoute({ page: 'menu', menuGroup: group });
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+  }, []);
+
+  const handleToggleFavorite = useCallback((itemId: string) => {
+    setFavoriteIds((prev) => toggleFavoriteId(prev, itemId));
+  }, []);
+
+  const handleRemoveFavorite = useCallback((itemId: string) => {
+    setFavoriteIds((prev) => prev.filter((id) => id !== itemId));
+  }, []);
+
+  const handleClearFavorites = useCallback(() => {
+    setFavoriteIds([]);
+  }, []);
+
+  const handleReserveWithNote = useCallback(
+    (note: string) => {
+      setPrefilledNotes(note);
+      navigateTo('contacts');
+    },
+    [navigateTo],
+  );
+
+  const handleAddReview = useCallback((entry: GuestReview) => {
+    setReviews((prev) => [entry, ...prev]);
+  }, []);
+
+  const t = TRANSLATIONS[lang];
 
   return (
-    <div className="min-h-screen bg-[#0A0908] text-[#F7F3EB]">
+    <div className="flex min-h-screen flex-col bg-[#0A1628] text-[#1A1A1A] selection:bg-[#9E1B24] selection:text-[#FFFFFF]">
       <Preloader />
 
-      <Navbar lang={lang} onLanguageChange={setLang} t={t} />
-
-      <main>
-        <HeroSection
-          lang={lang}
-          t={t}
-          onOpenQr={() => setQrModalOpen(true)}
-        />
-
-        <SectionNaqshDivider />
-
-        <MenuSection
-          lang={lang}
-          t={t}
-          items={MENU_ITEMS}
-          selection={selection}
-          onUpdateQuantity={handleUpdateQuantity}
-          onOpenSelection={handleOpenSelection}
-          onOpenQr={() => setQrModalOpen(true)}
-        />
-
-        <SectionNaqshDivider />
-
-        <GallerySection lang={lang} t={t} photos={GALLERY_PHOTOS} />
-
-        <SectionNaqshDivider />
-
-        <ReviewsSection
-          lang={lang}
-          t={t}
-          reviews={reviews}
-          onAddReview={handleAddReview}
-        />
-
-        <SectionNaqshDivider />
-
-        <ReservationSection
-          lang={lang}
-          t={t}
-          prefilledNotes={prefilledNotes}
-        />
-
-        <SectionNaqshDivider />
-
-        <LocationFooter lang={lang} t={t} />
-      </main>
-
-      <QrMenuModal
-        open={qrModalOpen}
-        onClose={() => setQrModalOpen(false)}
-        t={t}
-      />
-
-      <SelectionDrawer
-        open={selectionDrawerOpen}
-        initialMode={selectionDrawerMode}
-        onClose={() => setSelectionDrawerOpen(false)}
+      <Navbar
+        currentPage={route.page}
+        activeMenuGroup={route.menuGroup}
         lang={lang}
         t={t}
-        catalog={MENU_ITEMS}
-        selection={selection}
-        onUpdateQuantity={handleUpdateQuantity}
-        onClear={() => setSelection([])}
-        onAttachToReservation={handleAttachToReservation}
+        favoriteCount={favoriteIds.length}
+        onNavigate={navigateTo}
+        onLanguageChange={setLang}
+        onOpenFavorites={() => setFavoritesOpen(true)}
       />
+
+      <main className="flex-1" data-page={route.page}>
+        {route.page === 'home' && (
+          <HomePage
+            lang={lang}
+            t={t}
+            favoriteIds={favoriteIds}
+            reviews={reviews}
+            onToggleFavorite={handleToggleFavorite}
+            onNavigate={navigateTo}
+          />
+        )}
+
+        {route.page === 'menu' && (
+          <MenuPage
+            lang={lang}
+            t={t}
+            activeGroup={route.menuGroup}
+            favoriteIds={favoriteIds}
+            onGroupChange={handleMenuGroupChange}
+            onToggleFavorite={handleToggleFavorite}
+            onOpenFavorites={() => setFavoritesOpen(true)}
+          />
+        )}
+
+        {route.page === 'about' && (
+          <AboutPage lang={lang} t={t} onNavigate={navigateTo} />
+        )}
+
+        {route.page === 'banquets' && (
+          <BanquetsPage
+            lang={lang}
+            t={t}
+            onRequestBanquet={handleReserveWithNote}
+          />
+        )}
+
+        {route.page === 'gallery' && (
+          <GalleryReviewsPage
+            lang={lang}
+            t={t}
+            reviews={reviews}
+            onAddReview={handleAddReview}
+          />
+        )}
+
+        {route.page === 'contacts' && (
+          <ContactsPage
+            lang={lang}
+            t={t}
+            prefilledNotes={prefilledNotes}
+          />
+        )}
+      </main>
+
+      <Footer lang={lang} t={t} onNavigate={navigateTo} />
+
+      <FavoritesDrawer
+        open={favoritesOpen}
+        lang={lang}
+        t={t}
+        favoriteIds={favoriteIds}
+        onClose={() => setFavoritesOpen(false)}
+        onRemoveFavorite={handleRemoveFavorite}
+        onClearFavorites={handleClearFavorites}
+        onExploreMenu={() => navigateTo('menu', 'all')}
+        onReserveWithFavorites={handleReserveWithNote}
+      />
+
+      <CookieBanner t={t} />
     </div>
   );
 }
+
+export default App;

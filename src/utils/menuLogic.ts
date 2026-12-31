@@ -1,9 +1,42 @@
 import type {
+  DishCategoryId,
   Language,
   MenuCategoryId,
   MenuItem,
+  MenuSectionGroupId,
   TableSelectionItem,
 } from '../types/restaurant';
+
+/**
+ * Maps each Novikov-style editorial Menu section to the underlying dish categories.
+ */
+export const MENU_SECTION_CATEGORIES: Record<
+  Exclude<MenuSectionGroupId, 'all'>,
+  readonly DishCategoryId[]
+> = {
+  mains: ['mains', 'steaks', 'banquet', 'sides_bread'],
+  mangal: ['shashlik'],
+  salads_snacks: ['salads', 'cold_snacks'],
+  soups: ['soups'],
+  desserts: ['desserts'],
+  bar_tea: ['drinks'],
+  breakfast: ['breakfast'],
+};
+
+export const MENU_DROPDOWN_ORDER: readonly Exclude<MenuSectionGroupId, 'all'>[] = [
+  'mains',
+  'mangal',
+  'salads_snacks',
+  'soups',
+  'desserts',
+  'bar_tea',
+  'breakfast',
+];
+
+export const MENU_TABS_ORDER: readonly MenuSectionGroupId[] = [
+  'all',
+  ...MENU_DROPDOWN_ORDER,
+];
 
 /**
  * Formats an integer UZS price with space thousands separators.
@@ -14,9 +47,31 @@ export function formatPriceUzs(amount: number): string {
   return safe.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
+function matchesSearchQuery(item: MenuItem, query: string): boolean {
+  if (!query) {
+    return true;
+  }
+
+  const searchableText = [
+    item.name.uz,
+    item.name.ru,
+    item.name.en,
+    item.name.es,
+    item.name.zh,
+    item.ingredients.uz,
+    item.ingredients.ru,
+    item.ingredients.en,
+    item.ingredients.es,
+    item.ingredients.zh,
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  return searchableText.includes(query);
+}
+
 /**
- * Filters menu items by selected category and free-text query across all 5 languages
- * (UZ, RU, EN, ES, ZH) so guests typing in any script find dishes immediately.
+ * Filters menu items by raw dish category and 5-language free-text search.
  */
 export function filterMenuItems(
   items: MenuItem[],
@@ -30,39 +85,39 @@ export function filterMenuItems(
     if (!matchesCategory) {
       return false;
     }
-
-    if (!query) {
-      return true;
-    }
-
-    const searchableText = [
-      item.name.uz,
-      item.name.ru,
-      item.name.en,
-      item.name.es,
-      item.name.zh,
-      item.ingredients.uz,
-      item.ingredients.ru,
-      item.ingredients.en,
-      item.ingredients.es,
-      item.ingredients.zh,
-    ]
-      .join(' ')
-      .toLowerCase();
-
-    return searchableText.includes(query);
+    return matchesSearchQuery(item, query);
   });
 }
 
 /**
- * Orders items so signature photography dishes appear first when viewing "all",
- * keeping the menu visually anchored without altering individual category order.
+ * Filters menu items by Novikov-style MenuSectionGroupId and 5-language search query.
+ */
+export function filterMenuBySectionGroup(
+  items: MenuItem[],
+  group: MenuSectionGroupId,
+  rawQuery: string,
+): MenuItem[] {
+  const query = rawQuery.trim().toLowerCase();
+
+  return items.filter((item) => {
+    if (group !== 'all') {
+      const allowed = MENU_SECTION_CATEGORIES[group];
+      if (!allowed.includes(item.category)) {
+        return false;
+      }
+    }
+    return matchesSearchQuery(item, query);
+  });
+}
+
+/**
+ * Orders items so signature photography dishes appear first when viewing "all".
  */
 export function sortMenuItemsForDisplay(
   items: MenuItem[],
-  category: MenuCategoryId,
+  group: MenuCategoryId | MenuSectionGroupId,
 ): MenuItem[] {
-  if (category !== 'all') {
+  if (group !== 'all') {
     return items;
   }
 
@@ -71,6 +126,74 @@ export function sortMenuItemsForDisplay(
     const sigB = b.signature ? 0 : 1;
     return sigA - sigB;
   });
+}
+
+/**
+ * Toggles a dish ID inside the guest's Favorites (Sevimlilar / Избранное) list.
+ */
+export function toggleFavoriteId(favoriteIds: string[], itemId: string): string[] {
+  if (favoriteIds.includes(itemId)) {
+    return favoriteIds.filter((id) => id !== itemId);
+  }
+  return [...favoriteIds, itemId];
+}
+
+/**
+ * Computes informational price summary for saved Favorites (+ 15% service charge notice).
+ */
+export function calculateFavoritesBreakdown(
+  favoriteIds: string[],
+  catalog: MenuItem[],
+  servicePercent = 15,
+): {
+  count: number;
+  items: MenuItem[];
+  subtotalUzs: number;
+  serviceChargeUzs: number;
+  grandTotalUzs: number;
+} {
+  const catalogMap = new Map(catalog.map((item) => [item.id, item]));
+  const items: MenuItem[] = [];
+  let subtotalUzs = 0;
+
+  for (const id of favoriteIds) {
+    const dish = catalogMap.get(id);
+    if (dish) {
+      items.push(dish);
+      subtotalUzs += dish.priceUzs;
+    }
+  }
+
+  const serviceChargeUzs = Math.round((subtotalUzs * servicePercent) / 100);
+  return {
+    count: items.length,
+    items,
+    subtotalUzs,
+    serviceChargeUzs,
+    grandTotalUzs: subtotalUzs + serviceChargeUzs,
+  };
+}
+
+/**
+ * Builds a clean dish list summary to prefill the reservation form's Notes field
+ * when a guest clicks "Ushbu taomlar bilan stol bron qilish" from Favorites.
+ */
+export function buildFavoritesNoteSummary(
+  favoriteIds: string[],
+  catalog: MenuItem[],
+  lang: Language,
+): string {
+  const catalogMap = new Map(catalog.map((item) => [item.id, item]));
+  const names: string[] = [];
+
+  for (const id of favoriteIds) {
+    const dish = catalogMap.get(id);
+    if (dish) {
+      names.push(dish.name[lang]);
+    }
+  }
+
+  return names.join(', ');
 }
 
 export function updateSelectionQuantity(
@@ -114,9 +237,6 @@ export function calculateSelectionTotals(
   );
 }
 
-/**
- * Computes exact guest receipt figures including the restaurant's 15% service charge.
- */
 export function calculateReceiptBreakdown(
   selection: TableSelectionItem[],
   catalog: MenuItem[],
