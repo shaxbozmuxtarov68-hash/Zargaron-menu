@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { MoveRight, PhoneCall, Sparkles } from 'lucide-react';
+import { MovingBorderButton } from './moving-border';
 
 export interface ZargaronAnimatedHeroProps {
   badgeText?: string;
@@ -142,24 +143,28 @@ export function ZargaronAnimatedHero({
             </p>
           </div>
 
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-3.5">
-            <button
-              type="button"
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-4">
+            <MovingBorderButton
+              variant="navy"
+              borderRadius="10px"
+              duration={3600}
               onClick={onSecondaryClick}
-              className="inline-flex cursor-pointer items-center gap-3 rounded-xl border border-[#C5A880]/45 bg-[#102542]/75 px-6 py-3.5 text-sm font-medium text-[#F7F4EE] backdrop-blur-md transition-all hover:border-[#C5A880] hover:bg-[#102542]"
+              className="h-12 gap-3 px-6 text-sm font-medium"
             >
               <PhoneCall className="h-4 w-4 text-[#C5A880]" aria-hidden="true" />
               <span>{secondaryCtaLabel}</span>
-            </button>
+            </MovingBorderButton>
 
-            <button
-              type="button"
+            <MovingBorderButton
+              variant="gold"
+              borderRadius="10px"
+              duration={3200}
               onClick={onPrimaryClick}
-              className="inline-flex cursor-pointer items-center gap-3 rounded-xl bg-[#C5A880] px-7 py-3.5 text-sm font-semibold text-[#0B192C] shadow-lg transition-all hover:bg-[#d4ba94]"
+              className="h-12 gap-3 px-7 text-sm font-semibold shadow-lg"
             >
               <span>{primaryCtaLabel}</span>
               <MoveRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </MovingBorderButton>
           </div>
         </div>
       </div>

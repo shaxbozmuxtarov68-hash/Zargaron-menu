@@ -5,6 +5,7 @@ import { TRANSLATIONS, type TranslationBundle } from '../data/translations';
 import type { Language, MenuSectionGroupId, PageId } from '../types/restaurant';
 import { MENU_DROPDOWN_ORDER } from '../utils/menuLogic';
 import { buildHashRoute } from '../utils/routerLogic';
+import { MovingBorderButton } from './ui/moving-border';
 
 interface NavbarProps {
   currentPage: PageId;
@@ -283,12 +284,18 @@ export function Navbar({
           {/* Right Controls: Favorites + Compact Language Dropdown + Reserve CTA */}
           <div className="flex items-center gap-2 sm:gap-3.5">
             {/* Favorites (Sevimlilar / Избранное) Trigger */}
-            <button
-              type="button"
+            <MovingBorderButton
+              variant="navy"
+              borderRadius="4px"
+              duration={3600}
               onClick={onOpenFavorites}
               aria-label={`${t.nav.favoritesLabel} (${favoriteCount})`}
               data-testid="open-favorites-btn"
-              className="relative inline-flex h-10 cursor-pointer items-center gap-1.5 border border-[#C5A880]/25 bg-[#102542]/90 px-3 text-xs font-medium text-[#F7F4EE] outline-none transition-colors hover:border-[#C5A880]/70 hover:text-[#FFFFFF] focus-visible:border-[#C5A880]"
+              className={
+                favoriteCount > 0
+                  ? 'h-10 gap-1.5 px-2.5 text-xs font-medium'
+                  : 'h-10 w-10 p-0 text-xs font-medium'
+              }
             >
               <Heart
                 className={`h-4 w-4 transition-colors ${
@@ -298,27 +305,28 @@ export function Navbar({
                 }`}
                 aria-hidden="true"
               />
-              <span className="hidden xl:inline">{t.nav.favoritesLabel}</span>
               {favoriteCount > 0 && (
                 <span
                   data-testid="favorites-badge"
-                  className="inline-flex h-4.5 min-w-[18px] items-center justify-center bg-[#9E1B24] px-1 text-[10px] font-semibold text-[#FFFFFF] tabular-nums"
+                  className="inline-flex h-4.5 min-w-[18px] items-center justify-center rounded-xs bg-[#9E1B24] px-1 text-[10px] font-semibold text-[#FFFFFF] tabular-nums"
                 >
                   {favoriteCount}
                 </span>
               )}
-            </button>
+            </MovingBorderButton>
 
             {/* Compact 5-Language Dropdown */}
             <div ref={langDropdownRef} className="relative">
-              <button
-                type="button"
+              <MovingBorderButton
+                variant="navy"
+                borderRadius="4px"
+                duration={3800}
                 aria-label={t.nav.languageLabel}
                 aria-expanded={langDropdownOpen}
                 aria-haspopup="listbox"
                 data-testid="language-switcher-btn"
                 onClick={() => setLangDropdownOpen((prev) => !prev)}
-                className="inline-flex h-10 cursor-pointer items-center gap-1.5 border border-[#C5A880]/25 bg-[#102542]/90 px-2.5 text-xs font-medium tracking-[0.08em] text-[#F7F4EE] outline-none transition-colors hover:border-[#C5A880]/70 focus-visible:border-[#C5A880] sm:px-3"
+                className="h-10 gap-2 px-3.5 text-xs font-medium tracking-[0.08em]"
               >
                 <Globe className="h-3.5 w-3.5 text-[#C5A880]" aria-hidden="true" />
                 <span>{t.label}</span>
@@ -328,7 +336,7 @@ export function Navbar({
                   }`}
                   aria-hidden="true"
                 />
-              </button>
+              </MovingBorderButton>
 
               {langDropdownOpen && (
                 <div
@@ -371,13 +379,21 @@ export function Navbar({
             </div>
 
             {/* Desktop Reserve CTA */}
-            <a
-              href="#contacts"
-              onClick={(e) => handleLinkClick('contacts', undefined, e)}
-              className="hidden h-10 shrink-0 items-center justify-center border border-[#C5A880] bg-[#C5A880] px-4 text-xs font-semibold tracking-[0.1em] uppercase whitespace-nowrap text-[#0B192C] transition-colors hover:border-[#F7F4EE] hover:bg-[#F7F4EE] md:inline-flex"
-            >
-              {t.nav.reserveCta}
-            </a>
+            <div className="hidden shrink-0 md:inline-flex">
+              <MovingBorderButton
+                as="a"
+                href="#contacts"
+                variant="gold"
+                borderRadius="4px"
+                duration={3200}
+                onClick={(e: React.MouseEvent) =>
+                  handleLinkClick('contacts', undefined, e)
+                }
+                className="h-10 px-5 text-xs font-semibold tracking-wider uppercase whitespace-nowrap"
+              >
+                {t.nav.reserveCta}
+              </MovingBorderButton>
+            </div>
 
             {/* Mobile Hamburger Button */}
             <button
@@ -498,13 +514,20 @@ export function Navbar({
               })}
             </div>
 
-            <a
+            <MovingBorderButton
+              as="a"
               href="#contacts"
-              onClick={(e) => handleLinkClick('contacts', undefined, e)}
-              className="mt-6 inline-flex h-12 w-full items-center justify-center bg-[#C5A880] px-6 text-xs font-semibold tracking-[0.14em] uppercase text-[#0B192C] transition-colors hover:bg-[#F7F4EE]"
+              variant="gold"
+              borderRadius="4px"
+              duration={3200}
+              onClick={(e: React.MouseEvent) =>
+                handleLinkClick('contacts', undefined, e)
+              }
+              containerClassName="mt-6 w-full"
+              className="h-12 w-full px-6 text-xs font-semibold tracking-[0.14em] uppercase"
             >
               {t.nav.reserveCta}
-            </a>
+            </MovingBorderButton>
 
             <div className="mt-6 border-t border-[#C5A880]/20 pt-5 text-xs text-[#F7F4EE]/72">
               <p>{RESTAURANT_INFO.address[lang]}</p>

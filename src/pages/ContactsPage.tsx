@@ -2,6 +2,7 @@ import { Clock, ExternalLink, Instagram, MapPin, Phone, Send } from 'lucide-reac
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { ReservationForm } from '../components/ReservationForm';
 import { DiaTextReveal } from '../components/ui/dia-text-reveal';
+import { LocationMap } from '../components/ui/expanded-map';
 import { BlurFadeText, TextReveal } from '../components/ui/text-motion';
 import { PAGE_BANNER_SLIDES, RESTAURANT_INFO } from '../data/restaurantInfo';
 import type { TranslationBundle } from '../data/translations';
@@ -128,12 +129,25 @@ export function ContactsPage({ lang, t, prefilledNotes }: ContactsPageProps) {
                   </div>
                 </div>
 
-                {/* Maps: Google Maps & Yandex Maps */}
+                {/* Maps: Interactive 3D LocationMap + Google & Yandex Maps */}
                 <div className="pt-6">
                   <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#9E1B24]">
                     {c.mapsLabel}
                   </p>
-                  <div className="mt-3 grid grid-cols-2 gap-2.5">
+                  <div className="mt-4 flex justify-center sm:justify-start">
+                    <LocationMap
+                      location={c.mapLocation}
+                      subtitle={c.mapSubtitle}
+                      openMapLabel={c.openMapLabel}
+                      latitude={39.6606}
+                      longitude={66.9792}
+                      zoom={16}
+                      tileProvider="carto-dark"
+                      defaultExpanded={true}
+                      testId="contacts-location-map"
+                    />
+                  </div>
+                  <div className="mt-4 grid grid-cols-2 gap-2.5">
                     <a
                       href={RESTAURANT_INFO.maps.google}
                       target="_blank"
@@ -157,11 +171,11 @@ export function ContactsPage({ lang, t, prefilledNotes }: ContactsPageProps) {
               </div>
             </div>
 
-            {/* Real Evening Courtyard & Bibi-Khanym Visual Anchor */}
+            {/* Real Zargaron Terrace & Bibi-Khanym Visual Anchor */}
             <div className="overflow-hidden border border-[#E5DFD3] bg-[#FFFFFF] p-2.5">
               <div className="aspect-[16/10] w-full overflow-hidden">
                 <img
-                  src="/assets/aistudio/image_fa986dba.png"
+                  src="/assets/aistudio/image_53774497.png"
                   alt={RESTAURANT_INFO.address[lang]}
                   loading="lazy"
                   className="h-full w-full object-cover"

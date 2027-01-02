@@ -2,6 +2,7 @@ import { Clock, Instagram, MapPin, Phone, Send } from 'lucide-react';
 import { RESTAURANT_INFO } from '../data/restaurantInfo';
 import type { TranslationBundle } from '../data/translations';
 import type { Language, MenuSectionGroupId, PageId } from '../types/restaurant';
+import { LocationMap } from './ui/expanded-map';
 
 interface FooterProps {
   lang: Language;
@@ -125,6 +126,20 @@ export function Footer({ lang, t, onNavigate }: FooterProps) {
                 </div>
               </li>
             </ul>
+
+            <div className="mt-6">
+              <LocationMap
+                location={t.contactsPage.mapLocation}
+                subtitle={t.contactsPage.mapSubtitle}
+                openMapLabel={t.contactsPage.openMapLabel}
+                latitude={39.6606}
+                longitude={66.9792}
+                zoom={16}
+                tileProvider="carto-dark"
+                defaultExpanded={false}
+                testId="footer-location-map"
+              />
+            </div>
           </div>
         </div>
 

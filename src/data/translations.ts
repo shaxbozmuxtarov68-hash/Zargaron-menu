@@ -216,6 +216,9 @@ export interface TranslationBundle {
     hoursLabel: string;
     socialsLabel: string;
     mapsLabel: string;
+    mapLocation: string;
+    mapSubtitle: string;
+    openMapLabel: string;
     yandexMaps: string;
     googleMaps: string;
     callNow: string;
@@ -630,6 +633,9 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       hoursLabel: 'Ish vaqti',
       socialsLabel: 'Ijtimoiy tarmoqlar',
       mapsLabel: 'Xaritada ko‘rish',
+      mapLocation: 'Zargaron · Bibixonim, Samarqand',
+      mapSubtitle: 'Xaritani ochish uchun bosing',
+      openMapLabel: 'Xaritada ochish ↗',
       yandexMaps: 'Yandex Maps',
       googleMaps: 'Google Maps',
       callNow: 'Qo‘ng‘iroq qilish',
@@ -1047,6 +1053,9 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       hoursLabel: 'Часы работы',
       socialsLabel: 'Социальные сети',
       mapsLabel: 'Как добраться',
+      mapLocation: 'Zargaron · Биби-Ханум, Самарканд',
+      mapSubtitle: 'Нажмите, чтобы открыть карту',
+      openMapLabel: 'Открыть на карте ↗',
       yandexMaps: 'Яндекс Карты',
       googleMaps: 'Google Карты',
       callNow: 'Позвонить',
@@ -1464,6 +1473,9 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       hoursLabel: 'Opening Hours',
       socialsLabel: 'Social Media',
       mapsLabel: 'Directions',
+      mapLocation: 'Zargaron · Bibi-Khanym, Samarkand',
+      mapSubtitle: 'Click to expand interactive map',
+      openMapLabel: 'Open in Maps ↗',
       yandexMaps: 'Yandex Maps',
       googleMaps: 'Google Maps',
       callNow: 'Call Restaurant',
@@ -1881,6 +1893,9 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       hoursLabel: 'Horario',
       socialsLabel: 'Redes sociales',
       mapsLabel: 'Cómo llegar',
+      mapLocation: 'Zargaron · Bibi-Khanym, Samarcanda',
+      mapSubtitle: 'Pulsa para abrir el mapa',
+      openMapLabel: 'Abrir en el mapa ↗',
       yandexMaps: 'Yandex Maps',
       googleMaps: 'Google Maps',
       callNow: 'Llamar ahora',
@@ -2280,6 +2295,9 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       hoursLabel: '营业时间',
       socialsLabel: '社交媒体',
       mapsLabel: '地图导航',
+      mapLocation: 'Zargaron · 撒马尔罕比比哈努姆',
+      mapSubtitle: '点击展开互动地图',
+      openMapLabel: '在地图中打开 ↗',
       yandexMaps: 'Yandex 地图',
       googleMaps: 'Google 地图',
       callNow: '立即致电',

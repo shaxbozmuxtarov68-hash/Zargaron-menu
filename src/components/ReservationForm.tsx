@@ -8,6 +8,7 @@ import type {
   ReservationValidationErrors,
 } from '../types/restaurant';
 import { getTodayIsoDate, validateReservation } from '../utils/reservationLogic';
+import { MovingBorderButton } from './ui/moving-border';
 import { ReservationScheduler } from './ui/reservation-scheduler';
 
 interface ReservationFormProps {
@@ -500,14 +501,18 @@ export function ReservationForm({
 
           <div className="flex flex-col justify-between gap-4 border-t border-[#E5DFD3] pt-5 sm:flex-row sm:items-center">
             <p className="text-xs text-[#5C5852] tabular-nums">{c.hoursHint}</p>
-            <button
+            <MovingBorderButton
               type="submit"
+              variant="gold"
+              borderRadius="4px"
+              duration={3200}
               disabled={submitting}
-              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 bg-[#0B192C] px-8 text-xs font-semibold tracking-[0.14em] uppercase whitespace-nowrap text-[#F7F4EE] transition-colors hover:bg-[#9E1B24] disabled:cursor-not-allowed disabled:opacity-60"
+              containerClassName="shrink-0"
+              className="h-12 gap-2 px-8 text-xs font-semibold tracking-[0.14em] uppercase whitespace-nowrap"
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{submitting ? c.submittingButton : c.submitButton}</span>
-            </button>
+            </MovingBorderButton>
           </div>
 
           <p className="text-xs leading-relaxed text-[#7A756D]">{c.telegramNote}</p>

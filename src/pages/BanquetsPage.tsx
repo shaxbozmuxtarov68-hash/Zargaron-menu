@@ -2,6 +2,7 @@ import { ArrowRight, Check, Users } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { DiaTextReveal } from '../components/ui/dia-text-reveal';
+import { MovingBorderButton } from '../components/ui/moving-border';
 import { SectionBgSlideshow } from '../components/ui/section-bg-slideshow';
 import { BlurFadeText, TextReveal } from '../components/ui/text-motion';
 import {
@@ -165,15 +166,17 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
               </ul>
 
               <div className="mt-9">
-                <button
-                  type="button"
+                <MovingBorderButton
+                  variant="gold"
+                  borderRadius="4px"
+                  duration={3200}
                   onClick={() => onRequestBanquet(b.prefillNote)}
                   data-testid="banquet-request-cta"
-                  className="inline-flex h-12 cursor-pointer items-center justify-center gap-2.5 bg-[#C5A880] px-7 text-xs font-semibold tracking-[0.14em] uppercase text-[#0B192C] transition-colors hover:bg-[#F7F4EE]"
+                  className="h-12 gap-2.5 px-7 text-xs font-semibold tracking-[0.14em] uppercase"
                 >
                   <span>{b.ctaButton}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                </MovingBorderButton>
               </div>
             </ScrollReveal>
 
@@ -239,14 +242,17 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
                 {b.ctaSubtitle}
               </p>
             </div>
-            <button
-              type="button"
+            <MovingBorderButton
+              variant="gold"
+              borderRadius="4px"
+              duration={3200}
               onClick={() => onRequestBanquet(b.prefillNote)}
-              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 bg-[#0B192C] px-7 text-xs font-semibold tracking-[0.14em] uppercase text-[#F7F4EE] transition-colors hover:bg-[#9E1B24]"
+              containerClassName="shrink-0"
+              className="h-12 gap-2 px-7 text-xs font-semibold tracking-[0.14em] uppercase whitespace-nowrap"
             >
               <span>{b.ctaButton}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+            </MovingBorderButton>
           </div>
         </div>
       </section>
