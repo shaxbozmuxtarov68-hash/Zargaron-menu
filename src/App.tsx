@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CookieBanner } from './components/CookieBanner';
 import { FavoritesDrawer } from './components/FavoritesDrawer';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { Preloader } from './components/Preloader';
+import {
+  TileTransition,
+  type TileTransitionHandle,
+} from './components/ui/tile-transition';
 import { INITIAL_GUEST_REVIEWS } from './data/restaurantInfo';
 import { TRANSLATIONS } from './data/translations';
 import { AboutPage } from './pages/AboutPage';
@@ -74,6 +78,17 @@ export function App() {
 
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [prefilledNotes, setPrefilledNotes] = useState('');
+  const tileRef = useRef<TileTransitionHandle>(null);
+  const currentPageRef = useRef<PageId>(route.page);
+  const langRef = useRef<Language>(lang);
+
+  useEffect(() => {
+    currentPageRef.current = route.page;
+  }, [route.page]);
+
+  useEffect(() => {
+    langRef.current = lang;
+  }, [lang]);
 
   // Sync URL hash changes (back/forward buttons or direct hash edits)
   useEffect(() => {
@@ -114,17 +129,39 @@ export function App() {
     }
   }, [reviews]);
 
-  const navigateTo = useCallback((page: PageId, menuGroup?: MenuSectionGroupId) => {
-    const nextGroup: MenuSectionGroupId =
-      page === 'menu' ? (menuGroup ?? 'all') : 'all';
-    const nextHash = buildHashRoute(page, nextGroup);
+  const navigateTo = useCallback(
+    (
+      page: PageId,
+      menuGroup?: MenuSectionGroupId,
+      origin?: { x?: number; y?: number },
+    ) => {
+      const nextGroup: MenuSectionGroupId =
+        page === 'menu' ? (menuGroup ?? 'all') : 'all';
+      const nextHash = buildHashRoute(page, nextGroup);
 
-    setRoute({ page, menuGroup: nextGroup });
-    if (window.location.hash !== nextHash) {
-      window.location.hash = nextHash;
-    }
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+      const performSwap = () => {
+        setRoute({ page, menuGroup: nextGroup });
+        if (window.location.hash !== nextHash) {
+          window.location.hash = nextHash;
+        }
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      };
+
+      if (page === currentPageRef.current || !tileRef.current) {
+        performSwap();
+        return;
+      }
+
+      const activeBundle = TRANSLATIONS[langRef.current];
+      const pageLabel = activeBundle.nav[page];
+      void tileRef.current.run(performSwap, {
+        x: origin?.x,
+        y: origin?.y,
+        label: pageLabel,
+      });
+    },
+    [],
+  );
 
   const handleMenuGroupChange = useCallback((group: MenuSectionGroupId) => {
     const nextHash = buildHashRoute('menu', group);
@@ -161,8 +198,9 @@ export function App() {
   const t = TRANSLATIONS[lang];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0A1628] text-[#1A1A1A] selection:bg-[#9E1B24] selection:text-[#FFFFFF]">
+    <div className="flex min-h-screen flex-col bg-[#0B192C] text-[#1A1A1A] selection:bg-[#9E1B24] selection:text-[#FFFFFF]">
       <Preloader />
+      <TileTransition ref={tileRef} color="#0B192C" />
 
       <Navbar
         currentPage={route.page}

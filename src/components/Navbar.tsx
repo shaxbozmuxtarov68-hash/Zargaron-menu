@@ -12,7 +12,11 @@ interface NavbarProps {
   lang: Language;
   t: TranslationBundle;
   favoriteCount: number;
-  onNavigate: (page: PageId, menuGroup?: MenuSectionGroupId) => void;
+  onNavigate: (
+    page: PageId,
+    menuGroup?: MenuSectionGroupId,
+    origin?: { x?: number; y?: number },
+  ) => void;
   onLanguageChange: (lang: Language) => void;
   onOpenFavorites: () => void;
 }
@@ -122,10 +126,14 @@ export function Navbar({
     event?: React.MouseEvent,
   ) => {
     event?.preventDefault();
+    const origin =
+      event && (event.clientX > 0 || event.clientY > 0)
+        ? { x: event.clientX, y: event.clientY }
+        : undefined;
     setMenuDropdownOpen(false);
     setLangDropdownOpen(false);
     setMobileOpen(false);
-    onNavigate(page, menuGroup);
+    onNavigate(page, menuGroup, origin);
   };
 
   const isSolidBar = scrolled || currentPage !== 'home' || mobileOpen;
@@ -142,12 +150,12 @@ export function Navbar({
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
           isSolidBar
-            ? 'border-b border-[#1E3352] bg-[#0A1628]'
-            : 'border-b border-transparent bg-gradient-to-b from-[#0A1628]/92 via-[#0A1628]/58 to-transparent'
+            ? 'border-b border-[#C5A880]/20 bg-[#0B192C]'
+            : 'border-b border-transparent bg-gradient-to-b from-[#0B192C]/92 via-[#0B192C]/58 to-transparent'
         }`}
       >
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:h-24 sm:px-8">
-          {/* Left: Larger Transparent Zargaron Logo */}
+          {/* Left: Larger Prominent Transparent Zargaron Logo */}
           <a
             href="#home"
             onClick={(e) => handleLinkClick('home', undefined, e)}
@@ -157,7 +165,7 @@ export function Navbar({
             <img
               src={RESTAURANT_INFO.logos.main}
               alt={RESTAURANT_INFO.name}
-              className="h-16 w-auto object-contain transition-transform duration-300 hover:scale-[1.03] sm:h-20"
+              className="h-14 w-auto object-contain transition-transform duration-300 hover:scale-[1.03] sm:h-16 md:h-20"
             />
           </a>
 
@@ -199,7 +207,7 @@ export function Navbar({
                   <div
                     role="menu"
                     data-testid="menu-dropdown"
-                    className="w-64 border border-[#1E3352] bg-[#0F1E36] py-5 shadow-2xl shadow-[#050C18]/75"
+                    className="w-64 border border-[#C5A880]/25 bg-[#102542] py-5 shadow-2xl shadow-[#050C18]/75"
                   >
                     <div className="px-6 pb-3">
                       <a
@@ -222,8 +230,8 @@ export function Navbar({
                               onClick={(e) => handleLinkClick('menu', groupId, e)}
                               className={`block px-4 py-2 text-sm transition-colors ${
                                 isGroupActive
-                                  ? 'bg-[#172C4D] text-[#FFFFFF] font-medium'
-                                  : 'text-[#D6DFED] hover:bg-[#172C4D] hover:text-[#FFFFFF]'
+                                  ? 'bg-[#19355D] text-[#FFFFFF] font-medium'
+                                  : 'text-[#F7F4EE]/80 hover:bg-[#19355D] hover:text-[#FFFFFF]'
                               }`}
                             >
                               {t.menuGroups[groupId]}
@@ -232,7 +240,7 @@ export function Navbar({
                         );
                       })}
                     </ul>
-                    <div className="mt-3 border-t border-[#1E3352] px-6 pt-3">
+                    <div className="mt-3 border-t border-[#C5A880]/20 px-6 pt-3">
                       <a
                         role="menuitem"
                         href="#menu"
@@ -280,7 +288,7 @@ export function Navbar({
               onClick={onOpenFavorites}
               aria-label={`${t.nav.favoritesLabel} (${favoriteCount})`}
               data-testid="open-favorites-btn"
-              className="relative inline-flex h-10 cursor-pointer items-center gap-1.5 border border-[#1E3352] bg-[#102038]/90 px-3 text-xs font-medium text-[#F5F2EB] outline-none transition-colors hover:border-[#C5A880]/70 hover:text-[#FFFFFF] focus-visible:border-[#C5A880]"
+              className="relative inline-flex h-10 cursor-pointer items-center gap-1.5 border border-[#C5A880]/25 bg-[#102542]/90 px-3 text-xs font-medium text-[#F7F4EE] outline-none transition-colors hover:border-[#C5A880]/70 hover:text-[#FFFFFF] focus-visible:border-[#C5A880]"
             >
               <Heart
                 className={`h-4 w-4 transition-colors ${
@@ -310,12 +318,12 @@ export function Navbar({
                 aria-haspopup="listbox"
                 data-testid="language-switcher-btn"
                 onClick={() => setLangDropdownOpen((prev) => !prev)}
-                className="inline-flex h-10 cursor-pointer items-center gap-1.5 border border-[#1E3352] bg-[#102038]/90 px-2.5 text-xs font-medium tracking-[0.08em] text-[#F5F2EB] outline-none transition-colors hover:border-[#C5A880]/70 focus-visible:border-[#C5A880] sm:px-3"
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 border border-[#C5A880]/25 bg-[#102542]/90 px-2.5 text-xs font-medium tracking-[0.08em] text-[#F7F4EE] outline-none transition-colors hover:border-[#C5A880]/70 focus-visible:border-[#C5A880] sm:px-3"
               >
                 <Globe className="h-3.5 w-3.5 text-[#C5A880]" aria-hidden="true" />
                 <span>{t.label}</span>
                 <ChevronDown
-                  className={`h-3 w-3 text-[#B6C2D4] transition-transform ${
+                  className={`h-3 w-3 text-[#F7F4EE]/72 transition-transform ${
                     langDropdownOpen ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
@@ -326,7 +334,7 @@ export function Navbar({
                 <div
                   role="listbox"
                   aria-label={t.nav.languageLabel}
-                  className="absolute top-full right-0 mt-2 w-40 border border-[#1E3352] bg-[#0F1E36] py-1.5 shadow-2xl shadow-[#050C18]/75"
+                  className="absolute top-full right-0 mt-2 w-40 border border-[#C5A880]/25 bg-[#102542] py-1.5 shadow-2xl shadow-[#050C18]/75"
                 >
                   {LANGUAGES.map((code) => {
                     const bundle = TRANSLATIONS[code];
@@ -343,14 +351,14 @@ export function Navbar({
                         }}
                         className={`flex w-full cursor-pointer items-center justify-between px-4 py-2 text-left text-xs transition-colors ${
                           selected
-                            ? 'bg-[#172C4D] font-semibold text-[#FFFFFF]'
-                            : 'text-[#D6DFED] hover:bg-[#172C4D] hover:text-[#FFFFFF]'
+                            ? 'bg-[#19355D] font-semibold text-[#FFFFFF]'
+                            : 'text-[#F7F4EE]/80 hover:bg-[#19355D] hover:text-[#FFFFFF]'
                         }`}
                       >
                         <span>{bundle.nativeName}</span>
                         <span
                           className={`tracking-[0.08em] ${
-                            selected ? 'text-[#C5A880]' : 'text-[#95A7C2]'
+                            selected ? 'text-[#C5A880]' : 'text-[#F7F4EE]/60'
                           }`}
                         >
                           {bundle.label}
@@ -366,7 +374,7 @@ export function Navbar({
             <a
               href="#contacts"
               onClick={(e) => handleLinkClick('contacts', undefined, e)}
-              className="hidden h-10 shrink-0 items-center justify-center border border-[#C5A880] bg-[#C5A880] px-4 text-xs font-semibold tracking-[0.1em] uppercase whitespace-nowrap text-[#0A1628] transition-colors hover:border-[#F5F2EB] hover:bg-[#F5F2EB] md:inline-flex"
+              className="hidden h-10 shrink-0 items-center justify-center border border-[#C5A880] bg-[#C5A880] px-4 text-xs font-semibold tracking-[0.1em] uppercase whitespace-nowrap text-[#0B192C] transition-colors hover:border-[#F7F4EE] hover:bg-[#F7F4EE] md:inline-flex"
             >
               {t.nav.reserveCta}
             </a>
@@ -378,7 +386,7 @@ export function Navbar({
               aria-label={mobileOpen ? t.nav.mobileMenuClose : t.nav.mobileMenuOpen}
               aria-expanded={mobileOpen}
               data-testid="mobile-menu-toggle"
-              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-[#1E3352] bg-[#102038]/90 text-[#F5F2EB] transition-colors hover:border-[#C5A880]/70 lg:hidden"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-[#C5A880]/25 bg-[#102542]/90 text-[#F7F4EE] transition-colors hover:border-[#C5A880]/70 lg:hidden"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -394,7 +402,7 @@ export function Navbar({
       {mobileOpen && (
         <div
           data-testid="mobile-menu-overlay"
-          className="fixed inset-0 z-40 overflow-y-auto bg-[#0A1628] pt-24 pb-10 lg:hidden"
+          className="fixed inset-0 z-40 overflow-y-auto bg-[#0B192C] pt-24 pb-10 lg:hidden"
         >
           <div className="mx-auto flex max-w-lg flex-col px-6 pt-4">
             <a
@@ -480,8 +488,8 @@ export function Navbar({
                     onClick={() => onLanguageChange(code)}
                     className={`cursor-pointer border px-3 py-1.5 text-xs font-medium tracking-[0.1em] uppercase transition-colors ${
                       selected
-                        ? 'border-[#C5A880] bg-[#C5A880] text-[#0A1628]'
-                        : 'border-[#1E3352] bg-[#102038] text-[#D6DFED]'
+                        ? 'border-[#C5A880] bg-[#C5A880] text-[#0B192C]'
+                        : 'border-[#C5A880]/25 bg-[#102542] text-[#F7F4EE]/80'
                     }`}
                   >
                     {TRANSLATIONS[code].label}
@@ -493,16 +501,16 @@ export function Navbar({
             <a
               href="#contacts"
               onClick={(e) => handleLinkClick('contacts', undefined, e)}
-              className="mt-6 inline-flex h-12 w-full items-center justify-center bg-[#C5A880] px-6 text-xs font-semibold tracking-[0.14em] uppercase text-[#0A1628] transition-colors hover:bg-[#F5F2EB]"
+              className="mt-6 inline-flex h-12 w-full items-center justify-center bg-[#C5A880] px-6 text-xs font-semibold tracking-[0.14em] uppercase text-[#0B192C] transition-colors hover:bg-[#F7F4EE]"
             >
               {t.nav.reserveCta}
             </a>
 
-            <div className="mt-6 border-t border-[#1E3352] pt-5 text-xs text-[#95A7C2]">
+            <div className="mt-6 border-t border-[#C5A880]/20 pt-5 text-xs text-[#F7F4EE]/72">
               <p>{RESTAURANT_INFO.address[lang]}</p>
               <a
                 href={RESTAURANT_INFO.phoneHref}
-                className="mt-1.5 inline-block text-sm font-medium text-[#F5F2EB] tabular-nums"
+                className="mt-1.5 inline-block text-sm font-medium text-[#F7F4EE] tabular-nums"
               >
                 {RESTAURANT_INFO.phoneDisplay}
               </a>

@@ -84,7 +84,7 @@ export function CookieBanner({ t }: CookieBannerProps) {
           <div
             onClick={() => setModalOpen(false)}
             aria-hidden="true"
-            className="fixed inset-0 bg-[#0A1628]/72"
+            className="fixed inset-0 bg-[#0B192C]/72"
           />
           <div className="relative z-10 w-full max-w-lg border border-[#E5DFD3] bg-[#FFFFFF] p-7 text-[#1A1A1A] shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-[#E5DFD3] pb-4">
@@ -117,7 +117,7 @@ export function CookieBanner({ t }: CookieBannerProps) {
               <button
                 type="button"
                 onClick={handleAccept}
-                className="h-10 cursor-pointer bg-[#0A1628] px-6 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2EB] transition-colors hover:bg-[#9E1B24]"
+                className="h-10 cursor-pointer bg-[#0B192C] px-6 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2EB] transition-colors hover:bg-[#9E1B24]"
               >
                 {t.cookie.acceptButton}
               </button>

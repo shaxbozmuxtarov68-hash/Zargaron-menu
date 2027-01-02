@@ -164,6 +164,10 @@ export interface TranslationBundle {
     titleLeading: string;
     titleItalic: string;
     subtitle: string;
+    fanKicker: string;
+    fanTitleLeading: string;
+    fanTitleItalic: string;
+    fanHint: string;
     photosCount: (count: number) => string;
     filters: Record<GalleryPerspective, string>;
     openPhoto: string;
@@ -245,6 +249,19 @@ export interface TranslationBundle {
       sentViaTelegram: string;
       awaitingBotSetup: string;
       newReservation: string;
+    };
+    scheduler: {
+      titleLabel: string;
+      timeZoneLabel: string;
+      prevWeek: string;
+      nextWeek: string;
+      zoneLabel: string;
+      zones: {
+        any: string;
+        lowerHall: string;
+        enclosedTerrace: string;
+        banquet: string;
+      };
     };
   };
   cookie: {
@@ -333,7 +350,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       banquetTitleLeading: 'Oilaviy tantanalar va',
       banquetTitleItalic: 'Samarqand tur guruhlari',
       banquetSubtitle:
-        '90 o‘ringacha bo‘lgan panoramali zal, alohida VIP xonalar, oldindan kelishilgan set-menyular hamda sayyohlik guruhlari uchun tezkor sinxron xizmat ko‘rsatish.',
+        'Bibixonim masjidiga qaragan yopiq terrasa, 30 kishigacha sokin pastki zal, oldindan kelishilgan set-menyular hamda sayyohlik guruhlari uchun tezkor sinxron xizmat.',
       banquetButton: 'Batafsil',
       reviewsKicker: 'Mehmonlar fikri',
       reviewsTitleLeading: 'Mehmonlarimiz',
@@ -400,28 +417,36 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       hallsTitleItalic: 'mos makon',
       halls: [
         {
-          id: 'main-hall',
-          name: '2-qavat panoramali zali',
-          capacity: '90 o‘ringacha',
+          id: 'lower-hall',
+          name: 'Pastki zal',
+          capacity: '30 kishigacha',
           description:
-            'Samarqand naqshli baland shift, keng panoramali oynalar va Bibi Xonim gumbaziga ochiluvchi asosiy tantanali zal.',
-          image: '/assets/aistudio/photo_2026-12-31_01-15-10_8f0aa8fa.jpg',
+            'Oilaviy va do‘stona uchrashuvlar hamda sokin kechki ovqatlar uchun 30 kishigacha mo‘ljallangan shinam pastki zal.',
+          image: '/assets/aistudio/image_ca9e1423.png',
         },
         {
-          id: 'vip-rooms',
-          name: 'VIP xonalar',
-          capacity: '12 – 24 kishi',
+          id: 'enclosed-terrace',
+          name: 'Yopiq terrasa',
+          capacity: '90 o‘ringacha · 4 fasl',
           description:
-            'Ishbilarmonlik muzokaralari, oilaviy davralar va maxsus mehmonlar uchun sokin, alohida xizmat ko‘rsatiladigan xonalar.',
-          image: '/assets/aistudio/photo_2026-12-31_01-14-51_b6241d17.jpg',
+            'Yuqori qavatda joylashgan, Bibixonim masjidiga qaragan yopiq terrasa — yozda ham, qishda ham birdek qulay panoramali maskan.',
+          image: '/assets/aistudio/image_168e57db.png',
         },
         {
-          id: 'summer-terrace',
-          name: 'Yozgi terassa va hovli',
-          capacity: '60 o‘ringacha',
+          id: 'banquet-hall',
+          name: 'Banket va tadbirlar',
+          capacity: '60 – 90 o‘rin',
           description:
-            'Kechki salqinlik, palma daraxtlari, iliq chiroqlar va tarixiy gumbaz ustida quyosh botishini kuzatish uchun ochiq ayvon.',
-          image: '/assets/aistudio/photo_2026-12-31_01-14-36_e6c491b4.jpg',
+            'Oilaviy marosimlar, tug‘ilgan kunlar va korporativ uchrashuvlar uchun maxsus banket xizmati va tantanali dasturxon.',
+          image: '/assets/aistudio/image_d4e1b75b.png',
+        },
+        {
+          id: 'kitchen-mangal',
+          name: 'Oshxona va Mangal',
+          capacity: '100% Halol',
+          description:
+            'Saralangan 100% halol mahsulotlar va mevali daraxt cho‘g‘ida pishirilgan an’anaviy Samarqand va o‘zbek milliy taomlari.',
+          image: '/assets/aistudio/image_98a31094.png',
         },
       ],
       kitchenKicker: 'Oshxona falsafasi',
@@ -479,13 +504,13 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
         {
           id: 'pkg-corporate',
           tier: '02 · Biznes va korporativ',
-          title: 'VIP uchrashuv va biznes kechki ovqati',
-          guests: '10 – 40 mehmon',
+          title: 'Biznes va korporativ kechki ovqat',
+          guests: '10 – 30 mehmon',
           priceHint: 'Individual menyu',
           description:
-            'Hamkorlar va rasmiy delegatsiyalar uchun alohida VIP xona, mualliflik steyklari, tinch muhit va yuqori protokollik servis.',
+            'Hamkorlar va rasmiy delegatsiyalar uchun 30 kishigacha mo‘ljallangan sokin pastki zal, mualliflik steyklari va yuqori darajadagi servis.',
           highlights: [
-            'Alohida yopiq VIP xona yoki panoramali zona',
+            '30 kishigacha sokin pastki zal yoki yopiq terrasa zonasi',
             'Marmar Ribay va T-bon steyklari tanlovi',
             'Oldindan kelishilgan taom tortish jadvali',
             'Hisob-kitob va korporativ hujjatlar qulayligi',
@@ -531,6 +556,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       titleItalic: 'suratlarda',
       subtitle:
         'Restoranimiz interyeri, kechki fasadi, mualliflik taomlari va mehmonlarimiz nigohidagi Samarqand manzaralari.',
+      fanKicker: 'Interaktiv ko‘rgazma',
+      fanTitleLeading: 'Zargaronning',
+      fanTitleItalic: 'besh qirrasi',
+      fanHint: 'Kartani bosing yoki yuqoriga suring',
       photosCount: (count) => `${count} ta surat`,
       filters: {
         all: 'Barchasi',
@@ -623,6 +652,19 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
           'So‘rovingiz ro‘yxatga olindi. Tezkor tasdiqlash uchun +998 90 199 99 88 raqamiga qo‘ng‘iroq qilishingiz mumkin.',
         newReservation: 'Yangi bron yuborish',
       },
+      scheduler: {
+        titleLabel: 'Sana va vaqtni tanlang',
+        timeZoneLabel: 'Samarqand vaqti (GMT +5)',
+        prevWeek: 'Oldingi hafta',
+        nextWeek: 'Keyingi hafta',
+        zoneLabel: 'Qulay zalni tanlang (ixtiyoriy)',
+        zones: {
+          any: 'Istalgan zal',
+          lowerHall: 'Pastki zal (30 kishigacha)',
+          enclosedTerrace: 'Yopiq terrasa (Bibixonim manzarasi)',
+          banquet: 'Banket va tadbirlar',
+        },
+      },
     },
     cookie: {
       message:
@@ -711,7 +753,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       banquetTitleLeading: 'Торжества и приём',
       banquetTitleItalic: 'туристических групп',
       banquetSubtitle:
-        'Панорамный зал до 90 персон, уединённые VIP-комнаты, продуманные сет-меню и синхронная подача для туристических групп Самарканда.',
+        'Закрытая панорамная терраса с видом на Биби-Ханум, уютный нижний зал до 30 персон, продуманные сет-меню и синхронная подача для туристических групп Самарканда.',
       banquetButton: 'Подробнее',
       reviewsKicker: 'Отзывы гостей',
       reviewsTitleLeading: 'Впечатления',
@@ -778,28 +820,36 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       hallsTitleItalic: 'любого события',
       halls: [
         {
-          id: 'main-hall',
-          name: 'Панорамный зал 2-го этажа',
-          capacity: 'До 90 гостей',
+          id: 'lower-hall',
+          name: 'Нижний зал',
+          capacity: 'До 30 гостей',
           description:
-            'Просторный зал с резным самаркандским потолком, панорамными окнами и прямым видом на купол мечети Биби-Ханум.',
-          image: '/assets/aistudio/photo_2026-12-31_01-15-10_8f0aa8fa.jpg',
+            'Спокойный и уютный нижний зал вместимостью до 30 гостей — для семейных ужинов и тёплых дружеских встреч.',
+          image: '/assets/aistudio/image_ca9e1423.png',
         },
         {
-          id: 'vip-rooms',
-          name: 'VIP-комнаты',
-          capacity: '12 – 24 гостя',
+          id: 'enclosed-terrace',
+          name: 'Закрытая терраса',
+          capacity: 'До 90 гостей · 4 сезона',
           description:
-            'Уединённые залы с индивидуальным обслуживанием для деловых переговоров, семейных торжеств и почётных гостей.',
-          image: '/assets/aistudio/photo_2026-12-31_01-14-51_b6241d17.jpg',
+            'Закрытая панорамная терраса на верхнем этаже с видом на мечеть Биби-Ханум — комфортна в любое время года.',
+          image: '/assets/aistudio/image_168e57db.png',
         },
         {
-          id: 'summer-terrace',
-          name: 'Летняя терраса и дворик',
-          capacity: 'До 60 гостей',
+          id: 'banquet-hall',
+          name: 'Банкеты и мероприятия',
+          capacity: '60 – 90 гостей',
           description:
-            'Открытая терраса и благоустроенный дворик с вечерней подсветкой для ужинов на свежем воздухе на закате.',
-          image: '/assets/aistudio/photo_2026-12-31_01-14-36_e6c491b4.jpg',
+            'Специальное банкетное обслуживание для семейных праздников, дней рождения и корпоративных мероприятий.',
+          image: '/assets/aistudio/image_d4e1b75b.png',
+        },
+        {
+          id: 'kitchen-mangal',
+          name: 'Кухня и Мангал',
+          capacity: '100% Халяль',
+          description:
+            '100% халяльные продукты и традиционные самаркандские и узбекские блюда, приготовленные на живых углях.',
+          image: '/assets/aistudio/image_98a31094.png',
         },
       ],
       kitchenKicker: 'Философия кухни',
@@ -857,13 +907,13 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
         {
           id: 'pkg-corporate',
           tier: '02 · Деловые встречи и корпоративы',
-          title: 'Деловой и VIP-ужин',
-          guests: '10 – 40 гостей',
+          title: 'Деловой и корпоративный ужин',
+          guests: '10 – 30 гостей',
           priceHint: 'Персональное меню',
           description:
-            'Безупречный протокол, приватные VIP-залы, коллекция стейков и выверенная подача блюд без суеты.',
+            'Безупречный протокол, спокойный нижний зал до 30 гостей, коллекция стейков и выверенная подача блюд без суеты.',
           highlights: [
-            'Закрытая VIP-комната или выделенная зона панорамного зала',
+            'Спокойный нижний зал до 30 гостей или зона закрытой террасы',
             'Стейки Рибай, Ти-бон и авторские горячие блюда',
             'Чёткий тайминг подачи курсов по вашему сценарию',
             'Удобные условия для корпоративных клиентов',
@@ -909,6 +959,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       titleItalic: 'в деталях',
       subtitle:
         'Интерьеры панорамного зала, вечерний фасад, авторские блюда и виды Самарканда глазами наших гостей.',
+      fanKicker: 'Интерактивный обзор',
+      fanTitleLeading: 'Пять граней',
+      fanTitleItalic: 'Zargaron',
+      fanHint: 'Нажмите на карточку или потяните вверх',
       photosCount: (count) => `${count} фото`,
       filters: {
         all: 'Все',
@@ -1001,6 +1055,19 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
           'Заявка зарегистрирована. Для мгновенного подтверждения вы можете позвонить по номеру +998 90 199 99 88.',
         newReservation: 'Новое бронирование',
       },
+      scheduler: {
+        titleLabel: 'Выберите дату и время',
+        timeZoneLabel: 'Самарканд (GMT +5)',
+        prevWeek: 'Предыдущая неделя',
+        nextWeek: 'Следующая неделя',
+        zoneLabel: 'Предпочитаемый зал (необязательно)',
+        zones: {
+          any: 'Любой зал',
+          lowerHall: 'Нижний зал (до 30 гостей)',
+          enclosedTerrace: 'Закрытая терраса (вид на Биби-Ханум)',
+          banquet: 'Банкеты и мероприятия',
+        },
+      },
     },
     cookie: {
       message:
@@ -1089,7 +1156,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       banquetTitleLeading: 'Private Celebrations &',
       banquetTitleItalic: 'Samarkand Tour Groups',
       banquetSubtitle:
-        'Panoramic dining hall for up to 90 guests, private VIP rooms, tailored set menus, and punctual synchronized service for travel agencies.',
+        'Glass-enclosed upper terrace overlooking Bibi-Khanym, a calm lower dining hall for up to 30 guests, tailored set menus, and punctual synchronized service for tour groups.',
       banquetButton: 'Learn More',
       reviewsKicker: 'Guest Impressions',
       reviewsTitleLeading: 'Words From',
@@ -1156,28 +1223,36 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       hallsTitleItalic: 'Every Occasion',
       halls: [
         {
-          id: 'main-hall',
-          name: '2nd-Floor Panoramic Hall',
-          capacity: 'Up to 90 guests',
+          id: 'lower-hall',
+          name: 'Lower Hall',
+          capacity: 'Up to 30 guests',
           description:
-            'Our signature dining hall crowned by a hand-painted Samarkand ceiling and wide windows framing the Bibi-Khanym dome.',
-          image: '/assets/aistudio/photo_2026-12-31_01-15-10_8f0aa8fa.jpg',
+            'A calm, welcoming ground-floor hall seating up to 30 guests — tailored for family dinners and friendly gatherings.',
+          image: '/assets/aistudio/image_ca9e1423.png',
         },
         {
-          id: 'vip-rooms',
-          name: 'Private VIP Rooms',
-          capacity: '12 – 24 guests',
+          id: 'enclosed-terrace',
+          name: 'Enclosed Terrace',
+          capacity: 'Up to 90 guests · All-Season',
           description:
-            'Discreet, quiet suites with dedicated staff designed for diplomatic lunches, business dinners, and intimate family gatherings.',
-          image: '/assets/aistudio/photo_2026-12-31_01-14-51_b6241d17.jpg',
+            'Upper-floor glass-enclosed terrace facing Bibi-Khanym Mosque — climate-controlled for comfort in every season.',
+          image: '/assets/aistudio/image_168e57db.png',
         },
         {
-          id: 'summer-terrace',
-          name: 'Summer Terrace & Courtyard',
-          capacity: 'Up to 60 guests',
+          id: 'banquet-hall',
+          name: 'Banquets & Events',
+          capacity: '60 – 90 guests',
           description:
-            'Open-air sunset terrace and palm-lined evening courtyard offering cool Samarkand breezes beneath historic domes.',
-          image: '/assets/aistudio/photo_2026-12-31_01-14-36_e6c491b4.jpg',
+            'Dedicated banquet hosting for family celebrations, birthdays, corporate dinners, and international tour groups.',
+          image: '/assets/aistudio/image_d4e1b75b.png',
+        },
+        {
+          id: 'kitchen-mangal',
+          name: 'Kitchen & Mangal',
+          capacity: '100% Halal',
+          description:
+            '100% Halal certified ingredients and authentic Samarkand and Uzbek classics grilled fresh over glowing charcoal embers.',
+          image: '/assets/aistudio/image_98a31094.png',
         },
       ],
       kitchenKicker: 'Kitchen Philosophy',
@@ -1235,13 +1310,13 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
         {
           id: 'pkg-corporate',
           tier: '02 · Business & Delegations',
-          title: 'Executive VIP Dinner',
-          guests: '10 – 40 guests',
+          title: 'Executive Corporate Dinner',
+          guests: '10 – 30 guests',
           priceHint: 'Tailored course menu',
           description:
-            'Private VIP suites, prime steaks, discreet service, and timed course delivery for business partners and delegations.',
+            'Calm lower dining hall seating up to 30 guests, prime steaks, discreet service, and timed course delivery for business partners and delegations.',
           highlights: [
-            'Private enclosed VIP room or reserved panoramic section',
+            'Calm lower hall (up to 30 guests) or reserved enclosed terrace section',
             'Marbled Ribeye, T-Bone steaks, and signature Uzbek classics',
             'Precise course timing aligned with your schedule',
             'Seamless invoicing and coordinator support',
@@ -1287,6 +1362,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       titleItalic: 'Frame by Frame',
       subtitle:
         'Explore our panoramic dining room, evening architecture, real dishes, and sunset views captured by our guests.',
+      fanKicker: 'Interactive Showcase',
+      fanTitleLeading: 'Five Signatures of',
+      fanTitleItalic: 'Zargaron',
+      fanHint: 'Click or pull any card upward',
       photosCount: (count) => `${count} photos`,
       filters: {
         all: 'All',
@@ -1379,6 +1458,19 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
           'Your booking is recorded. For immediate confirmation, please call +998 90 199 99 88.',
         newReservation: 'Make Another Reservation',
       },
+      scheduler: {
+        titleLabel: 'Select Date & Time',
+        timeZoneLabel: 'Samarkand (GMT +5)',
+        prevWeek: 'Previous week',
+        nextWeek: 'Next week',
+        zoneLabel: 'Preferred Dining Area (optional)',
+        zones: {
+          any: 'Any area',
+          lowerHall: 'Lower Hall (up to 30 guests)',
+          enclosedTerrace: 'Enclosed Terrace (Bibi-Khanym view)',
+          banquet: 'Banquets & Events',
+        },
+      },
     },
     cookie: {
       message:
@@ -1467,7 +1559,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       banquetTitleLeading: 'Celebraciones privadas y',
       banquetTitleItalic: 'grupos turísticos',
       banquetSubtitle:
-        'Salón panorámico para hasta 90 invitados, salones VIP privados, menús cerrados y servicio puntual para agencias de viaje.',
+        'Terraza cerrada con vistas a Bibi-Khanym, acogedor salón inferior para hasta 30 invitados, menús cerrados y servicio puntual para agencias de viaje.',
       banquetButton: 'Más información',
       reviewsKicker: 'Opiniones',
       reviewsTitleLeading: 'Experiencias de',
@@ -1534,28 +1626,36 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       hallsTitleItalic: 'cada encuentro',
       halls: [
         {
-          id: 'main-hall',
-          name: 'Salón panorámico (2.ª planta)',
-          capacity: 'Hasta 90 personas',
+          id: 'lower-hall',
+          name: 'Salón inferior',
+          capacity: 'Hasta 30 personas',
           description:
-            'Salón principal coronado por un techo artesanal de Samarcanda y ventanales con vistas directas a Bibi-Khanym.',
-          image: '/assets/aistudio/photo_2026-12-31_01-15-10_8f0aa8fa.jpg',
+            'Tranquilo y acogedor salón en la planta baja para hasta 30 personas, ideal para cenas familiares y reuniones con amigos.',
+          image: '/assets/aistudio/image_ca9e1423.png',
         },
         {
-          id: 'vip-rooms',
-          name: 'Salones VIP privados',
-          capacity: '12 – 24 personas',
+          id: 'enclosed-terrace',
+          name: 'Terraza cerrada',
+          capacity: 'Hasta 90 personas · Todo el año',
           description:
-            'Espacios reservados con atención dedicada para comidas de negocios, celebraciones privadas y delegaciones.',
-          image: '/assets/aistudio/photo_2026-12-31_01-14-51_b6241d17.jpg',
+            'Terraza acristalada en la planta superior frente a la mezquita Bibi-Khanym, climatizada y confortable en cualquier estación.',
+          image: '/assets/aistudio/image_168e57db.png',
         },
         {
-          id: 'summer-terrace',
-          name: 'Terraza de verano y patio',
-          capacity: 'Hasta 60 personas',
+          id: 'banquet-hall',
+          name: 'Banquetes y eventos',
+          capacity: '60 – 90 personas',
           description:
-            'Terraza al aire libre y patio iluminado para disfrutar del atardecer sobre las cúpulas históricas.',
-          image: '/assets/aistudio/photo_2026-12-31_01-14-36_e6c491b4.jpg',
+            'Servicio dedicado de banquetes para celebraciones familiares, cumpleaños, cenas corporativas y grupos turísticos.',
+          image: '/assets/aistudio/image_d4e1b75b.png',
+        },
+        {
+          id: 'kitchen-mangal',
+          name: 'Cocina y Mangal',
+          capacity: '100% Halal',
+          description:
+            'Ingredientes 100% Halal y platos tradicionales de Samarcanda y Uzbekistán asados al carbón vivo.',
+          image: '/assets/aistudio/image_98a31094.png',
         },
       ],
       kitchenKicker: 'Filosofía culinaria',
@@ -1613,13 +1713,13 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
         {
           id: 'pkg-corporate',
           tier: '02 · Empresas y delegaciones',
-          title: 'Cena Ejecutiva VIP',
-          guests: '10 – 40 invitados',
+          title: 'Cena Ejecutiva y Corporativa',
+          guests: '10 – 30 invitados',
           priceHint: 'Menú por tiempos',
           description:
-            'Privacidad en salones VIP, cortes selectos a la brasa y servicio coordinado para socios y clientes.',
+            'Tranquilidad en nuestro salón inferior para hasta 30 personas, cortes selectos a la brasa y servicio coordinado para socios y clientes.',
           highlights: [
-            'Salón VIP cerrado o zona reservada panorámica',
+            'Salón inferior tranquilo (hasta 30 personas) o zona en terraza cerrada',
             'Ribeye, T-Bone y clásicos selectos de cocina uzbeka',
             'Ritmo de servicio adaptado a su agenda',
             'Gestión directa y atención personalizada',
@@ -1665,6 +1765,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       titleItalic: 'en imágenes',
       subtitle:
         'Explora nuestros salones, la fachada iluminada, nuestros platos reales y las vistas capturadas por nuestros invitados.',
+      fanKicker: 'Colección interactiva',
+      fanTitleLeading: 'Cinco esencias de',
+      fanTitleItalic: 'Zargaron',
+      fanHint: 'Pulsa o desliza hacia arriba una tarjeta',
       photosCount: (count) => `${count} fotos`,
       filters: {
         all: 'Todas',
@@ -1757,6 +1861,19 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
           'Tu solicitud ha quedado registrada. Para confirmación inmediata llama al +998 90 199 99 88.',
         newReservation: 'Hacer otra reserva',
       },
+      scheduler: {
+        titleLabel: 'Selecciona fecha y hora',
+        timeZoneLabel: 'Samarcanda (GMT +5)',
+        prevWeek: 'Semana anterior',
+        nextWeek: 'Semana siguiente',
+        zoneLabel: 'Zona preferida (opcional)',
+        zones: {
+          any: 'Cualquier zona',
+          lowerHall: 'Salón inferior (hasta 30 personas)',
+          enclosedTerrace: 'Terraza cerrada (vista a Bibi-Khanym)',
+          banquet: 'Banquetes y eventos',
+        },
+      },
     },
     cookie: {
       message:
@@ -1844,7 +1961,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       banquetTitleLeading: '私享庆典与',
       banquetTitleItalic: '撒马尔罕旅行团接待',
       banquetSubtitle:
-        '可容纳90人的全景大厅、私密VIP包间、定制宴会套餐及专为国际旅行团打造的高效同步出餐服务。',
+        '直望比比哈努姆清真寺的全景室内露台、可容纳30人的安静一楼大厅、定制宴会套餐及专为国际旅行团打造的高效同步出餐服务。',
       banquetButton: '了解详情',
       reviewsKicker: '宾客口碑',
       reviewsTitleLeading: '来自世界各地宾客的',
@@ -1909,25 +2026,32 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       hallsTitleItalic: '优雅厅堂',
       halls: [
         {
-          id: 'main-hall',
-          name: '二楼全景大厅',
-          capacity: '最多容纳 90 位宾客',
-          description: '挑高撒马尔罕彩绘藻井天花板，宽阔全景窗直望比比哈努姆清真寺穹顶。',
-          image: '/assets/aistudio/photo_2026-12-31_01-15-10_8f0aa8fa.jpg',
+          id: 'lower-hall',
+          name: '一楼雅致大厅',
+          capacity: '最多容纳 30 位宾客',
+          description: '安静舒适的一楼用餐大厅，可容纳多达30位宾客，适合家庭聚餐与温馨亲友小聚。',
+          image: '/assets/aistudio/image_ca9e1423.png',
         },
         {
-          id: 'vip-rooms',
-          name: '私密 VIP 包间',
-          capacity: '12 – 24 位宾客',
-          description: '安静雅致的独立包间配专属服务团队，适合商务宴请、重要会晤与家庭私宴。',
-          image: '/assets/aistudio/photo_2026-12-31_01-14-51_b6241d17.jpg',
+          id: 'enclosed-terrace',
+          name: '全景室内露台',
+          capacity: '最多容纳 90 位宾客 · 四季恒温',
+          description: '位于二楼的全玻璃室内露台，直望比比哈努姆清真寺穹顶，无论寒暑皆舒适宜人。',
+          image: '/assets/aistudio/image_168e57db.png',
         },
         {
-          id: 'summer-terrace',
-          name: '夏日露台与庭院',
-          capacity: '最多容纳 60 位宾客',
-          description: '傍晚微风拂面的露天观景露台与棕榈庭院，尽赏历史古迹日落余晖。',
-          image: '/assets/aistudio/photo_2026-12-31_01-14-36_e6c491b4.jpg',
+          id: 'banquet-hall',
+          name: '宴会与活动接待',
+          capacity: '60 – 90 位宾客',
+          description: '专为家庭庆典、生日晚宴、企业活动与国际旅行团打造的定制宴会服务。',
+          image: '/assets/aistudio/image_d4e1b75b.png',
+        },
+        {
+          id: 'kitchen-mangal',
+          name: '传统厨房与炭火烤肉',
+          capacity: '100% 清真',
+          description: '严选100%清真认证食材，果木明火炭烤地道撒马尔罕与乌兹别克传统佳肴。',
+          image: '/assets/aistudio/image_98a31094.png',
         },
       ],
       kitchenKicker: '烹饪哲学',
@@ -1980,12 +2104,12 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
         {
           id: 'pkg-corporate',
           tier: '02 · 商务宴请与企业活动',
-          title: '尊享 VIP 商务晚宴',
-          guests: '10 – 40 位宾客',
+          title: '高端商务与企业晚宴',
+          guests: '10 – 30 位宾客',
           priceHint: '按需定制菜单',
-          description: '私密VIP包间、顶级炭烤牛排与精准分餐礼仪，助力重要商务交流。',
+          description: '安静舒适的一楼大厅（最多30人）、顶级炭烤牛排与精准分餐礼仪，助力重要商务交流。',
           highlights: [
-            '独立VIP包间或全景大厅专属礼宾区',
+            '安静一楼大厅（最多30人）或全景室内露台专属区域',
             '大理石纹肋眼牛排、T骨牛排与精选招牌热菜',
             '严格按会议行程安排的上菜节奏',
             '专人对接与灵活结算支持',
@@ -2028,6 +2152,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       titleLeading: 'Zargaron',
       titleItalic: '光影画廊',
       subtitle: '感受全景大厅、夜色建筑、实拍臻味菜品以及宾客镜头下的撒马尔罕日落。',
+      fanKicker: '互动展陈',
+      fanTitleLeading: 'Zargaron',
+      fanTitleItalic: '五大风貌',
+      fanHint: '点击卡片或向上轻拉切换',
       photosCount: (count) => `共 ${count} 张照片`,
       filters: {
         all: '全部',
@@ -2115,6 +2243,19 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
         sentViaTelegram: '预订详情已通过 Telegram 成功发送至 Zargaron 管理员。',
         awaitingBotSetup: '预订信息已登记，如需即时确认请致电 +998 90 199 99 88。',
         newReservation: '提交新的预订',
+      },
+      scheduler: {
+        titleLabel: '选择日期与时间',
+        timeZoneLabel: '撒马尔罕时间 (GMT +5)',
+        prevWeek: '上一周',
+        nextWeek: '下一周',
+        zoneLabel: '偏好用餐区域（选填）',
+        zones: {
+          any: '任意区域',
+          lowerHall: '一楼雅致大厅（最多30人）',
+          enclosedTerrace: '全景室内露台（直望比比哈努姆）',
+          banquet: '宴会与活动接待',
+        },
       },
     },
     cookie: {

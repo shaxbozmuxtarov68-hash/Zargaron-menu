@@ -110,7 +110,7 @@ export function DishVisual({
           className={`relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden p-4 ${
             isLight
               ? 'bg-[radial-gradient(circle_at_50%_55%,#FFFFFF_0%,#F3EFE7_72%,#EAE4D8_100%)]'
-              : 'bg-[radial-gradient(circle_at_50%_52%,#1B3256_0%,#102038_70%,#0A1628_100%)]'
+              : 'bg-[radial-gradient(circle_at_50%_52%,#19355D_0%,#102542_70%,#0B192C_100%)]'
           }`}
         >
           <img
@@ -129,7 +129,7 @@ export function DishVisual({
     return (
       <div
         className={`relative aspect-[4/3] w-full overflow-hidden ${
-          isLight ? 'bg-[#F3EFE7]' : 'bg-[#102038]'
+          isLight ? 'bg-[#F3EFE7]' : 'bg-[#102542]'
         }`}
       >
         <img
@@ -149,7 +149,7 @@ export function DishVisual({
       className={`relative flex aspect-[4/3] w-full flex-col items-center justify-center overflow-hidden p-6 ${
         isLight
           ? 'bg-[#F3EFE7] text-[#8E7755]'
-          : 'bg-[#102038] text-[#C5A880]'
+          : 'bg-[#102542] text-[#C5A880]'
       }`}
       aria-label={alt}
     >

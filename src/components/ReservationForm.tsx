@@ -8,12 +8,15 @@ import type {
   ReservationValidationErrors,
 } from '../types/restaurant';
 import { getTodayIsoDate, validateReservation } from '../utils/reservationLogic';
+import { ReservationScheduler } from './ui/reservation-scheduler';
 
 interface ReservationFormProps {
   lang: Language;
   t: TranslationBundle;
   prefilledNotes: string;
 }
+
+type ZoneKey = 'any' | 'lowerHall' | 'enclosedTerrace' | 'banquet';
 
 export function ReservationForm({
   lang,
@@ -30,6 +33,7 @@ export function ReservationForm({
     guests: 2,
     notes: prefilledNotes || '',
   });
+  const [selectedZone, setSelectedZone] = useState<ZoneKey>('any');
   const [errors, setErrors] = useState<ReservationValidationErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -49,6 +53,12 @@ export function ReservationForm({
   }, [prefilledNotes]);
 
   const c = t.contactsPage;
+  const zoneOptions: { key: ZoneKey; label: string }[] = [
+    { key: 'any', label: c.scheduler.zones.any },
+    { key: 'lowerHall', label: c.scheduler.zones.lowerHall },
+    { key: 'enclosedTerrace', label: c.scheduler.zones.enclosedTerrace },
+    { key: 'banquet', label: c.scheduler.zones.banquet },
+  ];
 
   const errorText = {
     name:
@@ -89,13 +99,27 @@ export function ReservationForm({
       return;
     }
 
+    const chosenZoneLabel =
+      selectedZone !== 'any' ? c.scheduler.zones[selectedZone] : '';
+    const combinedNotes = [
+      chosenZoneLabel ? `[${chosenZoneLabel}]` : '',
+      values.notes.trim(),
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    const payload: ReservationFormValues = {
+      ...values,
+      notes: combinedNotes,
+    };
+
     setSubmitting(true);
     try {
       const response = await fetch('/api/reservations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...values,
+          ...payload,
           lang,
         }),
       });
@@ -117,7 +141,7 @@ export function ReservationForm({
 
       setConfirmation({
         api: data,
-        submitted: { ...values },
+        submitted: payload,
       });
     } catch {
       setSubmitError(c.errors.serverError);
@@ -130,6 +154,7 @@ export function ReservationForm({
     setConfirmation(null);
     setErrors({});
     setSubmitError(null);
+    setSelectedZone('any');
     setValues({
       name: '',
       phone: '',
@@ -207,13 +232,71 @@ export function ReservationForm({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex h-11 cursor-pointer items-center justify-center border border-[#0A1628] bg-[#FFFFFF] px-6 text-xs font-semibold tracking-[0.12em] uppercase text-[#0A1628] transition-colors hover:bg-[#0A1628] hover:text-[#F5F2EB]"
+            className="inline-flex h-11 cursor-pointer items-center justify-center border border-[#0B192C] bg-[#FFFFFF] px-6 text-xs font-semibold tracking-[0.12em] uppercase text-[#0B192C] transition-colors hover:bg-[#0B192C] hover:text-[#F7F4EE]"
           >
             {c.confirmation.newReservation}
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
+        <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-6">
+          {/* Interactive Deep Navy Date & Time Scheduler */}
+          <div>
+            <ReservationScheduler
+              selectedDateIso={values.date}
+              selectedTime={values.time}
+              lang={lang}
+              titleLabel={c.scheduler.titleLabel}
+              timeZoneLabel={c.scheduler.timeZoneLabel}
+              prevWeekAriaLabel={c.scheduler.prevWeek}
+              nextWeekAriaLabel={c.scheduler.nextWeek}
+              onSelectDateTime={({ dateIso, time }) => {
+                setValues((prev) => ({ ...prev, date: dateIso, time }));
+                if (errors.date || errors.time) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    date: undefined,
+                    time: undefined,
+                  }));
+                }
+              }}
+            />
+            {(errorText.date || errorText.time) && (
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-[#9E1B24]">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{errorText.date || errorText.time}</span>
+              </p>
+            )}
+          </div>
+
+          {/* Real Zone Preference Selector (Pastki zal / Yopiq terrasa / Banket — ZERO VIP) */}
+          <div>
+            <span className="block text-xs font-medium tracking-[0.1em] uppercase text-[#5C5852]">
+              {c.scheduler.zoneLabel}
+            </span>
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {zoneOptions.map((zone) => {
+                const isActive = selectedZone === zone.key;
+                return (
+                  <button
+                    key={zone.key}
+                    type="button"
+                    aria-pressed={isActive}
+                    data-testid={`zone-option-${zone.key}`}
+                    onClick={() => setSelectedZone(zone.key)}
+                    className={`cursor-pointer border px-3.5 py-2.5 text-left text-xs font-medium transition-colors ${
+                      isActive
+                        ? 'border-[#0B192C] bg-[#0B192C] text-[#F7F4EE]'
+                        : 'border-[#E5DFD3] bg-[#F7F4EE]/55 text-[#1A1A1A] hover:border-[#0B192C]'
+                    }`}
+                  >
+                    {zone.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Name & Phone */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <label
@@ -235,7 +318,7 @@ export function ReservationForm({
                 }}
                 placeholder={c.namePlaceholder}
                 aria-invalid={Boolean(errorText.name)}
-                className="mt-2 h-12 w-full border border-[#E5DFD3] bg-[#F7F4EE]/55 px-4 text-sm text-[#1A1A1A] placeholder:text-[#8E8980] focus:border-[#0A1628] focus:bg-[#FFFFFF] focus:outline-none"
+                className="mt-2 h-12 w-full border border-[#E5DFD3] bg-[#F7F4EE]/55 px-4 text-sm text-[#1A1A1A] placeholder:text-[#8E8980] focus:border-[#0B192C] focus:bg-[#FFFFFF] focus:outline-none"
               />
               {errorText.name && (
                 <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E1B24]">
@@ -265,7 +348,7 @@ export function ReservationForm({
                 }}
                 placeholder={c.phonePlaceholder}
                 aria-invalid={Boolean(errorText.phone)}
-                className="mt-2 h-12 w-full border border-[#E5DFD3] bg-[#F7F4EE]/55 px-4 text-sm text-[#1A1A1A] tabular-nums placeholder:text-[#8E8980] focus:border-[#0A1628] focus:bg-[#FFFFFF] focus:outline-none"
+                className="mt-2 h-12 w-full border border-[#E5DFD3] bg-[#F7F4EE]/55 px-4 text-sm text-[#1A1A1A] tabular-nums placeholder:text-[#8E8980] focus:border-[#0B192C] focus:bg-[#FFFFFF] focus:outline-none"
               />
               {errorText.phone && (
                 <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E1B24]">
@@ -276,6 +359,7 @@ export function ReservationForm({
             </div>
           </div>
 
+          {/* Synced Date/Time Readout + Guests Stepper */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             <div>
               <label
@@ -296,14 +380,8 @@ export function ReservationForm({
                   if (errors.date) setErrors((prev) => ({ ...prev, date: undefined }));
                 }}
                 aria-invalid={Boolean(errorText.date)}
-                className="mt-2 h-12 w-full border border-[#E5DFD3] bg-[#F7F4EE]/55 px-3.5 text-sm text-[#1A1A1A] tabular-nums focus:border-[#0A1628] focus:bg-[#FFFFFF] focus:outline-none"
+                className="mt-2 h-12 w-full border border-[#E5DFD3] bg-[#F7F4EE]/55 px-3.5 text-sm text-[#1A1A1A] tabular-nums focus:border-[#0B192C] focus:bg-[#FFFFFF] focus:outline-none"
               />
-              {errorText.date && (
-                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E1B24]">
-                  <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{errorText.date}</span>
-                </p>
-              )}
             </div>
 
             <div>
@@ -326,14 +404,8 @@ export function ReservationForm({
                   if (errors.time) setErrors((prev) => ({ ...prev, time: undefined }));
                 }}
                 aria-invalid={Boolean(errorText.time)}
-                className="mt-2 h-12 w-full border border-[#E5DFD3] bg-[#F7F4EE]/55 px-3.5 text-sm text-[#1A1A1A] tabular-nums focus:border-[#0A1628] focus:bg-[#FFFFFF] focus:outline-none"
+                className="mt-2 h-12 w-full border border-[#E5DFD3] bg-[#F7F4EE]/55 px-3.5 text-sm text-[#1A1A1A] tabular-nums focus:border-[#0B192C] focus:bg-[#FFFFFF] focus:outline-none"
               />
-              {errorText.time && (
-                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E1B24]">
-                  <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{errorText.time}</span>
-                </p>
-              )}
             </div>
 
             <div>
@@ -412,7 +484,7 @@ export function ReservationForm({
                 setValues((prev) => ({ ...prev, notes: event.target.value }))
               }
               placeholder={c.notesPlaceholder}
-              className="mt-2 w-full border border-[#E5DFD3] bg-[#F7F4EE]/55 px-4 py-3 text-sm text-[#1A1A1A] placeholder:text-[#8E8980] focus:border-[#0A1628] focus:bg-[#FFFFFF] focus:outline-none"
+              className="mt-2 w-full border border-[#E5DFD3] bg-[#F7F4EE]/55 px-4 py-3 text-sm text-[#1A1A1A] placeholder:text-[#8E8980] focus:border-[#0B192C] focus:bg-[#FFFFFF] focus:outline-none"
             />
           </div>
 
@@ -431,7 +503,7 @@ export function ReservationForm({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 bg-[#0A1628] px-8 text-xs font-semibold tracking-[0.14em] uppercase whitespace-nowrap text-[#F5F2EB] transition-colors hover:bg-[#9E1B24] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 bg-[#0B192C] px-8 text-xs font-semibold tracking-[0.14em] uppercase whitespace-nowrap text-[#F7F4EE] transition-colors hover:bg-[#9E1B24] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{submitting ? c.submittingButton : c.submitButton}</span>

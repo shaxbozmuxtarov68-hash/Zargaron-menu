@@ -8,7 +8,19 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
-import { GALLERY_PHOTOS, PAGE_BANNER_SLIDES } from '../data/restaurantInfo';
+import {
+  CardHandGallery,
+  type FanCardItem,
+} from '../components/ui/card-hand-gallery';
+import { SectionBgSlideshow } from '../components/ui/section-bg-slideshow';
+import { Tabs, type TabItem } from '../components/ui/tabs';
+import { BlurFadeText, TextReveal } from '../components/ui/text-motion';
+import {
+  FAN_GALLERY_CARDS,
+  GALLERY_PHOTOS,
+  PAGE_BANNER_SLIDES,
+  SECTION_BG_SLIDES,
+} from '../data/restaurantInfo';
 import type { TranslationBundle } from '../data/translations';
 import type {
   GalleryPerspective,
@@ -57,6 +69,26 @@ export function GalleryReviewsPage({
   });
   const [formErrors, setFormErrors] = useState<ReviewValidationErrors>({});
   const [justSubmitted, setJustSubmitted] = useState(false);
+
+  const fanCards: FanCardItem[] = useMemo(
+    () =>
+      FAN_GALLERY_CARDS.map((card) => ({
+        id: card.id,
+        src: card.src,
+        title: card.title[lang],
+        description: card.description[lang],
+      })),
+    [lang],
+  );
+
+  const filterTabs: TabItem[] = useMemo(
+    () =>
+      PERSPECTIVE_ORDER.map((key) => ({
+        id: key,
+        label: g.filters[key],
+      })),
+    [g.filters],
+  );
 
   const visiblePhotos = useMemo(() => {
     if (perspective === 'all') {
@@ -121,50 +153,75 @@ export function GalleryReviewsPage({
         <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C5A880]">
           {g.kicker}
         </p>
-        <h1 className="mt-4 max-w-3xl font-display text-4xl font-normal leading-[1.08] text-[#F5F2EB] sm:text-6xl">
-          {g.titleLeading}{' '}
-          <em className="font-display italic font-normal text-[#E5D3B3]">
-            {g.titleItalic}
-          </em>
+        <h1 className="mt-4 max-w-3xl font-display text-4xl font-normal leading-[1.08] text-[#F7F4EE] sm:text-6xl">
+          <TextReveal>
+            {g.titleLeading}{' '}
+            <em className="font-display italic font-normal text-[#E5D3B3]">
+              {g.titleItalic}
+            </em>
+          </TextReveal>
         </h1>
-        <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#C8D4E6] sm:text-base">
-          {g.subtitle}
-        </p>
+        <BlurFadeText delay={0.1}>
+          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#F7F4EE]/75 sm:text-base">
+            {g.subtitle}
+          </p>
+        </BlurFadeText>
       </PageHeroBanner>
 
-      {/* Gallery Filter Bar (#FFFFFF) */}
-      <section className="border-b border-[#E5DFD3] bg-[#FFFFFF]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
-          <div
-            role="tablist"
-            aria-label={g.kicker}
-            className="no-scrollbar flex items-center gap-6 overflow-x-auto pt-4 sm:gap-8"
-          >
-            {PERSPECTIVE_ORDER.map((key) => {
-              const active = perspective === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setPerspective(key);
-                    setLightboxIndex(null);
-                  }}
-                  className={`shrink-0 cursor-pointer border-b-2 pb-4 text-xs font-semibold tracking-[0.12em] uppercase whitespace-nowrap transition-colors ${
-                    active
-                      ? 'border-[#9E1B24] text-[#9E1B24]'
-                      : 'border-transparent text-[#5C5852] hover:text-[#1A1A1A]'
-                  }`}
-                >
-                  {g.filters[key]}
-                </button>
-              );
-            })}
+      {/* Interactive CardHandGallery Showcase with Auto-Cycling Deep Navy Photo Backdrop */}
+      <section
+        aria-label={g.fanKicker}
+        data-testid="gallery-fan-section"
+        className="relative overflow-hidden border-b border-[#C5A880]/20 bg-[#0B192C] py-14 text-[#F7F4EE] sm:py-20"
+      >
+        <SectionBgSlideshow
+          slides={SECTION_BG_SLIDES.galleryFan}
+          lang={lang}
+          intervalMs={5500}
+          scrimClassName="bg-gradient-to-b from-[#0B192C]/88 via-[#0B192C]/80 to-[#0B192C]/94"
+        />
+
+        <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="mb-8 flex flex-col justify-between gap-3 border-b border-[#C5A880]/20 pb-6 sm:mb-12 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C5A880]">
+                {g.fanKicker}
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-normal text-[#F7F4EE] sm:text-4xl">
+                {g.fanTitleLeading}{' '}
+                <em className="font-display italic font-normal text-[#E5D3B3]">
+                  {g.fanTitleItalic}
+                </em>
+              </h2>
+            </div>
+            <p className="text-xs tracking-[0.12em] uppercase text-[#F7F4EE]/65">
+              {g.fanHint}
+            </p>
           </div>
 
-          <p className="hidden shrink-0 text-xs font-medium tracking-[0.1em] uppercase text-[#5C5852] tabular-nums sm:block">
+          <CardHandGallery
+            cards={fanCards}
+            defaultActiveId="yopiq-terrasa"
+            cardWidth={224}
+          />
+        </div>
+      </section>
+
+      {/* Smooth Sliding Perspective Filter Bar (#FFFFFF) */}
+      <section className="border-b border-[#E5DFD3] bg-[#FFFFFF]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 pt-3.5 pb-1 sm:px-8">
+          <Tabs
+            tabs={filterTabs}
+            activeTab={perspective}
+            theme="light"
+            ariaLabel={g.kicker}
+            onTabChange={(id) => {
+              setPerspective(id as GalleryPerspective);
+              setLightboxIndex(null);
+            }}
+          />
+
+          <p className="hidden shrink-0 pb-2 text-xs font-medium tracking-[0.1em] uppercase text-[#5C5852] tabular-nums sm:block">
             {g.photosCount(visiblePhotos.length)}
           </p>
         </div>
@@ -186,7 +243,7 @@ export function GalleryReviewsPage({
             >
               <div
                 className={`relative aspect-[4/3] w-full overflow-hidden ${
-                  photo.isDishCutout ? 'bg-[#F3EFE7] p-5' : 'bg-[#102038]'
+                  photo.isDishCutout ? 'bg-[#F3EFE7] p-5' : 'bg-[#102542]'
                 }`}
               >
                 <img
@@ -338,7 +395,7 @@ export function GalleryReviewsPage({
                         }
                       }}
                       placeholder={g.authorPlaceholder}
-                      className="mt-1.5 h-11 w-full border border-[#E5DFD3] bg-[#FFFFFF] px-3.5 text-sm text-[#1A1A1A] placeholder:text-[#8E8980] focus:border-[#0A1628] focus:outline-none"
+                      className="mt-1.5 h-11 w-full border border-[#E5DFD3] bg-[#FFFFFF] px-3.5 text-sm text-[#1A1A1A] placeholder:text-[#8E8980] focus:border-[#0B192C] focus:outline-none"
                     />
                     {formErrors.author && (
                       <p className="mt-1 flex items-center gap-1.5 text-xs text-[#9E1B24]">
@@ -370,7 +427,7 @@ export function GalleryReviewsPage({
                         }))
                       }
                       placeholder={g.originPlaceholder}
-                      className="mt-1.5 h-11 w-full border border-[#E5DFD3] bg-[#FFFFFF] px-3.5 text-sm text-[#1A1A1A] placeholder:text-[#8E8980] focus:border-[#0A1628] focus:outline-none"
+                      className="mt-1.5 h-11 w-full border border-[#E5DFD3] bg-[#FFFFFF] px-3.5 text-sm text-[#1A1A1A] placeholder:text-[#8E8980] focus:border-[#0B192C] focus:outline-none"
                     />
                   </div>
 
@@ -428,7 +485,7 @@ export function GalleryReviewsPage({
                         }
                       }}
                       placeholder={g.commentPlaceholder}
-                      className="mt-1.5 w-full border border-[#E5DFD3] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1A1A1A] placeholder:text-[#8E8980] focus:border-[#0A1628] focus:outline-none"
+                      className="mt-1.5 w-full border border-[#E5DFD3] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1A1A1A] placeholder:text-[#8E8980] focus:border-[#0B192C] focus:outline-none"
                     />
                     {formErrors.comment && (
                       <p className="mt-1 flex items-center gap-1.5 text-xs text-[#9E1B24]">
@@ -458,7 +515,7 @@ export function GalleryReviewsPage({
 
                   <button
                     type="submit"
-                    className="inline-flex h-11 w-full cursor-pointer items-center justify-center bg-[#0A1628] px-6 text-xs font-semibold tracking-[0.14em] uppercase text-[#F5F2EB] transition-colors hover:bg-[#9E1B24]"
+                    className="inline-flex h-11 w-full cursor-pointer items-center justify-center bg-[#0B192C] px-6 text-xs font-semibold tracking-[0.14em] uppercase text-[#F7F4EE] transition-colors hover:bg-[#9E1B24]"
                   >
                     {g.submitButton}
                   </button>
@@ -476,13 +533,13 @@ export function GalleryReviewsPage({
           aria-modal="true"
           aria-label={activePhoto.title[lang]}
           data-testid="gallery-lightbox"
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0A1628]/95 p-4 sm:p-8"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0B192C]/95 p-4 sm:p-8"
         >
           <button
             type="button"
             onClick={() => setLightboxIndex(null)}
             aria-label={g.closeLightbox}
-            className="absolute top-5 right-5 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-[#1E3352] bg-[#102038] text-[#F5F2EB] transition-colors hover:border-[#C5A880]"
+            className="absolute top-5 right-5 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-[#C5A880]/25 bg-[#102542] text-[#F7F4EE] transition-colors hover:border-[#C5A880]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -497,7 +554,7 @@ export function GalleryReviewsPage({
                   )
                 }
                 aria-label={g.prevPhoto}
-                className="absolute left-4 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-[#1E3352] bg-[#102038]/90 text-[#F5F2EB] transition-colors hover:border-[#C5A880]"
+                className="absolute left-4 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-[#C5A880]/25 bg-[#102542]/90 text-[#F7F4EE] transition-colors hover:border-[#C5A880]"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -507,7 +564,7 @@ export function GalleryReviewsPage({
                   setLightboxIndex((lightboxIndex + 1) % visiblePhotos.length)
                 }
                 aria-label={g.nextPhoto}
-                className="absolute right-4 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-[#1E3352] bg-[#102038]/90 text-[#F5F2EB] transition-colors hover:border-[#C5A880]"
+                className="absolute right-4 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-[#C5A880]/25 bg-[#102542]/90 text-[#F7F4EE] transition-colors hover:border-[#C5A880]"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -517,7 +574,7 @@ export function GalleryReviewsPage({
           <div className="relative z-10 flex max-h-[88vh] w-full max-w-4xl flex-col items-center">
             <div
               className={`flex max-h-[70vh] w-full items-center justify-center overflow-hidden ${
-                activePhoto.isDishCutout ? 'bg-[#102038] p-8' : ''
+                activePhoto.isDishCutout ? 'bg-[#102542] p-8' : ''
               }`}
             >
               <img
@@ -527,7 +584,7 @@ export function GalleryReviewsPage({
               />
             </div>
 
-            <div className="mt-5 flex w-full flex-col justify-between gap-2 border-t border-[#1E3352] pt-4 text-[#F5F2EB] sm:flex-row sm:items-end">
+            <div className="mt-5 flex w-full flex-col justify-between gap-2 border-t border-[#C5A880]/20 pt-4 text-[#F7F4EE] sm:flex-row sm:items-end">
               <div>
                 <p className="text-[11px] tracking-[0.14em] uppercase text-[#C5A880]">
                   {g.filters[activePhoto.perspective]}
@@ -535,11 +592,11 @@ export function GalleryReviewsPage({
                 <h3 className="mt-1 font-display text-2xl font-normal">
                   {activePhoto.title[lang]}
                 </h3>
-                <p className="mt-1 text-xs text-[#B6C2D4]">
+                <p className="mt-1 text-xs text-[#F7F4EE]/72">
                   {activePhoto.caption[lang]}
                 </p>
               </div>
-              <p className="shrink-0 font-display text-lg text-[#B6C2D4] tabular-nums">
+              <p className="shrink-0 font-display text-lg text-[#F7F4EE]/72 tabular-nums">
                 {String(lightboxIndex + 1).padStart(2, '0')} /{' '}
                 {String(visiblePhotos.length).padStart(2, '0')}
               </p>

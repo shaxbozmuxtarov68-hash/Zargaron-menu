@@ -1,11 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { MENU_ITEMS } from '../data/menuItems';
 import {
+  FAN_GALLERY_CARDS,
   GALLERY_PHOTOS,
   HERO_SLIDES,
   INITIAL_GUEST_REVIEWS,
+  PAGE_BANNER_SLIDES,
   RESTAURANT_INFO,
+  SECTION_BG_SLIDES,
 } from '../data/restaurantInfo';
 import { TRANSLATIONS } from '../data/translations';
 import {
@@ -37,10 +42,11 @@ test('formatPriceUzs formats Som amounts with space grouping', () => {
   assert.equal(formatPriceUzs(-50), '0');
 });
 
-test('official Zargaron menu contains 85 dishes (80 core + 5 breakfast), exact UZS prices, and zero Yulduz mentions', () => {
+test('official Zargaron menu contains 85 dishes (80 core + 5 breakfast), 22 gallery photos, zero Yulduz/VIP/kabinka mentions, and all image assets exist on disk', () => {
   assert.equal(MENU_ITEMS.length, 85);
   assert.equal(HERO_SLIDES.length, 4);
-  assert.equal(GALLERY_PHOTOS.length, 13);
+  assert.equal(GALLERY_PHOTOS.length, 22);
+  assert.ok(FAN_GALLERY_CARDS.length >= 4);
 
   const byId = new Map(MENU_ITEMS.map((item) => [item.id, item]));
   assert.equal(byId.get('samarkand-pilaf')?.priceUzs, 45000);
@@ -56,14 +62,54 @@ test('official Zargaron menu contains 85 dishes (80 core + 5 breakfast), exact U
     RESTAURANT_INFO,
     HERO_SLIDES,
     GALLERY_PHOTOS,
+    FAN_GALLERY_CARDS,
     TRANSLATIONS,
   }).toLowerCase();
   assert.equal(serialized.includes('yulduz'), false);
   assert.equal(serialized.includes('bitch'), false);
+  assert.equal(/\bvip\b/i.test(serialized), false, 'Must not contain VIP anywhere');
+  assert.equal(serialized.includes('kabin'), false, 'Must not contain kabinka anywhere');
+  assert.equal(serialized.includes('кабин'), false, 'Must not contain кабинка anywhere');
+  assert.equal(serialized.includes('包间'), false, 'Must not contain 包间 anywhere');
   assert.equal(
     MENU_ITEMS.some((item) => item.image?.startsWith('/src/assets/images/')),
     false,
   );
+
+  // Verify every referenced local asset exists on disk under public/
+  const allAssetPaths = new Set<string>([
+    ...Object.values(RESTAURANT_INFO.logos),
+    ...HERO_SLIDES.map((s) => s.src),
+    ...GALLERY_PHOTOS.map((g) => g.src),
+    ...FAN_GALLERY_CARDS.map((c) => c.src),
+    ...Object.values(PAGE_BANNER_SLIDES).flatMap((list) => list.map((s) => s.src)),
+    ...Object.values(SECTION_BG_SLIDES).flatMap((list) => list.map((s) => s.src)),
+    ...Object.values(TRANSLATIONS).flatMap((t) =>
+      t.aboutPage.halls.map((h) => h.image),
+    ),
+  ]);
+
+  for (const assetUrl of allAssetPaths) {
+    assert.ok(
+      assetUrl.startsWith('/assets/'),
+      `Asset URL must be local under /assets/: ${assetUrl}`,
+    );
+    const diskPath = path.join(process.cwd(), 'public', assetUrl.replace(/^\//, ''));
+    assert.equal(
+      fs.existsSync(diskPath),
+      true,
+      `Referenced image asset missing on disk: ${diskPath}`,
+    );
+  }
+
+  // Verify all 5 languages have 4 real zones and complete scheduler translations
+  for (const lang of ['uz', 'ru', 'en', 'es', 'zh'] as const) {
+    const t = TRANSLATIONS[lang];
+    assert.equal(t.aboutPage.halls.length, 4, `${lang} must have 4 real Zargaron zones`);
+    assert.ok(t.contactsPage.scheduler.titleLabel.length > 0, `${lang} scheduler title missing`);
+    assert.ok(t.contactsPage.scheduler.timeZoneLabel.includes('+5'), `${lang} timezone missing`);
+    assert.ok(t.contactsPage.scheduler.zones.enclosedTerrace.length > 0);
+  }
 });
 
 test('routerLogic parses and builds hash routes for all 6 pages and Menu category deep links', () => {
@@ -277,14 +323,17 @@ test('Vercel serverless /api/reservations.js handler supports es/zh languages an
   delete process.env.TELEGRAM_CHAT_ID;
 
   try {
+    const futureDate = new Date(Date.now() + 2 * 86400_000)
+      .toISOString()
+      .slice(0, 10);
     const okRes = createMockRes();
     await reservationsHandler(
       {
         method: 'POST',
         body: JSON.stringify({
-          name: 'Lin Wei <VIP>',
+          name: 'Lin Wei <Guest>',
           phone: '+998 90 199 99 88',
-          date: '2026-12-31',
+          date: futureDate,
           time: '19:30',
           guests: 4,
           notes: '2nd floor panoramic hall',
@@ -305,7 +354,7 @@ test('Vercel serverless /api/reservations.js handler supports es/zh languages an
     assert.equal(body.ok, true);
     assert.ok(body.referenceCode.startsWith('ZRG-'));
     assert.equal(body.mode, 'awaiting_bot_config');
-    assert.ok(body.formattedMessage.includes('Lin Wei &lt;VIP&gt;'));
+    assert.ok(body.formattedMessage.includes('Lin Wei &lt;Guest&gt;'));
     assert.ok(body.formattedMessage.includes('Til: ZH'));
   } finally {
     if (prevToken !== undefined) process.env.TELEGRAM_BOT_TOKEN = prevToken;

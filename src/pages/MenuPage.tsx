@@ -2,6 +2,8 @@ import { Heart, Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { DishVisual } from '../components/DishVisual';
 import { PageHeroBanner } from '../components/PageHeroBanner';
+import { Tabs, type TabItem } from '../components/ui/tabs';
+import { BlurFadeText, TextReveal } from '../components/ui/text-motion';
 import { MENU_ITEMS } from '../data/menuItems';
 import { PAGE_BANNER_SLIDES } from '../data/restaurantInfo';
 import type { TranslationBundle } from '../data/translations';
@@ -39,61 +41,55 @@ export function MenuPage({
     return sortMenuItemsForDisplay(matching, activeGroup);
   }, [activeGroup, searchQuery]);
 
+  const tabItems: TabItem[] = useMemo(
+    () =>
+      MENU_TABS_ORDER.map((groupId) => ({
+        id: groupId,
+        label: t.menuGroups[groupId],
+      })),
+    [t.menuGroups],
+  );
+
   return (
     <div className="page-enter min-h-screen bg-[#F7F4EE] text-[#1A1A1A]">
-      {/* Deep Navy Editorial Page Header with Auto-Cycling Restaurant Photos */}
+      {/* Deep Navy Editorial Page Header with Auto-Cycling Real Restaurant Photos */}
       <PageHeroBanner slides={PAGE_BANNER_SLIDES.menu} lang={lang}>
         <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C5A880]">
           {t.menuPage.kicker}
         </p>
         <div className="mt-3 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <h1 className="font-display text-4xl font-normal leading-[1.08] text-[#F5F2EB] sm:text-6xl">
-              {t.menuPage.titleLeading}{' '}
-              <em className="font-display italic font-normal text-[#E5D3B3]">
-                {t.menuPage.titleItalic}
-              </em>
+            <h1 className="font-display text-4xl font-normal leading-[1.08] text-[#F7F4EE] sm:text-6xl">
+              <TextReveal>
+                {t.menuPage.titleLeading}{' '}
+                <em className="font-display italic font-normal text-[#E5D3B3]">
+                  {t.menuPage.titleItalic}
+                </em>
+              </TextReveal>
             </h1>
-            <p className="mt-4 text-sm leading-relaxed text-[#C8D4E6] sm:text-base">
-              {t.menuPage.subtitle}
-            </p>
+            <BlurFadeText delay={0.1}>
+              <p className="mt-4 text-sm leading-relaxed text-[#F7F4EE]/75 sm:text-base">
+                {t.menuPage.subtitle}
+              </p>
+            </BlurFadeText>
           </div>
 
-          <div className="border-l border-[#C5A880]/70 pl-4 text-xs leading-relaxed text-[#D8E2F0]">
+          <div className="border-l border-[#C5A880]/70 pl-4 text-xs leading-relaxed text-[#F7F4EE]/80">
             <p>{t.menuPage.serviceNotice}</p>
           </div>
         </div>
       </PageHeroBanner>
 
-      {/* Category Tabs (Synced 1:1 with Novikov Header Dropdown) & Search */}
+      {/* Smooth Sliding Category Tabs (Synced 1:1 with Header Dropdown) */}
       <section className="border-b border-[#E5DFD3] bg-[#FFFFFF]">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          {/* Underline Category Navigation */}
-          <div
-            role="tablist"
-            aria-label={t.nav.menu}
-            className="no-scrollbar flex items-center gap-6 overflow-x-auto pt-4 sm:gap-8"
-          >
-            {MENU_TABS_ORDER.map((groupId) => {
-              const isActive = activeGroup === groupId;
-              return (
-                <button
-                  key={groupId}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => onGroupChange(groupId)}
-                  className={`shrink-0 cursor-pointer border-b-2 pb-4 text-xs font-semibold tracking-[0.12em] uppercase whitespace-nowrap transition-colors ${
-                    isActive
-                      ? 'border-[#9E1B24] text-[#9E1B24]'
-                      : 'border-transparent text-[#5C5852] hover:text-[#1A1A1A]'
-                  }`}
-                >
-                  {t.menuGroups[groupId]}
-                </button>
-              );
-            })}
-          </div>
+        <div className="mx-auto max-w-7xl px-5 pt-3.5 pb-1 sm:px-8">
+          <Tabs
+            tabs={tabItems}
+            activeTab={activeGroup}
+            theme="light"
+            ariaLabel={t.nav.menu}
+            onTabChange={(id) => onGroupChange(id as MenuSectionGroupId)}
+          />
         </div>
       </section>
 
@@ -112,7 +108,7 @@ export function MenuPage({
               placeholder={t.menuPage.searchPlaceholder}
               aria-label={t.menuPage.searchAria}
               data-testid="menu-search-input"
-              className="h-11 w-full border border-[#E5DFD3] bg-[#FFFFFF] pr-10 pl-10 text-sm text-[#1A1A1A] placeholder:text-[#8E8980] focus:border-[#0A1628] focus:outline-none"
+              className="h-11 w-full border border-[#E5DFD3] bg-[#FFFFFF] pr-10 pl-10 text-sm text-[#1A1A1A] placeholder:text-[#8E8980] focus:border-[#0B192C] focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -162,7 +158,7 @@ export function MenuPage({
                 setSearchQuery('');
                 onGroupChange('all');
               }}
-              className="mt-6 inline-flex h-11 cursor-pointer items-center justify-center bg-[#0A1628] px-6 text-xs font-semibold tracking-[0.14em] uppercase text-[#F5F2EB] transition-colors hover:bg-[#9E1B24]"
+              className="mt-6 inline-flex h-11 cursor-pointer items-center justify-center bg-[#0B192C] px-6 text-xs font-semibold tracking-[0.14em] uppercase text-[#F7F4EE] transition-colors hover:bg-[#9E1B24]"
             >
               {t.menuPage.resetFilters}
             </button>
@@ -189,9 +185,9 @@ export function MenuPage({
                       theme="light"
                     />
 
-                    {/* Subtle Signature Tag (Flat Editorial, No Pill) */}
+                    {/* Subtle Signature Tag */}
                     {item.signature && (
-                      <span className="absolute top-3 left-3 z-20 bg-[#0A1628]/90 px-2.5 py-1 text-[10px] font-medium tracking-[0.14em] uppercase text-[#F5F2EB]">
+                      <span className="absolute top-3 left-3 z-20 bg-[#0B192C]/90 px-2.5 py-1 text-[10px] font-medium tracking-[0.14em] uppercase text-[#F7F4EE]">
                         {t.menuPage.signatureLabel}
                       </span>
                     )}

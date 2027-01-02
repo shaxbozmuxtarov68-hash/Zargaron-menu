@@ -6,7 +6,11 @@ import type { Language, MenuSectionGroupId, PageId } from '../types/restaurant';
 interface FooterProps {
   lang: Language;
   t: TranslationBundle;
-  onNavigate: (page: PageId, menuGroup?: MenuSectionGroupId) => void;
+  onNavigate: (
+    page: PageId,
+    menuGroup?: MenuSectionGroupId,
+    origin?: { x?: number; y?: number },
+  ) => void;
 }
 
 export function Footer({ lang, t, onNavigate }: FooterProps) {
@@ -20,7 +24,7 @@ export function Footer({ lang, t, onNavigate }: FooterProps) {
   ];
 
   return (
-    <footer className="relative overflow-hidden border-t border-[#1E3352] bg-[#0A1628] text-[#F5F2EB]">
+    <footer className="relative overflow-hidden border-t border-[#C5A880]/20 bg-[#0B192C] text-[#F7F4EE]">
       <div className="relative z-10 mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
           {/* Brand Column */}
@@ -29,17 +33,17 @@ export function Footer({ lang, t, onNavigate }: FooterProps) {
               href="#home"
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate('home');
+                onNavigate('home', undefined, { x: e.clientX, y: e.clientY });
               }}
               className="inline-block"
             >
               <img
                 src={RESTAURANT_INFO.logos.main}
                 alt={RESTAURANT_INFO.name}
-                className="h-24 w-auto object-contain sm:h-28"
+                className="h-20 w-auto object-contain sm:h-24"
               />
             </a>
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#B6C2D4]">
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#F7F4EE]/72">
               {t.footer.tagline}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -47,7 +51,7 @@ export function Footer({ lang, t, onNavigate }: FooterProps) {
                 href={RESTAURANT_INFO.socials.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-[#1E3352] bg-[#102038] px-3.5 py-2 text-xs text-[#F5F2EB] transition-colors hover:border-[#C5A880] hover:text-[#C5A880]"
+                className="inline-flex items-center gap-2 border border-[#C5A880]/25 bg-[#102542] px-3.5 py-2 text-xs text-[#F7F4EE] transition-colors hover:border-[#C5A880] hover:text-[#C5A880]"
               >
                 <Instagram className="h-3.5 w-3.5 text-[#C5A880]" aria-hidden="true" />
                 <span>{RESTAURANT_INFO.socials.instagramHandle}</span>
@@ -56,7 +60,7 @@ export function Footer({ lang, t, onNavigate }: FooterProps) {
                 href={RESTAURANT_INFO.socials.telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-[#1E3352] bg-[#102038] px-3.5 py-2 text-xs text-[#F5F2EB] transition-colors hover:border-[#C5A880] hover:text-[#C5A880]"
+                className="inline-flex items-center gap-2 border border-[#C5A880]/25 bg-[#102542] px-3.5 py-2 text-xs text-[#F7F4EE] transition-colors hover:border-[#C5A880] hover:text-[#C5A880]"
               >
                 <Send className="h-3.5 w-3.5 text-[#C5A880]" aria-hidden="true" />
                 <span>{RESTAURANT_INFO.socials.telegramHandle}</span>
@@ -76,9 +80,9 @@ export function Footer({ lang, t, onNavigate }: FooterProps) {
                     href={`#${link.page}`}
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate(link.page);
+                      onNavigate(link.page, undefined, { x: e.clientX, y: e.clientY });
                     }}
-                    className="text-sm text-[#D6DFED] transition-colors hover:text-[#FFFFFF]"
+                    className="text-sm text-[#F7F4EE]/80 transition-colors hover:text-[#FFFFFF]"
                   >
                     {link.label}
                   </a>

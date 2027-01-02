@@ -73,7 +73,7 @@ export function FavoritesDrawer({
       <div
         onClick={onClose}
         aria-hidden="true"
-        className="fixed inset-0 bg-[#0A1628]/72"
+        className="fixed inset-0 bg-[#0B192C]/72"
       />
 
       {/* Slide-over Panel */}
@@ -127,7 +127,7 @@ export function FavoritesDrawer({
                   onClose();
                   onExploreMenu();
                 }}
-                className="mt-6 inline-flex h-11 cursor-pointer items-center gap-2 bg-[#0A1628] px-6 text-xs font-semibold tracking-[0.14em] uppercase text-[#F5F2EB] transition-colors hover:bg-[#9E1B24]"
+                className="mt-6 inline-flex h-11 cursor-pointer items-center gap-2 bg-[#0B192C] px-6 text-xs font-semibold tracking-[0.14em] uppercase text-[#F5F2EB] transition-colors hover:bg-[#9E1B24]"
               >
                 <span>{t.favorites.exploreMenu}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -208,7 +208,7 @@ export function FavoritesDrawer({
               type="button"
               onClick={handleReserveClick}
               data-testid="reserve-with-favorites-btn"
-              className="mt-4 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 bg-[#0A1628] px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2EB] transition-colors hover:bg-[#9E1B24]"
+              className="mt-4 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 bg-[#0B192C] px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#F5F2EB] transition-colors hover:bg-[#9E1B24]"
             >
               <span>{t.favorites.reserveWithDishes}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

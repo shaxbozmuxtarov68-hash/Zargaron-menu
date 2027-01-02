@@ -1,7 +1,13 @@
 import { ArrowRight, Check, Users } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { ScrollReveal } from '../components/ScrollReveal';
-import { PAGE_BANNER_SLIDES, RESTAURANT_INFO } from '../data/restaurantInfo';
+import { SectionBgSlideshow } from '../components/ui/section-bg-slideshow';
+import { BlurFadeText, TextReveal } from '../components/ui/text-motion';
+import {
+  PAGE_BANNER_SLIDES,
+  RESTAURANT_INFO,
+  SECTION_BG_SLIDES,
+} from '../data/restaurantInfo';
 import type { TranslationBundle } from '../data/translations';
 import type { Language } from '../types/restaurant';
 
@@ -23,17 +29,21 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
           {b.kicker}
         </p>
         <h1
-          className="mt-4 max-w-3xl font-display text-4xl font-normal leading-[1.08] text-[#F5F2EB] sm:text-6xl"
+          className="mt-4 max-w-3xl font-display text-4xl font-normal leading-[1.08] text-[#F7F4EE] sm:text-6xl"
           style={{ textWrap: 'balance' }}
         >
-          {b.titleLeading}{' '}
-          <em className="font-display italic font-normal text-[#E5D3B3]">
-            {b.titleItalic}
-          </em>
+          <TextReveal>
+            {b.titleLeading}{' '}
+            <em className="font-display italic font-normal text-[#E5D3B3]">
+              {b.titleItalic}
+            </em>
+          </TextReveal>
         </h1>
-        <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#C8D4E6] sm:text-base">
-          {b.subtitle}
-        </p>
+        <BlurFadeText delay={0.1}>
+          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#F7F4EE]/75 sm:text-base">
+            {b.subtitle}
+          </p>
+        </BlurFadeText>
       </PageHeroBanner>
 
       {/* Set-Menu Packages Grid (#F7F4EE) */}
@@ -44,10 +54,12 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
               {b.formatsKicker}
             </p>
             <h2 className="mt-3 font-display text-3xl font-normal text-[#1A1A1A] sm:text-5xl">
-              {b.formatsTitleLeading}{' '}
-              <em className="font-display italic font-normal text-[#5C5852]">
-                {b.formatsTitleItalic}
-              </em>
+              <TextReveal>
+                {b.formatsTitleLeading}{' '}
+                <em className="font-display italic font-normal text-[#5C5852]">
+                  {b.formatsTitleItalic}
+                </em>
+              </TextReveal>
             </h2>
           </div>
 
@@ -97,7 +109,7 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
                   <button
                     type="button"
                     onClick={() => onRequestBanquet(`${b.prefillNote}${pkg.title}`)}
-                    className="mt-8 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 border border-[#0A1628] bg-[#FFFFFF] px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#0A1628] transition-colors hover:bg-[#0A1628] hover:text-[#F5F2EB]"
+                    className="mt-8 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 border border-[#0B192C] bg-[#FFFFFF] px-5 text-xs font-semibold tracking-[0.12em] uppercase text-[#0B192C] transition-colors hover:bg-[#0B192C] hover:text-[#F7F4EE]"
                   >
                     <span>{b.ctaButton}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -109,18 +121,13 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
         </div>
       </section>
 
-      {/* Tour Groups & Guides Spotlight (Deep Samarkand Navy with Restaurant Backdrop) */}
-      <section className="relative overflow-hidden border-y border-[#1E3352] bg-[#0A1628] py-20 text-[#F5F2EB] sm:py-28">
-        <img
-          src="/assets/aistudio/photo_2026-12-31_01-14-26_b757dc5a.jpg"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[#0A1628]/88"
+      {/* Tour Groups & Guides Spotlight (Deep Samarkand Navy with Verified Auto-Cycling Slideshow) */}
+      <section className="relative overflow-hidden border-y border-[#C5A880]/20 bg-[#0B192C] py-20 text-[#F7F4EE] sm:py-28">
+        <SectionBgSlideshow
+          slides={SECTION_BG_SLIDES.tourGroups}
+          lang={lang}
+          intervalMs={5500}
+          scrimClassName="bg-gradient-to-b from-[#0B192C]/88 via-[#0B192C]/80 to-[#0B192C]/92"
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
@@ -129,18 +136,18 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
               <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C5A880]">
                 {b.tourKicker}
               </p>
-              <h2 className="mt-4 font-display text-3xl font-normal leading-tight text-[#F5F2EB] sm:text-5xl">
+              <h2 className="mt-4 font-display text-3xl font-normal leading-tight text-[#F7F4EE] sm:text-5xl">
                 {b.tourTitle}
               </h2>
-              <p className="mt-5 text-sm leading-relaxed text-[#C8D4E6] sm:text-base">
+              <p className="mt-5 text-sm leading-relaxed text-[#F7F4EE]/75 sm:text-base">
                 {b.tourDescription}
               </p>
 
-              <ul className="mt-7 space-y-3.5 border-t border-[#1E3352] pt-6">
+              <ul className="mt-7 space-y-3.5 border-t border-[#C5A880]/20 pt-6">
                 {b.tourAdvantages.map((adv) => (
                   <li
                     key={adv}
-                    className="flex items-start gap-3 text-sm text-[#D8E2F0]"
+                    className="flex items-start gap-3 text-sm text-[#F7F4EE]/85"
                   >
                     <Check
                       className="mt-0.5 h-4 w-4 shrink-0 text-[#C5A880]"
@@ -156,7 +163,7 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
                   type="button"
                   onClick={() => onRequestBanquet(b.prefillNote)}
                   data-testid="banquet-request-cta"
-                  className="inline-flex h-12 cursor-pointer items-center justify-center gap-2.5 bg-[#C5A880] px-7 text-xs font-semibold tracking-[0.14em] uppercase text-[#0A1628] transition-colors hover:bg-[#F5F2EB]"
+                  className="inline-flex h-12 cursor-pointer items-center justify-center gap-2.5 bg-[#C5A880] px-7 text-xs font-semibold tracking-[0.14em] uppercase text-[#0B192C] transition-colors hover:bg-[#F7F4EE]"
                 >
                   <span>{b.ctaButton}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -165,7 +172,7 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
             </ScrollReveal>
 
             <ScrollReveal delayMs={100} className="lg:col-span-6">
-              <div className="border border-[#1E3352] bg-[#102038] p-3">
+              <div className="border border-[#C5A880]/25 bg-[#102542] p-3">
                 <div className="aspect-[4/3] w-full overflow-hidden">
                   <img
                     src={RESTAURANT_INFO.banquetBannerImage}
@@ -174,7 +181,7 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="flex items-center justify-between pt-3 text-xs text-[#B6C2D4]">
+                <div className="flex items-center justify-between pt-3 text-xs text-[#F7F4EE]/72">
                   <span>{RESTAURANT_INFO.addressLandmark[lang]}</span>
                   <span className="tabular-nums text-[#C5A880]">
                     {RESTAURANT_INFO.phoneDisplay}
@@ -186,7 +193,7 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
         </div>
       </section>
 
-      {/* Halls Capacity Summary + Closing CTA (#F7F4EE) */}
+      {/* Real Zargaron Zones Capacity Summary + Closing CTA (#F7F4EE) */}
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="max-w-xl">
@@ -198,7 +205,7 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
             </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {halls.map((hall) => (
               <div
                 key={hall.id}
@@ -229,7 +236,7 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
             <button
               type="button"
               onClick={() => onRequestBanquet(b.prefillNote)}
-              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 bg-[#0A1628] px-7 text-xs font-semibold tracking-[0.14em] uppercase text-[#F5F2EB] transition-colors hover:bg-[#9E1B24]"
+              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 bg-[#0B192C] px-7 text-xs font-semibold tracking-[0.14em] uppercase text-[#F7F4EE] transition-colors hover:bg-[#9E1B24]"
             >
               <span>{b.ctaButton}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

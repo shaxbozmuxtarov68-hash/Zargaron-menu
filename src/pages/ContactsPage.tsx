@@ -1,6 +1,7 @@
 import { Clock, ExternalLink, Instagram, MapPin, Phone, Send } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { ReservationForm } from '../components/ReservationForm';
+import { BlurFadeText, TextReveal } from '../components/ui/text-motion';
 import { PAGE_BANNER_SLIDES, RESTAURANT_INFO } from '../data/restaurantInfo';
 import type { TranslationBundle } from '../data/translations';
 import type { Language } from '../types/restaurant';
@@ -21,18 +22,22 @@ export function ContactsPage({ lang, t, prefilledNotes }: ContactsPageProps) {
         <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#C5A880]">
           {c.kicker}
         </p>
-        <h1 className="mt-4 max-w-3xl font-display text-4xl font-normal leading-[1.08] text-[#F5F2EB] sm:text-6xl">
-          {c.titleLeading}{' '}
-          <em className="font-display italic font-normal text-[#E5D3B3]">
-            {c.titleItalic}
-          </em>
+        <h1 className="mt-4 max-w-3xl font-display text-4xl font-normal leading-[1.08] text-[#F7F4EE] sm:text-6xl">
+          <TextReveal>
+            {c.titleLeading}{' '}
+            <em className="font-display italic font-normal text-[#E5D3B3]">
+              {c.titleItalic}
+            </em>
+          </TextReveal>
         </h1>
-        <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#C8D4E6] sm:text-base">
-          {c.subtitle}
-        </p>
+        <BlurFadeText delay={0.1}>
+          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#F7F4EE]/75 sm:text-base">
+            {c.subtitle}
+          </p>
+        </BlurFadeText>
       </PageHeroBanner>
 
-      {/* Strict 2-Column Contacts & Reservation Layout (#F7F4EE) */}
+      {/* Strict 2-Column Contacts & Interactive Reservation Layout (#F7F4EE) */}
       <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Address, Phone, Hours, Socials, Maps */}
@@ -68,7 +73,7 @@ export function ContactsPage({ lang, t, prefilledNotes }: ContactsPageProps) {
                     </a>
                     <a
                       href={RESTAURANT_INFO.phoneHref}
-                      className="inline-flex h-9 items-center gap-1.5 border border-[#0A1628] px-3.5 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#0A1628] transition-colors hover:bg-[#0A1628] hover:text-[#F5F2EB]"
+                      className="inline-flex h-9 items-center gap-1.5 border border-[#0B192C] px-3.5 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#0B192C] transition-colors hover:bg-[#0B192C] hover:text-[#F7F4EE]"
                     >
                       <Phone className="h-3 w-3" aria-hidden="true" />
                       <span>{c.callNow}</span>
@@ -100,7 +105,7 @@ export function ContactsPage({ lang, t, prefilledNotes }: ContactsPageProps) {
                       href={RESTAURANT_INFO.socials.instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex flex-1 items-center justify-center gap-2 border border-[#E5DFD3] bg-[#F7F4EE] px-4 py-2.5 text-xs font-medium text-[#1A1A1A] transition-colors hover:border-[#0A1628]"
+                      className="inline-flex flex-1 items-center justify-center gap-2 border border-[#E5DFD3] bg-[#F7F4EE] px-4 py-2.5 text-xs font-medium text-[#1A1A1A] transition-colors hover:border-[#0B192C]"
                     >
                       <Instagram className="h-4 w-4 text-[#9E1B24]" aria-hidden="true" />
                       <span>{RESTAURANT_INFO.socials.instagramHandle}</span>
@@ -109,7 +114,7 @@ export function ContactsPage({ lang, t, prefilledNotes }: ContactsPageProps) {
                       href={RESTAURANT_INFO.socials.telegramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex flex-1 items-center justify-center gap-2 border border-[#E5DFD3] bg-[#F7F4EE] px-4 py-2.5 text-xs font-medium text-[#1A1A1A] transition-colors hover:border-[#0A1628]"
+                      className="inline-flex flex-1 items-center justify-center gap-2 border border-[#E5DFD3] bg-[#F7F4EE] px-4 py-2.5 text-xs font-medium text-[#1A1A1A] transition-colors hover:border-[#0B192C]"
                     >
                       <Send className="h-4 w-4 text-[#9E1B24]" aria-hidden="true" />
                       <span>{RESTAURANT_INFO.socials.telegramHandle}</span>
@@ -127,7 +132,7 @@ export function ContactsPage({ lang, t, prefilledNotes }: ContactsPageProps) {
                       href={RESTAURANT_INFO.maps.google}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-11 items-center justify-center gap-1.5 border border-[#0A1628] bg-[#0A1628] px-4 text-xs font-semibold tracking-[0.1em] uppercase text-[#F5F2EB] transition-colors hover:bg-[#9E1B24] hover:border-[#9E1B24]"
+                      className="inline-flex h-11 items-center justify-center gap-1.5 border border-[#0B192C] bg-[#0B192C] px-4 text-xs font-semibold tracking-[0.1em] uppercase text-[#F7F4EE] transition-colors hover:bg-[#9E1B24] hover:border-[#9E1B24]"
                     >
                       <span>{c.googleMaps}</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -136,7 +141,7 @@ export function ContactsPage({ lang, t, prefilledNotes }: ContactsPageProps) {
                       href={RESTAURANT_INFO.maps.yandex}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-11 items-center justify-center gap-1.5 border border-[#0A1628] bg-[#FFFFFF] px-4 text-xs font-semibold tracking-[0.1em] uppercase text-[#0A1628] transition-colors hover:bg-[#0A1628] hover:text-[#F5F2EB]"
+                      className="inline-flex h-11 items-center justify-center gap-1.5 border border-[#0B192C] bg-[#FFFFFF] px-4 text-xs font-semibold tracking-[0.1em] uppercase text-[#0B192C] transition-colors hover:bg-[#0B192C] hover:text-[#F7F4EE]"
                     >
                       <span>{c.yandexMaps}</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -146,11 +151,11 @@ export function ContactsPage({ lang, t, prefilledNotes }: ContactsPageProps) {
               </div>
             </div>
 
-            {/* Subtle Evening Facade Visual Anchor */}
+            {/* Real Evening Courtyard & Bibi-Khanym Visual Anchor */}
             <div className="overflow-hidden border border-[#E5DFD3] bg-[#FFFFFF] p-2.5">
               <div className="aspect-[16/10] w-full overflow-hidden">
                 <img
-                  src={RESTAURANT_INFO.heroSecondaryImage}
+                  src="/assets/aistudio/image_fa986dba.png"
                   alt={RESTAURANT_INFO.address[lang]}
                   loading="lazy"
                   className="h-full w-full object-cover"
@@ -159,7 +164,7 @@ export function ContactsPage({ lang, t, prefilledNotes }: ContactsPageProps) {
             </div>
           </div>
 
-          {/* Right Column: Telegram-integrated Reservation Form */}
+          {/* Right Column: Telegram-integrated Reservation Form + ReservationScheduler */}
           <div className="lg:col-span-7">
             <ReservationForm
               lang={lang}

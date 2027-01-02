@@ -1,0 +1,793 @@
+Mavjud **Zargaron Restaurant (Samarqand)** veb-saytini quyidagi texnik topshiriq asosida to'liq, mukammal va xatosiz yangila. Hech bir bo'limni qisqartirma, barcha komponentlarni to'liq kodlari bilan yarat va mavjud sahifalarga integratsiya qil.
+
+================================================================================
+0. QAT'IY CHEKLOVLAR VA REAL RESTORAN MA'LUMOTLARI (BULARGA TEGMA!)
+================================================================================
+- **Saqlanishi shart fayllar va funksiyalar:** `/api/reservations.js`, `vercel.json`, `.npmrc`, Telegram stol bron qilish integratsiyasi, ❤️ Sevimlilar (Favorites) funksiyasi va 6 ta sahifa marshrutizatsiyasi (`#home`, `#menu`, `#about`, `#banquets`, `#gallery`, `#contacts`) buzilmasin.
+- **Begona rasmlar TAQIQLANADI:** Unsplash yoki tashqi stock rasmlar QO'YMA. Faqat loyihaning o'zida mavjud real Zargaron Restaurant rasmlaridan foydalan.
+- **5 ta til:** Barcha yangi sarlavhalar, tugmalar, kalendar kunlari, karta tavsiflari va sahifa nomlari 5 ta tilga (`UZ, RU, EN, ES, ZH`) to'liq tarjima qilinsin.
+- **REAL ZONALAR (MUHIM!):** Zargaron Restaurant'da **"VIP zal"** va **"alohida kabinka"** YO'Q. Butun saytdan (matnlar, kartalar, bron formasi, FAQ) "VIP" va "kabinka" so'zlarini butunlay olib tashla. Haqiqiy 4 ta zona:
+  1) **Pastki zal** — 30 kishigacha mo'ljallangan sokin, oilaviy va do'stona uchrashuvlar uchun shinam zal.
+  2) **Yopiq terrasa** — Yuqori qavatda joylashgan, Bibixonim masjidiga qaragan **yopiq** terrasa (ochiq osmon ostida emas — yilning har qanday faslida qulay).
+  3) **Banket va tadbirlar** — Oilaviy marosimlar, tug'ilgan kunlar va korporativ uchrashuvlar uchun maxsus banket xizmati.
+  4) **Oshxona va Mangal** — 100% halol mahsulotlar, cho'g'da pishirilgan an'anaviy Samarqand va o'zbek milliy taomlari.
+
+================================================================================
+1. DIZAYN TIZIMI: TO'Q KO'K PALITRA, AVTOMATIK FON RASMLARI VA KATTA LOGOTIP
+================================================================================
+- **Asosiy rang — Qora emas, Samarqand To'q Ko'k (Deep Navy):**
+  * Butun saytdagi qora (`#111111`, `#000000`, `bg-black`) fonlarni chuqur to'q ko'k ranglarga almashtir:
+    - Asosiy to'q ko'k fon: `#0B192C`
+    - Ikkinchi darajali / kartalar foni: `#102542`
+    - Asosiy yorqin matn: `#F7F4EE` (qaymoqrang)
+    - Ikkilamchi matn: `rgba(247, 244, 238, 0.72)`
+    - Hashamatli aksent (chiziqlar, raqamlar, aktiv elementlar): `#C5A880` (iliq tillarang)
+    - Qo'shimcha urg'u / CTA aksenti: `#9E1B24` (to'q anor-qizil)
+- **Har bir bo'limda har xil restoran fon rasmlari + avtomatik almashish:**
+  * `src/components/ui/section-bg-slideshow.tsx` yordamchi komponentini yarat.
+  * Har bir sahifa va asosiy bo'lim (Home Hero, Zallar, Menu header, About, Banquets, Gallery, Contacts) orqa fonida saytdagi mavjud **har xil real restoran rasmlari** tursin.
+  * Rasmlar ustidan to'q ko'k shaffof parda (`bg-gradient-to-b from-[#0B192C]/85 via-[#0B192C]/65 to-[#0B192C]/92`) qo'yilsin — orqa fon chiroyli ko'rinsin, matnlar esa yuqori kontrastda tiniq o'qilsin.
+  * Hero, Zallar, Banketlar va Galereya orqa fonida 2–4 ta restoran rasmi har **5.5 soniyada** silliq `opacity` crossfade + juda sekin zoom (`scale: 1 -> 1.06`, Ken Burns effekti) bilan avtomatik almashib tursin.
+- **Kattaroq va yaqqol Logotip:**
+  * Header (yuqori navigatsiya), `TileTransition` sahifa almashish ekrani va Footer'dagi Zargaron logotipini sezilarli darajada kattalashtir:
+    - Header: `h-12 md:h-16 w-auto object-contain` (navigatsiya qatorini buzmasdan, markazda yoki chapda yaqqol ajralib tursin).
+    - Footer: `h-16 md:h-20 w-auto`.
+
+================================================================================
+2. SAHIFA ALMASHISH ANIMATSIYASI (`src/components/ui/tile-transition.tsx`)
+================================================================================
+- 6 ta sahifa (`#home`, `#menu`, `#about`, `#banquets`, `#gallery`, `#contacts`) o'rtasida Header, Dropdown yoki Footer orqali o'tilganda `TileTransition` ishga tushsin.
+- Plitkalar rangi: `#0B192C` (to'q ko'k), markazdagi sahifa nomi rangi: `#F7F4EE` (tanlangan tildagi sahifa nomi).
+
+```tsx
+"use client";
+
+import React, { useEffect, useImperativeHandle, useRef, useState } from "react";
+
+export type TileTransitionHandle = {
+  run: (
+    swap: () => void | Promise<void>,
+    options?: { x?: number; y?: number; label?: string },
+  ) => Promise<void>;
+};
+
+type Props = {
+  tiles?: number;
+  color?: string;
+  duration?: number;
+  className?: string;
+};
+
+const SCENE = "cubic-bezier(0.76, 0, 0.24, 1)";
+
+export const TileTransition = React.forwardRef<TileTransitionHandle, Props>(
+  ({ tiles = 12, color = "#0B192C", duration = 520, className = "" }, ref) => {
+    const host = useRef<HTMLDivElement>(null);
+    const label = useRef<HTMLParagraphElement>(null);
+    const [grid, setGrid] = useState({ cols: tiles, rows: 8 });
+    const busy = useRef(false);
+
+    useEffect(() => {
+      const fit = () => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const size = Math.max(w, h) / tiles;
+        setGrid({ cols: Math.ceil(w / size), rows: Math.ceil(h / size) });
+      };
+      fit();
+      window.addEventListener("resize", fit);
+      return () => window.removeEventListener("resize", fit);
+    }, [tiles]);
+
+    useImperativeHandle(ref, () => ({
+      run: async (swap, options = {}) => {
+        if (busy.current) return;
+        busy.current = true;
+        const el = host.current!;
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const nodes = [...el.querySelectorAll<HTMLElement>("[data-tile]")];
+        const { cols, rows } = grid;
+        const ox = options.x ?? window.innerWidth / 2;
+        const oy = options.y ?? window.innerHeight / 2;
+        const cw = window.innerWidth / cols;
+        const ch = window.innerHeight / rows;
+        const far = Math.max(
+          ...[0, window.innerWidth].flatMap((x) =>
+            [0, window.innerHeight].map((y) => Math.hypot(x - ox, y - oy)),
+          ),
+        );
+        const delay = (i: number) => {
+          const x = (i % cols) * cw + cw / 2;
+          const y = Math.floor(i / cols) * ch + ch / 2;
+          return (Math.hypot(x - ox, y - oy) / far) * duration * 0.9;
+        };
+        const play = (forward: boolean) =>
+          Promise.all(
+            nodes.map((n, i) =>
+              n.animate(
+                forward
+                  ? [
+                      { scale: 0, borderRadius: "50%" },
+                      { scale: 1.06, borderRadius: "0%" },
+                    ]
+                  : [
+                      { scale: 1.06, borderRadius: "0%" },
+                      { scale: 0, borderRadius: "50%" },
+                    ],
+                {
+                  duration: reduced ? 1 : duration,
+                  delay: reduced ? 0 : delay(i),
+                  easing: SCENE,
+                  fill: "forwards",
+                },
+              ).finished,
+            ),
+          );
+
+        el.style.visibility = "visible";
+        el.style.pointerEvents = "auto";
+        await play(true);
+        await swap();
+        if (label.current && options.label && !reduced) {
+          label.current.textContent = options.label;
+          await label.current.animate(
+            [
+              { opacity: 0, transform: "translateY(30%)" },
+              { opacity: 1, transform: "none", offset: 0.35 },
+              { opacity: 1, transform: "none", offset: 0.7 },
+              { opacity: 0, transform: "translateY(-30%)" },
+            ],
+            { duration: 850, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+          ).finished;
+        }
+        await play(false);
+        nodes.forEach((n) => n.getAnimations().forEach((a) => a.cancel()));
+        el.style.visibility = "hidden";
+        el.style.pointerEvents = "";
+        busy.current = false;
+      },
+    }));
+
+    return (
+      <div
+        ref={host}
+        aria-hidden="true"
+        className={`pointer-events-none fixed inset-0 z-[100] grid ${className}`}
+        style={{
+          visibility: "hidden",
+          gridTemplateColumns: `repeat(${grid.cols}, 1fr)`,
+          gridTemplateRows: `repeat(${grid.rows}, 1fr)`,
+        }}
+      >
+        {Array.from({ length: grid.cols * grid.rows }, (_, i) => (
+          <div key={i} data-tile className="scale-0" style={{ background: color }} />
+        ))}
+        <p
+          ref={label}
+          className="absolute inset-0 m-auto h-fit px-6 text-center font-serif text-[clamp(2rem,6vw,5rem)] font-medium leading-none tracking-[-0.02em] text-[#F7F4EE] opacity-0"
+        />
+      </div>
+    );
+  },
+);
+TileTransition.displayName = "TileTransition";
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+export function TextReveal({
+  children,
+  className = "",
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  return (
+    <span className={`block overflow-hidden pb-1 ${className}`}>
+      <motion.span
+        className="block"
+        initial={{ y: "105%", opacity: 0 }}
+        whileInView={{ y: "0%", opacity: 1 }}
+        viewport={{ once: true, margin: "-10% 0px" }}
+        transition={{ duration: 0.85, delay, ease: EASE }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+export function BlurFadeText({
+  children,
+  className = "",
+  delay = 0.1,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true, margin: "-8% 0px" }}
+      transition={{ duration: 0.75, delay, ease: EASE }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function AnimatedCounter({
+  value,
+  suffix = "",
+  duration = 1400,
+  className = "",
+}: {
+  value: number;
+  suffix?: string;
+  duration?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-10% 0px" });
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    let start: number | null = null;
+    let raf = 0;
+    const step = (ts: number) => {
+      if (start === null) start = ts;
+      const progress = Math.min(1, (ts - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(eased * value));
+      if (progress < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, value, duration]);
+
+  return (
+    <span ref={ref} className={className}>
+      {display}
+      {suffix}
+    </span>
+  );
+}
+"use client";
+
+import * as React from "react";
+import { useState, useRef, useEffect } from "react";
+
+function cn(...classes: (string | undefined | false)[]) {
+  return classes.filter(Boolean).join(" ");
+}
+
+export interface TabItem {
+  id: string;
+  label: string;
+}
+
+export interface TabsProps extends React.HTMLAttributes<HTMLDivElement> {
+  tabs: TabItem[];
+  activeTab?: string;
+  theme?: "light" | "dark";
+  onTabChange?: (tabId: string) => void;
+}
+
+export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(
+  ({ className, tabs, activeTab, theme = "dark", onTabChange, ...props }, ref) => {
+    const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+    const [internalIndex, setInternalIndex] = useState(0);
+    const [hoverStyle, setHoverStyle] = useState<React.CSSProperties>({});
+    const [activeStyle, setActiveStyle] = useState<React.CSSProperties>({ left: "0px", width: "0px" });
+    const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+    const controlledIndex = activeTab ? tabs.findIndex((t) => t.id === activeTab) : -1;
+    const activeIndex = controlledIndex >= 0 ? controlledIndex : internalIndex;
+
+    useEffect(() => {
+      if (hoveredIndex !== null) {
+        const el = tabRefs.current[hoveredIndex];
+        if (el) setHoverStyle({ left: `${el.offsetLeft}px`, width: `${el.offsetWidth}px` });
+      }
+    }, [hoveredIndex, tabs]);
+
+    useEffect(() => {
+      const update = () => {
+        const el = tabRefs.current[activeIndex];
+        if (el) setActiveStyle({ left: `${el.offsetLeft}px`, width: `${el.offsetWidth}px` });
+      };
+      const raf = requestAnimationFrame(update);
+      window.addEventListener("resize", update);
+      return () => {
+        cancelAnimationFrame(raf);
+        window.removeEventListener("resize", update);
+      };
+    }, [activeIndex, tabs]);
+
+    const isDark = theme === "dark";
+
+    return (
+      <div
+        ref={ref}
+        className={cn(
+          "relative w-full overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          className,
+        )}
+        {...props}
+      >
+        <div className="relative inline-flex min-w-max items-center">
+          <div
+            className={cn(
+              "pointer-events-none absolute top-0 h-[36px] rounded-[6px] transition-all duration-300 ease-out",
+              isDark ? "bg-[#F7F4EE]/10" : "bg-[#0B192C]/8",
+            )}
+            style={{ ...hoverStyle, opacity: hoveredIndex !== null ? 1 : 0 }}
+          />
+          <div
+            className={cn(
+              "pointer-events-none absolute bottom-[-4px] h-[2px] transition-all duration-300 ease-out",
+              isDark ? "bg-[#C5A880]" : "bg-[#9E1B24]",
+            )}
+            style={activeStyle}
+          />
+          <div className="relative flex items-center space-x-[6px]">
+            {tabs.map((tab, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  ref={(el) => {
+                    tabRefs.current[index] = el;
+                  }}
+                  className={cn(
+                    "h-[36px] cursor-pointer px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-300 focus-visible:outline-none",
+                    isActive
+                      ? isDark
+                        ? "text-[#F7F4EE]"
+                        : "text-[#0B192C]"
+                      : isDark
+                        ? "text-[#F7F4EE]/60 hover:text-[#F7F4EE]"
+                        : "text-[#0B192C]/60 hover:text-[#0B192C]",
+                  )}
+                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                  onClick={() => {
+                    setInternalIndex(index);
+                    onTabChange?.(tab.id);
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  },
+);
+Tabs.displayName = "Tabs";
+"use client";
+
+import * as React from "react";
+import { motion, useReducedMotion } from "framer-motion";
+
+function cn(...classes: (string | undefined | false)[]) {
+  return classes.filter(Boolean).join(" ");
+}
+
+export interface FanCardItem {
+  id: string;
+  src: string;
+  title: string;
+  description?: string;
+}
+
+export interface CardHandGalleryProps {
+  cards: readonly FanCardItem[];
+  activeId?: string;
+  cardWidth?: number;
+  className?: string;
+  defaultActiveId?: string;
+  onSelect?: (card: FanCardItem) => void;
+}
+
+const SELECT_VELOCITY = -600;
+const HAND_SCALE = 0.72;
+
+function fanTransform(index: number, count: number, spacing: number) {
+  const offset = index - (count - 1) / 2;
+  const stepDeg = count > 1 ? Math.min(9, 46 / (count - 1)) : 0;
+  const rotate = offset * stepDeg;
+  return { rotate, x: offset * spacing, y: Math.abs(rotate) * 1.9 };
+}
+
+export function CardHandGallery({
+  cards,
+  activeId: controlledActiveId,
+  cardWidth = 224,
+  className,
+  defaultActiveId,
+  onSelect,
+}: CardHandGalleryProps) {
+  const shouldReduceMotion = useReducedMotion();
+  const fanRef = React.useRef<HTMLDivElement>(null);
+  const draggingRef = React.useRef(false);
+  const [fanWidth, setFanWidth] = React.useState<number | null>(null);
+  const [internalActiveId, setInternalActiveId] = React.useState(defaultActiveId ?? cards[0]?.id);
+  const [hoveredId, setHoveredId] = React.useState<string | null>(null);
+  const [canDrag, setCanDrag] = React.useState(false);
+
+  const requestedId = controlledActiveId ?? internalActiveId;
+  const activeId = cards.some((card) => card.id === requestedId) ? requestedId : cards[0]?.id;
+  const activeIndex = cards.findIndex((card) => card.id === activeId);
+  const activeCard = cards[activeIndex];
+
+  React.useEffect(() => {
+    setCanDrag(!window.matchMedia("(pointer: coarse)").matches);
+  }, []);
+
+  React.useEffect(() => {
+    const node = fanRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => setFanWidth(entry.contentRect.width));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const width = fanWidth === null ? cardWidth : Math.min(cardWidth, fanWidth * 0.55);
+  const height = width * 1.4;
+  const baseBottom = height * 0.09;
+  const hoverLift = height * 0.34;
+  const activeLift = height * 0.62;
+  const selectDistance = -height * 0.5;
+
+  const handCards = cards.filter((card) => card.id !== activeId);
+  const hoveredIndex = hoveredId ? handCards.findIndex((card) => card.id === hoveredId) : -1;
+
+  const maxOffset = (handCards.length - 1) / 2;
+  const halfAvailable = fanWidth === null ? Number.POSITIVE_INFINITY : fanWidth / 2 - width * 0.45;
+  const fanSpacing =
+    maxOffset > 0
+      ? Math.min(width * (handCards.length > 5 ? 0.43 : 0.52), Math.max(width * 0.23, halfAvailable / maxOffset))
+      : 0;
+
+  const cardTransition = shouldReduceMotion
+    ? { duration: 0.16, ease: "easeOut" as const }
+    : { damping: 30, mass: 0.9, stiffness: 340, type: "spring" as const };
+
+  const textTransition = { duration: shouldReduceMotion ? 0 : 0.32 };
+  const textOffset = shouldReduceMotion ? 0 : 10;
+
+  function clearHover(id: string) {
+    setHoveredId((current) => (current === id ? null : current));
+  }
+
+  function selectCard(card: FanCardItem) {
+    if (card.id === activeId) return;
+    clearHover(card.id);
+    if (controlledActiveId === undefined) setInternalActiveId(card.id);
+    onSelect?.(card);
+  }
+
+  return (
+    <div className={cn("flex w-full flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-6 lg:gap-10", className)}>
+      <div className="w-full shrink-0 text-center sm:w-40 sm:text-right md:w-48 lg:w-56">
+        {activeCard ? (
+          <motion.div animate={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: textOffset }} key={activeCard.id} transition={textTransition}>
+            <p className="font-mono text-xs tabular-nums text-[#C5A880]">
+              {String(activeIndex + 1).padStart(2, "0")} / {String(cards.length).padStart(2, "0")}
+            </p>
+            <h3 className="mt-2 text-balance font-serif text-2xl font-medium leading-tight tracking-tight text-[#F7F4EE] lg:text-3xl">
+              {activeCard.title}
+            </h3>
+          </motion.div>
+        ) : null}
+      </div>
+
+      <div className="relative w-full min-w-0 flex-1" ref={fanRef} style={{ minHeight: height * 1.78 }}>
+        {cards.map((card) => {
+          const isActive = card.id === activeId;
+          const handIndex = handCards.findIndex((c) => c.id === card.id);
+          let slot: { rotate: number; scale: number; x: number; y: number };
+          let lift = { rotate: 0, scale: 1, x: 0, y: 0 };
+          let zIndex: number;
+
+          if (isActive) {
+            slot = { rotate: 0, scale: 1, x: 0, y: -activeLift };
+            zIndex = 100;
+          } else {
+            const fan = fanTransform(handIndex, handCards.length, fanSpacing);
+            const isHovered = card.id === hoveredId;
+            const neighborShift =
+              hoveredIndex !== -1 && !isHovered
+                ? (Math.sign(handIndex - hoveredIndex) * width * 0.14) / Math.max(1, Math.abs(handIndex - hoveredIndex))
+                : 0;
+            const dx = neighborShift;
+            const dy = isHovered ? -hoverLift - fan.y : 0;
+            const rad = (-fan.rotate * Math.PI) / 180;
+            slot = { rotate: fan.rotate, scale: HAND_SCALE, x: fan.x, y: fan.y };
+            lift = {
+              rotate: isHovered ? -fan.rotate * 0.45 : 0,
+              scale: isHovered ? 1.08 : 1,
+              x: (dx * Math.cos(rad) - dy * Math.sin(rad)) / HAND_SCALE,
+              y: (dx * Math.sin(rad) + dy * Math.cos(rad)) / HAND_SCALE,
+            };
+            zIndex = isHovered ? 60 : 10 + handIndex;
+          }
+
+          return (
+            <motion.div
+              animate={slot}
+              className="absolute left-1/2"
+              initial={false}
+              key={card.id}
+              onHoverEnd={() => clearHover(card.id)}
+              onHoverStart={() => { if (!isActive) setHoveredId(card.id); }}
+              style={{ bottom: baseBottom, marginLeft: -width / 2, zIndex }}
+              transition={cardTransition}
+            >
+              <motion.div animate={lift} initial={false} transition={cardTransition}>
+                <motion.button
+                  aria-label={card.title}
+                  aria-pressed={isActive}
+                  className={cn(
+                    "block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880]",
+                    isActive ? "cursor-default" : "cursor-grab active:cursor-grabbing",
+                  )}
+                  drag={canDrag && !isActive ? "y" : false}
+                  dragConstraints={{ bottom: 0, top: -height * 1.65 }}
+                  dragElastic={0.12}
+                  dragSnapToOrigin
+                  onBlur={() => clearHover(card.id)}
+                  onClick={() => {
+                    if (draggingRef.current) { draggingRef.current = false; return; }
+                    selectCard(card);
+                  }}
+                  onDragEnd={(_event, info) => {
+                    if (info.offset.y < selectDistance || info.velocity.y < SELECT_VELOCITY) selectCard(card);
+                  }}
+                  onDragStart={() => { draggingRef.current = true; }}
+                  onFocus={() => { if (!isActive) setHoveredId(card.id); }}
+                  onPointerDown={() => { draggingRef.current = false; }}
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    className="aspect-[5/7] select-none rounded-xl border border-[#C5A880]/30 bg-[#102542] object-cover shadow-2xl"
+                    draggable={false}
+                    src={card.src}
+                    style={{ width }}
+                  />
+                </motion.button>
+              </motion.div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      <div aria-live="polite" className="w-full shrink-0 text-center sm:w-40 sm:text-left md:w-48 lg:w-56">
+        {activeCard?.description ? (
+          <motion.p
+            animate={{ opacity: 1, y: 0 }}
+            className="text-pretty text-sm leading-relaxed text-[#F7F4EE]/75"
+            initial={{ opacity: 0, y: textOffset }}
+            key={activeCard.id}
+            transition={textTransition}
+          >
+            {activeCard.description}
+          </motion.p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+"use client";
+
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronLeft, ChevronRight, Calendar, Clock } from "lucide-react";
+
+function cn(...classes: (string | undefined | false)[]) {
+  return classes.filter(Boolean).join(" ");
+}
+
+export interface ReservationSchedulerProps {
+  initialDate?: Date;
+  timeSlots?: string[];
+  timeZoneLabel?: string;
+  titleLabel?: string;
+  locale?: string;
+  onSelectDateTime: (dateTime: { date: Date; time: string }) => void;
+  className?: string;
+}
+
+const DEFAULT_SLOTS = [
+  "12:00", "13:00", "14:00",
+  "15:00", "16:00", "17:00",
+  "18:00", "19:00", "20:00",
+  "21:00", "22:00",
+];
+
+const getWeekDays = (startDate: Date): Date[] => {
+  const days: Date[] = [];
+  const startOfWeek = new Date(startDate);
+  const day = startOfWeek.getDay();
+  const diff = startOfWeek.getDate() - day + (day === 0 ? -6 : 1);
+  startOfWeek.setDate(diff);
+  for (let i = 0; i < 7; i++) {
+    const nextDay = new Date(startOfWeek);
+    nextDay.setDate(startOfWeek.getDate() + i);
+    days.push(nextDay);
+  }
+  return days;
+};
+
+const isBeforeToday = (date: Date) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(date);
+  target.setHours(0, 0, 0, 0);
+  return target < today;
+};
+
+export const ReservationScheduler: React.FC<ReservationSchedulerProps> = ({
+  initialDate = new Date(),
+  timeSlots = DEFAULT_SLOTS,
+  timeZoneLabel = "Samarkand (GMT +5)",
+  titleLabel = "Sana va vaqtni tanlang",
+  locale = "uz-UZ",
+  onSelectDateTime,
+  className,
+}) => {
+  const [currentDate, setCurrentDate] = useState(initialDate);
+  const [selectedDate, setSelectedDate] = useState<Date>(initialDate);
+  const [selectedTime, setSelectedTime] = useState<string>(timeSlots[6] || timeSlots[0] || "18:00");
+
+  const weekDays = getWeekDays(currentDate);
+  const monthYear = currentDate.toLocaleDateString(locale, { year: "numeric", month: "long" });
+
+  const handleDateSelect = (date: Date) => {
+    if (isBeforeToday(date)) return;
+    setSelectedDate(date);
+    onSelectDateTime({ date, time: selectedTime });
+  };
+
+  const handleTimeSelect = (time: string) => {
+    setSelectedTime(time);
+    onSelectDateTime({ date: selectedDate, time });
+  };
+
+  const changeWeek = (direction: "prev" | "next") => {
+    const newDate = new Date(currentDate);
+    newDate.setDate(newDate.getDate() + (direction === "next" ? 7 : -7));
+    setCurrentDate(newDate);
+  };
+
+  return (
+    <div
+      className={cn(
+        "w-full rounded-2xl border border-[#C5A880]/25 bg-[#102542]/90 p-5 sm:p-6 text-[#F7F4EE] shadow-2xl backdrop-blur-md",
+        className,
+      )}
+    >
+      <div className="space-y-6">
+        <div>
+          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-[#C5A880]">
+            <Calendar className="h-3.5 w-3.5"/>
+            <span>{titleLabel}</span>
+          </div>
+          <div className="mt-2.5 flex items-center justify-between">
+            <h3 className="font-serif text-lg font-medium capitalize text-[#F7F4EE]">{monthYear}</h3>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => changeWeek("prev")}
+                className="rounded-lg border border-[#C5A880]/20 p-1.5 text-[#F7F4EE]/80 transition-colors hover:bg-[#C5A880]/15 hover:text-[#F7F4EE]"
+              >
+                <ChevronLeft className="h-4 w-4"/>
+              </button>
+              <button
+                type="button"
+                onClick={() => changeWeek("next")}
+                className="rounded-lg border border-[#C5A880]/20 p-1.5 text-[#F7F4EE]/80 transition-colors hover:bg-[#C5A880]/15 hover:text-[#F7F4EE]"
+              >
+                <ChevronRight className="h-4 w-4"/>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-7 gap-1.5">
+          {weekDays.map((day) => {
+            const isSelected = selectedDate.toDateString() === day.toDateString();
+            const disabled = isBeforeToday(day);
+            return (
+              <div key={day.toISOString()} className="flex flex-col items-center">
+                <span className="mb-2 text-[11px] uppercase text-[#F7F4EE]/55">
+                  {day.toLocaleDateString(locale, { weekday: "short" })}
+                </span>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => handleDateSelect(day)}
+                  className={cn(
+                    "relative isolate flex h-10 w-10 items-center justify-center rounded-lg text-sm font-medium transition-colors focus:outline-none",
+                    disabled
+                      ? "cursor-not-allowed opacity-30"
+                      : isSelected
+                        ? "text-[#0B192C]"
+                        : "text-[#F7F4EE] hover:bg-[#F7F4EE]/10",
+                  )}
+                >
+                  <AnimatePresence>
+                    {isSelected && (
+                      <motion.div
+                        layoutId="zargaron-date-pill"
+                        className="absolute inset-0 z-0 rounded-lg bg-[#C5A880]"
+                        initial={{ scale: 0.6, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.6, opacity: 0 }}
+                        transition={{ type: "spring", stiffness: 340, damping: 26 }}
+                      />
+                    )}
+                  </AnimatePresence>
+                  <span className="relative z-10">{day.getDate()}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        <div>
+          <div className="flex items-center gap-1.5 text-xs font-medium text-[#F7F4EE]/65">
+            <Clock className="h-3.5 w-3.5 text-[#C5A880]"/>
+            <span>{timeZoneLabel}</span>
+          </div>
+          <div className="mt-3 grid grid-cols-3 sm:grid-cols-4 gap-2">
+            {timeSlots.map((time) => {
+              const isSelected = selectedTime === time;
+              return (
+                <button
+                  key={time}
+                  type="button"
+                  onClick={() => handleTimeSelect(time)}
+                  className={cn(
+                    "relative isolate rounded-lg border px-3 py-2 text-sm font-medium transition-colors focus:outline-none",
+                    isSelected
+                      ? "border-[#C5A880] text-[#0B192C]"
+                      : "border-[#C5A880]/20 bg-[#0B192C]/40 text-[#F7F4EE]/85 hover:border-[#C5A880]/50 hover:text-[#F7F4EE]",
+                  )}
+                >
+                  <AnimatePresence>
+                    {isSelected && (
+                      <motion.div
+                        layoutId="zargaron-time-pill"
+                        className="absolute inset-0 z-0 rounded-lg bg-[#C5A880]"
+                        initial={{ scale: 0.6, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.6, opacity: 0 }}
+                        transition={{ type: "spring", stiffness: 340, damping: 26 }}
+                      />
+                    )}
+                  </AnimatePresence>
+                  <span className="relative z-10">{time}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

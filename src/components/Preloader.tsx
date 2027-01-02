@@ -48,7 +48,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
     <div
       data-testid="preloader"
       aria-hidden="true"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0A1628] transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0B192C] transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
         phase === 'exiting' ? '-translate-y-full pointer-events-none' : 'translate-y-0'
       }`}
     >

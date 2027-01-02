@@ -3,15 +3,15 @@
 @theme {
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --color-navy-deep: #0A1628;
-  --color-navy-surface: #102038;
+  --color-navy-deep: #0B192C;
+  --color-navy-surface: #102542;
   --color-ivory-paper: #F7F4EE;
   --color-pure-white: #FFFFFF;
   --color-crimson-brand: #9E1B24;
   --color-sand-gold: #C5A880;
   --color-sand-hairline: #E5DFD3;
-  --color-ink-light: #F5F2EB;
-  --color-ink-light-muted: #B6C2D4;
+  --color-ink-light: #F7F4EE;
+  --color-ink-light-muted: rgba(247, 244, 238, 0.72);
   --color-ink-dark: #1A1A1A;
   --color-ink-dark-muted: #5C5852;
 }
@@ -39,13 +39,13 @@
   }
 }
 
-/* Ken Burns restrained cinematic zoom for Hero Slideshow */
+/* Ken Burns restrained cinematic zoom for Hero & Section Slideshows */
 @keyframes heroKenBurns {
   0% {
     transform: scale(1) translate3d(0, 0, 0);
   }
   100% {
-    transform: scale(1.075) translate3d(-0.8%, -0.6%, 0);
+    transform: scale(1.06) translate3d(-0.6%, -0.4%, 0);
   }
 }
 
@@ -62,7 +62,7 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #0A1628;
+    background-color: #0B192C;
     color: #1A1A1A;
     scroll-behavior: smooth;
   }
@@ -72,7 +72,7 @@
   }
 
   body {
-    background-color: #0A1628;
+    background-color: #0B192C;
     color: #1A1A1A;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -91,9 +91,10 @@
   will-change: transform, opacity;
 }
 
-/* Hero slideshow Ken Burns */
-.hero-slide-zoom {
-  animation: heroKenBurns 9s ease-out forwards;
+/* Hero & section slideshow Ken Burns (scale 1 -> 1.06) */
+.hero-slide-zoom,
+.ken-burns-slow {
+  animation: heroKenBurns 6.5s ease-out forwards;
   will-change: transform;
 }
 
