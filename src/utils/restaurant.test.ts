@@ -102,10 +102,12 @@ test('official Zargaron menu contains 85 dishes (80 core + 5 breakfast), 22 gall
     );
   }
 
-  // Verify all 5 languages have 4 real zones and complete scheduler translations
+  // Verify all 5 languages have 4 real zones, animatedHero titles, and complete scheduler translations
   for (const lang of ['uz', 'ru', 'en', 'es', 'zh'] as const) {
     const t = TRANSLATIONS[lang];
     assert.equal(t.aboutPage.halls.length, 4, `${lang} must have 4 real Zargaron zones`);
+    assert.equal(t.home.animatedHero.rotatingTitles.length, 4, `${lang} animatedHero must have 4 rotating titles`);
+    assert.ok(t.home.animatedHero.badgeText.length > 0, `${lang} animatedHero badgeText missing`);
     assert.ok(t.contactsPage.scheduler.titleLabel.length > 0, `${lang} scheduler title missing`);
     assert.ok(t.contactsPage.scheduler.timeZoneLabel.includes('+5'), `${lang} timezone missing`);
     assert.ok(t.contactsPage.scheduler.zones.enclosedTerrace.length > 0);

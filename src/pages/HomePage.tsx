@@ -1,9 +1,9 @@
 import { ArrowRight, Heart, Star } from 'lucide-react';
-import { useState } from 'react';
 import { DishVisual } from '../components/DishVisual';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { SectionBgSlideshow } from '../components/ui/section-bg-slideshow';
 import { BlurFadeText, TextReveal } from '../components/ui/text-motion';
+import { ZargaronAnimatedHero } from '../components/ui/zargaron-animated-hero';
 import { MENU_ITEMS } from '../data/menuItems';
 import {
   HERO_SLIDES,
@@ -47,126 +47,34 @@ export function HomePage({
   onToggleFavorite,
   onNavigate,
 }: HomePageProps) {
-  const [slideIndex, setSlideIndex] = useState(0);
-
   const signatureDishes = SIGNATURE_DISH_IDS.map((id) =>
     MENU_ITEMS.find((item) => item.id === id),
   ).filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   const previewReviews = reviews.slice(0, 3);
-  const currentSlide = HERO_SLIDES[slideIndex] ?? HERO_SLIDES[0];
+  const heroBackgroundImages = HERO_SLIDES.map((slide) => slide.src);
 
   return (
     <div className="page-enter">
-      {/* 1. FULL-SCREEN HERO SLIDESHOW (#0B192C Deep Navy + Real Zargaron Photos) */}
-      <section
-        aria-label={RESTAURANT_INFO.name}
-        className="relative flex min-h-[680px] h-screen w-full items-end overflow-hidden bg-[#0B192C] pb-16 pt-32 sm:pb-24 sm:pt-36"
-      >
-        <SectionBgSlideshow
-          slides={HERO_SLIDES}
-          lang={lang}
-          intervalMs={5500}
-          activeIndex={slideIndex}
-          onSlideChange={setSlideIndex}
-          eagerFirst
-          scrimClassName="bg-gradient-to-b from-[#0B192C]/85 via-[#0B192C]/65 to-[#0B192C]/92"
-        />
-
-        {/* Subtle directional readability scrim */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#0B192C]/75 via-[#0B192C]/25 to-transparent"
-        />
-
-        {/* Hero Foreground Content */}
-        <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-col justify-end gap-10 px-5 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <BlurFadeText delay={0.04}>
-              <p className="text-[11px] font-medium tracking-[0.22em] uppercase text-[#C5A880]">
-                {t.home.heroKicker}
-              </p>
-            </BlurFadeText>
-
-            <h1
-              className="mt-4 font-display text-4xl font-normal leading-[1.06] tracking-tight text-[#F7F4EE] sm:text-6xl lg:text-[68px]"
-              style={{ textWrap: 'balance' }}
-            >
-              <TextReveal delay={0.08}>
-                {t.home.heroTitleLeading}{' '}
-                <em className="font-display italic font-normal text-[#E5D3B3]">
-                  {t.home.heroTitleItalic}
-                </em>
-                {t.home.heroTitleTrailing ? ` ${t.home.heroTitleTrailing}` : ''}
-              </TextReveal>
-            </h1>
-
-            <BlurFadeText delay={0.18}>
-              <p className="mt-6 max-w-xl text-sm leading-relaxed text-[#F7F4EE]/80 sm:text-base">
-                {t.home.heroSubtitle}
-              </p>
-            </BlurFadeText>
-
-            <BlurFadeText delay={0.26} className="mt-9 flex flex-wrap items-center gap-3.5">
-              <button
-                type="button"
-                onClick={(e) =>
-                  onNavigate('contacts', undefined, { x: e.clientX, y: e.clientY })
-                }
-                className="inline-flex h-12 cursor-pointer items-center justify-center bg-[#C5A880] px-7 text-xs font-semibold tracking-[0.14em] uppercase text-[#0B192C] transition-colors hover:bg-[#F7F4EE]"
-              >
-                {t.home.reserveButton}
-              </button>
-              <button
-                type="button"
-                onClick={(e) =>
-                  onNavigate('menu', 'all', { x: e.clientX, y: e.clientY })
-                }
-                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 border border-[#F7F4EE]/45 bg-[#0B192C]/65 px-7 text-xs font-semibold tracking-[0.14em] uppercase text-[#F7F4EE] transition-colors hover:border-[#F7F4EE] hover:bg-[#F7F4EE] hover:text-[#0B192C]"
-              >
-                <span>{t.home.menuButton}</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </BlurFadeText>
-          </div>
-
-          {/* Bottom-Right Slideshow Counter & Controls */}
-          <div className="flex items-end justify-between gap-6 border-t border-[#F7F4EE]/20 pt-4 lg:flex-col lg:items-end lg:border-t-0 lg:pt-0">
-            <div className="text-left lg:text-right">
-              <p
-                data-testid="hero-slide-indicator"
-                className="font-display text-2xl font-normal tracking-wider text-[#F7F4EE] tabular-nums"
-              >
-                0{slideIndex + 1}{' '}
-                <span className="text-base text-[#F7F4EE]/60">
-                  / 0{HERO_SLIDES.length}
-                </span>
-              </p>
-              <p className="mt-1 text-xs tracking-[0.06em] text-[#F7F4EE]/75">
-                {currentSlide.caption[lang]}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2" role="tablist" aria-label="Hero slides">
-              {HERO_SLIDES.map((slide, idx) => (
-                <button
-                  key={slide.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === slideIndex}
-                  aria-label={`${idx + 1} / ${HERO_SLIDES.length}: ${slide.caption[lang]}`}
-                  onClick={() => setSlideIndex(idx)}
-                  className={`h-0.5 cursor-pointer transition-all duration-300 ${
-                    idx === slideIndex
-                      ? 'w-10 bg-[#C5A880]'
-                      : 'w-5 bg-[#F7F4EE]/35 hover:bg-[#F7F4EE]/70'
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 1. ZARGARON ANIMATED HERO (#0B192C Deep Navy + Real Zargaron Photo Slideshow) */}
+      <ZargaronAnimatedHero
+        badgeText={t.home.animatedHero.badgeText}
+        staticTitle={t.home.animatedHero.staticTitle}
+        rotatingTitles={t.home.animatedHero.rotatingTitles}
+        subtitle={t.home.animatedHero.subtitle}
+        primaryCtaLabel={t.home.menuButton}
+        secondaryCtaLabel={t.home.reserveButton}
+        backgroundImages={heroBackgroundImages}
+        onPrimaryClick={(e) =>
+          onNavigate('menu', 'all', { x: e.clientX, y: e.clientY })
+        }
+        onSecondaryClick={(e) =>
+          onNavigate('contacts', undefined, { x: e.clientX, y: e.clientY })
+        }
+        onBadgeClick={(e) =>
+          onNavigate('about', undefined, { x: e.clientX, y: e.clientY })
+        }
+      />
 
       {/* 2. EDITORIAL PHILOSOPHY SPLIT (#F7F4EE) */}
       <section className="bg-[#F7F4EE] py-20 text-[#1A1A1A] sm:py-28">

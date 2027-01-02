@@ -61,6 +61,12 @@ export interface TranslationBundle {
     heroTitleItalic: string;
     heroTitleTrailing: string;
     heroSubtitle: string;
+    animatedHero: {
+      badgeText: string;
+      staticTitle: string;
+      rotatingTitles: string[];
+      subtitle: string;
+    };
     reserveButton: string;
     menuButton: string;
     philosophyKicker: string;
@@ -330,6 +336,18 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       heroTitleTrailing: '',
       heroSubtitle:
         'Tarixiy Bibi Xonim masjidi yonida an’anaviy o‘zbek ta’mi, mangal san’ati va nafis Yevropa servisi uyg‘unlashgan restoran.',
+      animatedHero: {
+        badgeText: 'Samarqand · Bibixonim masjidi ro‘parasida',
+        staticTitle: 'Zargaron — bu',
+        rotatingTitles: [
+          'Samarqand ta’mi',
+          'Bibixonim manzarasi',
+          'Halol milliy oshxona',
+          'Unutilmas banketlar',
+        ],
+        subtitle:
+          '30 kishigacha shinam pastki zal, Bibixonim masjidiga qaragan yopiq terrasa va 100% halol mahsulotlardan tayyorlangan an’anaviy milliy taomlar.',
+      },
       reserveButton: 'Stol bron qilish',
       menuButton: 'Menyuni ko‘rish',
       philosophyKicker: 'Restoran falsafasi',
@@ -446,7 +464,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
           capacity: '100% Halol',
           description:
             'Saralangan 100% halol mahsulotlar va mevali daraxt cho‘g‘ida pishirilgan an’anaviy Samarqand va o‘zbek milliy taomlari.',
-          image: '/assets/aistudio/image_98a31094.png',
+          image: '/assets/aistudio/image_b7e0028d.png',
         },
       ],
       kitchenKicker: 'Oshxona falsafasi',
@@ -733,6 +751,18 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       heroTitleTrailing: '',
       heroSubtitle:
         'Ресторан рядом с мечетью Биби-Ханум, где подлинные традиции узбекской кухни и искусство мангала сочетаются с высоким европейским сервисом.',
+      animatedHero: {
+        badgeText: 'Самарканд · Напротив мечети Биби-Ханум',
+        staticTitle: 'Zargaron — это',
+        rotatingTitles: [
+          'Вкус Самарканда',
+          'Вид на Биби-Ханум',
+          'Халяль-кухня и мангал',
+          'Тёплые банкеты',
+        ],
+        subtitle:
+          'Уютный нижний зал до 30 гостей, крытая панорамная терраса с видом на мечеть Биби-Ханум и 100% халяльные блюда самаркандской и узбекской кухни.',
+      },
       reserveButton: 'Забронировать стол',
       menuButton: 'Смотреть меню',
       philosophyKicker: 'Философия ресторана',
@@ -849,7 +879,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
           capacity: '100% Халяль',
           description:
             '100% халяльные продукты и традиционные самаркандские и узбекские блюда, приготовленные на живых углях.',
-          image: '/assets/aistudio/image_98a31094.png',
+          image: '/assets/aistudio/image_b7e0028d.png',
         },
       ],
       kitchenKicker: 'Философия кухни',
@@ -1136,6 +1166,18 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       heroTitleTrailing: '',
       heroSubtitle:
         'Steps from Bibi-Khanym Mosque, uniting authentic Uzbek culinary heritage, open-ember grilling, and refined European dining service.',
+      animatedHero: {
+        badgeText: 'Samarkand · Facing Bibi-Khanym Mosque',
+        staticTitle: 'Zargaron is',
+        rotatingTitles: [
+          'Samarkand Flavor',
+          'Bibi-Khanym Views',
+          'Halal Grill & Kitchen',
+          'Memorable Banquets',
+        ],
+        subtitle:
+          'A cozy 30-seat lower hall, a glass-enclosed terrace facing Bibi-Khanym Mosque, and 100% Halal traditional Samarkand and Uzbek cuisine.',
+      },
       reserveButton: 'Reserve a Table',
       menuButton: 'Explore Menu',
       philosophyKicker: 'Our Philosophy',
@@ -1252,7 +1294,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
           capacity: '100% Halal',
           description:
             '100% Halal certified ingredients and authentic Samarkand and Uzbek classics grilled fresh over glowing charcoal embers.',
-          image: '/assets/aistudio/image_98a31094.png',
+          image: '/assets/aistudio/image_b7e0028d.png',
         },
       ],
       kitchenKicker: 'Kitchen Philosophy',
@@ -1539,6 +1581,18 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       heroTitleTrailing: '',
       heroSubtitle:
         'A pasos de la mezquita Bibi-Khanym, uniendo la cocina tradicional uzbeka, el arte del carbón y un servicio europeo impecable.',
+      animatedHero: {
+        badgeText: 'Samarcanda · Frente a la mezquita Bibi-Khanym',
+        staticTitle: 'Zargaron es',
+        rotatingTitles: [
+          'Sabor de Samarcanda',
+          'Vistas a Bibi-Khanym',
+          'Cocina Halal al carbón',
+          'Banquetes inolvidables',
+        ],
+        subtitle:
+          'Salón inferior acogedor para 30 personas, terraza acristalada frente a la mezquita Bibi-Khanym y cocina tradicional uzbeka 100% Halal.',
+      },
       reserveButton: 'Reservar mesa',
       menuButton: 'Ver el menú',
       philosophyKicker: 'Nuestra filosofía',
@@ -1655,7 +1709,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
           capacity: '100% Halal',
           description:
             'Ingredientes 100% Halal y platos tradicionales de Samarcanda y Uzbekistán asados al carbón vivo.',
-          image: '/assets/aistudio/image_98a31094.png',
+          image: '/assets/aistudio/image_b7e0028d.png',
         },
       ],
       kitchenKicker: 'Filosofía culinaria',
@@ -1942,6 +1996,18 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       heroTitleTrailing: '',
       heroSubtitle:
         '毗邻比比哈努姆清真寺，将地道乌兹别克传统风味、明火烤肉艺术与典雅欧式服务融为一体。',
+      animatedHero: {
+        badgeText: '撒马尔罕 · 比比哈努姆清真寺正对面',
+        staticTitle: 'Zargaron — 品味',
+        rotatingTitles: [
+          '地道撒马尔罕风味',
+          '比比哈努姆全景',
+          '清真炭火美食',
+          '难忘尊享宴会',
+        ],
+        subtitle:
+          '可容纳30人的温馨一楼大厅、直望比比哈努姆清真寺的四季封闭观景露台，以及100%清真传统撒马尔罕与乌兹别克佳肴。',
+      },
       reserveButton: '预订餐桌',
       menuButton: '浏览菜单',
       philosophyKicker: '餐厅理念',
@@ -2051,7 +2117,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
           name: '传统厨房与炭火烤肉',
           capacity: '100% 清真',
           description: '严选100%清真认证食材，果木明火炭烤地道撒马尔罕与乌兹别克传统佳肴。',
-          image: '/assets/aistudio/image_98a31094.png',
+          image: '/assets/aistudio/image_b7e0028d.png',
         },
       ],
       kitchenKicker: '烹饪哲学',

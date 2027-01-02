@@ -257,7 +257,7 @@ const SLIDE_SILK_ROAD: HeroSlide = {
 
 const SLIDE_MANGAL_FIRE: HeroSlide = {
   id: 'slide-mangal-fire',
-  src: '/assets/aistudio/image_98a31094.png',
+  src: '/assets/aistudio/image_b7e0028d.png',
   alt: {
     uz: 'Zargaron oshxonasi va cho‘g‘da pishgan mangal taomlari',
     ru: 'Кухня Zargaron и фирменные блюда с мангала',
@@ -333,7 +333,7 @@ const SLIDE_WINTER_TERRACE: HeroSlide = {
 
 const SLIDE_NIGHT_COURTYARD: HeroSlide = {
   id: 'slide-night-courtyard',
-  src: '/assets/aistudio/image_fa986dba.png',
+  src: '/assets/aistudio/image_53774497.png',
   alt: {
     uz: 'Tungi yoritilgan hovli va Bibixonim gumbazi',
     ru: 'Ночной дворик Zargaron и купол Биби-Ханум',
@@ -462,7 +462,7 @@ export const FAN_GALLERY_CARDS: readonly FanGalleryCardData[] = [
   },
   {
     id: 'samarqand-oshxonasi',
-    src: '/assets/aistudio/image_80bbdab3.png',
+    src: '/assets/aistudio/image_7811e409.png',
     title: {
       uz: 'Samarqand oshxonasi',
       ru: 'Самаркандская кухня',
@@ -480,7 +480,7 @@ export const FAN_GALLERY_CARDS: readonly FanGalleryCardData[] = [
   },
   {
     id: 'mangal-kaboblar',
-    src: '/assets/aistudio/image_98a31094.png',
+    src: '/assets/aistudio/image_b7e0028d.png',
     title: {
       uz: 'Mangal va kaboblar',
       ru: 'Мангал и кебабы',
@@ -541,7 +541,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: 'dishes-mangal-platters',
-    src: '/assets/aistudio/image_98a31094.png',
+    src: '/assets/aistudio/image_b7e0028d.png',
     perspective: 'dishes',
     featured: true,
     title: {
@@ -561,7 +561,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: 'exterior-night-bibi-courtyard',
-    src: '/assets/aistudio/image_fa986dba.png',
+    src: '/assets/aistudio/image_53774497.png',
     perspective: 'exterior',
     title: {
       uz: 'Tungi hovli va Bibixonim gumbazi',
@@ -599,7 +599,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: 'guest-zargaron-team',
-    src: '/assets/aistudio/image_0d9d350b.png',
+    src: '/assets/aistudio/image_a5a438ee.png',
     perspective: 'guest_view',
     title: {
       uz: 'Zargaron mehmondo‘st jamoasi',
