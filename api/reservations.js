@@ -99,6 +99,76 @@ function formatTelegramMessage(values, referenceCode, lang) {
   ].join('\n');
 }
 
+function isSafeHttpsUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '::1' ||
+      host === '169.254.169.254' ||
+      host.startsWith('10.') ||
+      host.startsWith('192.168.') ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function extractZoneFromNotes(notes) {
+  const trimmed = String(notes ?? '').trim();
+  const bracketMatch = /^\[([^\]]+)\]/.exec(trimmed);
+  if (bracketMatch) {
+    return {
+      zone: bracketMatch[1].trim().slice(0, 80),
+      cleanNotes: trimmed.slice(bracketMatch[0].length).trim(),
+    };
+  }
+  return { zone: 'Istalgan zal', cleanNotes: trimmed };
+}
+
+async function syncReservationToGoogleSheets(payload, referenceCode, lang) {
+  const sheetsUrl = (process.env.GOOGLE_SHEETS_WEBHOOK_URL ?? '').trim();
+  if (!isSafeHttpsUrl(sheetsUrl)) return false;
+
+  const { zone, cleanNotes } = extractZoneFromNotes(payload.notes);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const response = await fetch(sheetsUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        action: 'add',
+        id: referenceCode,
+        date: payload.date.trim(),
+        time: payload.time.trim(),
+        guests: payload.guests,
+        zone,
+        name: payload.name.trim(),
+        phone: payload.phone.trim(),
+        notes: cleanNotes,
+        status: 'Kutilmoqda',
+        source: 'Sayt',
+        lang: lang.toUpperCase(),
+      }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function parseJsonObject(raw) {
   if (!raw) return null;
   if (typeof raw === 'string') {
@@ -209,10 +279,12 @@ export default async function handler(req, res) {
   const chatId = (process.env.TELEGRAM_CHAT_ID ?? '').trim();
 
   if (!botToken || !chatId) {
+    const sheetsSynced = await syncReservationToGoogleSheets(payload, referenceCode, lang);
     sendJson(res, 200, {
       ok: true,
       referenceCode,
       telegramDelivered: false,
+      sheetsSynced,
       mode: 'awaiting_bot_config',
       formattedMessage,
     });
@@ -221,16 +293,19 @@ export default async function handler(req, res) {
 
   try {
     const endpoint = `https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`;
-    const tgResponse = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: formattedMessage,
-        parse_mode: 'HTML',
-        disable_web_page_preview: true,
+    const [tgResponse, sheetsSynced] = await Promise.all([
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: formattedMessage,
+          parse_mode: 'HTML',
+          disable_web_page_preview: true,
+        }),
       }),
-    });
+      syncReservationToGoogleSheets(payload, referenceCode, lang),
+    ]);
 
     const tgData = await tgResponse.json().catch(() => null);
 
@@ -248,6 +323,7 @@ export default async function handler(req, res) {
       ok: true,
       referenceCode,
       telegramDelivered: true,
+      sheetsSynced,
       mode: 'telegram_sent',
       formattedMessage,
     });
