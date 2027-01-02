@@ -88,6 +88,7 @@ export interface TranslationBundle {
     reviewsKicker: string;
     reviewsTitleLeading: string;
     reviewsTitleItalic: string;
+    reviewsSubtitle: string;
     reviewsViewAll: string;
   };
   menuPage: {
@@ -373,6 +374,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       reviewsKicker: 'Mehmonlar fikri',
       reviewsTitleLeading: 'Mehmonlarimiz',
       reviewsTitleItalic: 'taassurotlari',
+      reviewsSubtitle:
+        'Samarqand aholisi va dunyoning turli shaharlaridan tashrif buyurgan mehmonlarimizning Zargaron haqidagi samimiy fikrlari.',
       reviewsViewAll: 'Barcha sharhlar',
     },
     menuPage: {
@@ -788,6 +791,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       reviewsKicker: 'Отзывы гостей',
       reviewsTitleLeading: 'Впечатления',
       reviewsTitleItalic: 'наших гостей',
+      reviewsSubtitle:
+        'Искренние впечатления жителей Самарканда и путешественников со всего мира о кухне, атмосфере и сервисе Zargaron.',
       reviewsViewAll: 'Все отзывы',
     },
     menuPage: {
@@ -1203,6 +1208,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       reviewsKicker: 'Guest Impressions',
       reviewsTitleLeading: 'Words From',
       reviewsTitleItalic: 'Our Guests',
+      reviewsSubtitle:
+        'Genuine impressions from Samarkand locals and international travelers sharing their evenings at Zargaron.',
       reviewsViewAll: 'All Reviews',
     },
     menuPage: {
@@ -1618,6 +1625,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       reviewsKicker: 'Opiniones',
       reviewsTitleLeading: 'Experiencias de',
       reviewsTitleItalic: 'nuestros huéspedes',
+      reviewsSubtitle:
+        'Impresiones reales de comensales locales y viajeros internacionales que disfrutaron su velada en Zargaron.',
       reviewsViewAll: 'Todas las reseñas',
     },
     menuPage: {
@@ -2032,6 +2041,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       reviewsKicker: '宾客口碑',
       reviewsTitleLeading: '来自世界各地宾客的',
       reviewsTitleItalic: '真实评价',
+      reviewsSubtitle:
+        '来自撒马尔罕本地食客与全球丝路旅行者对 Zargaron 美食、观景露台与贴心服务的真实口碑。',
       reviewsViewAll: '查看全部评价',
     },
     menuPage: {

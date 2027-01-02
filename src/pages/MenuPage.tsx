@@ -2,6 +2,7 @@ import { Heart, Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { DishVisual } from '../components/DishVisual';
 import { PageHeroBanner } from '../components/PageHeroBanner';
+import { DiaTextReveal } from '../components/ui/dia-text-reveal';
 import { Tabs, type TabItem } from '../components/ui/tabs';
 import { BlurFadeText, TextReveal } from '../components/ui/text-motion';
 import { MENU_ITEMS } from '../data/menuItems';
@@ -63,7 +64,12 @@ export function MenuPage({
               <TextReveal>
                 {t.menuPage.titleLeading}{' '}
                 <em className="font-display italic font-normal text-[#E5D3B3]">
-                  {t.menuPage.titleItalic}
+                  <DiaTextReveal
+                    text={t.menuPage.titleItalic}
+                    textColor="#E5D3B3"
+                    duration={1.4}
+                    triggerOnView={false}
+                  />
                 </em>
               </TextReveal>
             </h1>

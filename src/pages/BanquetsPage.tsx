@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Users } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { ScrollReveal } from '../components/ScrollReveal';
+import { DiaTextReveal } from '../components/ui/dia-text-reveal';
 import { SectionBgSlideshow } from '../components/ui/section-bg-slideshow';
 import { BlurFadeText, TextReveal } from '../components/ui/text-motion';
 import {
@@ -35,7 +36,12 @@ export function BanquetsPage({ lang, t, onRequestBanquet }: BanquetsPageProps) {
           <TextReveal>
             {b.titleLeading}{' '}
             <em className="font-display italic font-normal text-[#E5D3B3]">
-              {b.titleItalic}
+              <DiaTextReveal
+                text={b.titleItalic}
+                textColor="#E5D3B3"
+                duration={1.4}
+                triggerOnView={false}
+              />
             </em>
           </TextReveal>
         </h1>

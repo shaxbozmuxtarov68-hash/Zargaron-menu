@@ -141,3 +141,23 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Infinite testimonials marquee */
+@keyframes zargaron-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - 1rem));
+  }
+}
+
+.animate-zargaron-marquee {
+  animation: zargaron-marquee 42s linear infinite;
+  will-change: transform;
+}
+
+.group:hover .animate-zargaron-marquee {
+  animation-play-state: paused;
+}
+

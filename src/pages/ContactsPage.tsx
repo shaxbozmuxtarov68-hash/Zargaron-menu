@@ -1,6 +1,7 @@
 import { Clock, ExternalLink, Instagram, MapPin, Phone, Send } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { ReservationForm } from '../components/ReservationForm';
+import { DiaTextReveal } from '../components/ui/dia-text-reveal';
 import { BlurFadeText, TextReveal } from '../components/ui/text-motion';
 import { PAGE_BANNER_SLIDES, RESTAURANT_INFO } from '../data/restaurantInfo';
 import type { TranslationBundle } from '../data/translations';
@@ -26,7 +27,12 @@ export function ContactsPage({ lang, t, prefilledNotes }: ContactsPageProps) {
           <TextReveal>
             {c.titleLeading}{' '}
             <em className="font-display italic font-normal text-[#E5D3B3]">
-              {c.titleItalic}
+              <DiaTextReveal
+                text={c.titleItalic}
+                textColor="#E5D3B3"
+                duration={1.4}
+                triggerOnView={false}
+              />
             </em>
           </TextReveal>
         </h1>

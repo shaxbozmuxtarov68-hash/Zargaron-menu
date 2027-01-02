@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { ScrollReveal } from '../components/ScrollReveal';
+import { DiaTextReveal } from '../components/ui/dia-text-reveal';
 import { SectionBgSlideshow } from '../components/ui/section-bg-slideshow';
 import {
   AnimatedCounter,
@@ -61,7 +62,12 @@ export function AboutPage({ lang, t, onNavigate }: AboutPageProps) {
           <TextReveal>
             {a.titleLeading}{' '}
             <em className="font-display italic font-normal text-[#E5D3B3]">
-              {a.titleItalic}
+              <DiaTextReveal
+                text={a.titleItalic}
+                textColor="#E5D3B3"
+                duration={1.4}
+                triggerOnView={false}
+              />
             </em>
           </TextReveal>
         </h1>

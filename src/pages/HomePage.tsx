@@ -1,7 +1,12 @@
-import { ArrowRight, Heart, Star } from 'lucide-react';
+import { ArrowRight, Heart } from 'lucide-react';
 import { DishVisual } from '../components/DishVisual';
 import { ScrollReveal } from '../components/ScrollReveal';
+import { DiaTextReveal } from '../components/ui/dia-text-reveal';
 import { SectionBgSlideshow } from '../components/ui/section-bg-slideshow';
+import {
+  TestimonialsSection,
+  type TestimonialItem,
+} from '../components/ui/testimonials-section';
 import { BlurFadeText, TextReveal } from '../components/ui/text-motion';
 import { ZargaronAnimatedHero } from '../components/ui/zargaron-animated-hero';
 import { MENU_ITEMS } from '../data/menuItems';
@@ -51,7 +56,14 @@ export function HomePage({
     MENU_ITEMS.find((item) => item.id === id),
   ).filter((item): item is NonNullable<typeof item> => Boolean(item));
 
-  const previewReviews = reviews.slice(0, 3);
+  const testimonialItems: TestimonialItem[] = reviews.map((review) => ({
+    author: {
+      name: review.author,
+      role: `${review.origin} · ${review.date}`,
+    },
+    text: review.comment,
+    rating: review.rating,
+  }));
   const heroBackgroundImages = HERO_SLIDES.map((slide) => slide.src);
 
   return (
@@ -91,7 +103,11 @@ export function HomePage({
                 <TextReveal>
                   {t.home.philosophyTitleLeading}{' '}
                   <em className="font-display italic font-normal text-[#5C5852]">
-                    {t.home.philosophyTitleItalic}
+                    <DiaTextReveal
+                      text={t.home.philosophyTitleItalic}
+                      textColor="#5C5852"
+                      duration={1.4}
+                    />
                   </em>
                 </TextReveal>
               </h2>
@@ -167,7 +183,11 @@ export function HomePage({
                 <TextReveal>
                   {t.home.signatureTitleLeading}{' '}
                   <em className="font-display italic font-normal text-[#E5D3B3]">
-                    {t.home.signatureTitleItalic}
+                    <DiaTextReveal
+                      text={t.home.signatureTitleItalic}
+                      textColor="#E5D3B3"
+                      duration={1.4}
+                    />
                   </em>
                 </TextReveal>
               </h2>
@@ -277,7 +297,11 @@ export function HomePage({
                 <TextReveal>
                   {t.home.banquetTitleLeading}{' '}
                   <em className="font-display italic font-normal text-[#E5D3B3]">
-                    {t.home.banquetTitleItalic}
+                    <DiaTextReveal
+                      text={t.home.banquetTitleItalic}
+                      textColor="#E5D3B3"
+                      duration={1.4}
+                    />
                   </em>
                 </TextReveal>
               </h2>
@@ -331,74 +355,19 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 5. GUEST REVIEWS PREVIEW (#F7F4EE) */}
-      <section className="bg-[#F7F4EE] py-20 text-[#1A1A1A] sm:py-28">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="flex flex-col justify-between gap-6 border-b border-[#E5DFD3] pb-8 md:flex-row md:items-end">
-            <div>
-              <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#9E1B24]">
-                {t.home.reviewsKicker}
-              </p>
-              <h2 className="mt-3 font-display text-3xl font-normal text-[#1A1A1A] sm:text-5xl">
-                {t.home.reviewsTitleLeading}{' '}
-                <em className="font-display italic font-normal text-[#5C5852]">
-                  {t.home.reviewsTitleItalic}
-                </em>
-              </h2>
-            </div>
-            <a
-              href="#gallery"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('gallery', undefined, { x: e.clientX, y: e.clientY });
-              }}
-              className="inline-flex shrink-0 items-center gap-2 border-b border-[#0B192C] pb-1.5 text-xs font-semibold tracking-[0.16em] uppercase text-[#0B192C] transition-colors hover:border-[#9E1B24] hover:text-[#9E1B24]"
-            >
-              <span>{t.home.reviewsViewAll}</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {previewReviews.map((review, idx) => (
-              <ScrollReveal key={review.id} delayMs={idx * 80}>
-                <article className="flex h-full flex-col justify-between border border-[#E5DFD3] bg-[#FFFFFF] p-7">
-                  <div>
-                    <div className="flex items-center gap-1" aria-label={`${review.rating} / 5`}>
-                      {Array.from({ length: 5 }).map((_, starIdx) => (
-                        <Star
-                          key={starIdx}
-                          className={`h-3.5 w-3.5 ${
-                            starIdx < review.rating
-                              ? 'fill-[#C5A880] text-[#C5A880]'
-                              : 'text-[#E5DFD3]'
-                          }`}
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-                    <p className="mt-5 text-sm leading-relaxed text-[#3B3834]">
-                      “{review.comment}”
-                    </p>
-                  </div>
-
-                  <div className="mt-6 flex items-baseline justify-between border-t border-[#E5DFD3] pt-4">
-                    <div>
-                      <p className="font-display text-xl font-medium text-[#1A1A1A]">
-                        {review.author}
-                      </p>
-                      <p className="text-xs text-[#5C5852]">{review.origin}</p>
-                    </div>
-                    <time className="text-[11px] text-[#8E8980] tabular-nums">
-                      {review.date}
-                    </time>
-                  </div>
-                </article>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 5. GUEST REVIEWS MARQUEE (#0B192C Deep Samarkand Navy) */}
+      <TestimonialsSection
+        badge={t.home.reviewsKicker}
+        title={`${t.home.reviewsTitleLeading} ${t.home.reviewsTitleItalic}`}
+        description={t.home.reviewsSubtitle}
+        testimonials={testimonialItems}
+        actionLabel={t.home.reviewsViewAll}
+        actionHref="#gallery"
+        onActionClick={(e) => {
+          e.preventDefault();
+          onNavigate('gallery', undefined, { x: e.clientX, y: e.clientY });
+        }}
+      />
     </div>
   );
 }
