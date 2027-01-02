@@ -64,203 +64,547 @@ function timingSafeEquals(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-function parseDateToken(token, now = new Date()) {
-  const t = token.trim().toLowerCase();
-  if (!t) return null;
+const SEP_START = '(?:^|[\\s,;:.!?()\\-])';
+const SEP_END = '(?=$|[\\s,;:.!?()\\-])';
 
-  if (/^(bugun|сегодня|today)$/i.test(t)) {
-    return getSamarkandDateIso(0, now);
-  }
-  if (/^(ertaga|завтра|tomorrow)$/i.test(t)) {
-    return getSamarkandDateIso(1, now);
-  }
-  if (/^(indin|послезавтра)$/i.test(t)) {
-    return getSamarkandDateIso(2, now);
-  }
+export function formatTelegramSenderName(from) {
+  if (!from || typeof from !== 'object') return 'Mehmon / Tur-guruh';
+  const first = String(from.first_name ?? '').trim();
+  const last = String(from.last_name ?? '').trim();
+  const fullName = [first, last].filter(Boolean).join(' ');
+  const username = String(from.username ?? '').trim().replace(/^@+/, '');
+  if (fullName && username) return `${fullName} (@${username})`;
+  if (fullName) return fullName;
+  if (username) return `@${username}`;
+  return 'Mehmon / Tur-guruh';
+}
 
-  const isoMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+function buildIsoDate(year, month, day) {
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function replaceMatchWithComma(text, match) {
+  const start = match.index;
+  const end = start + match[0].length;
+  return `${text.slice(0, start)} , ${text.slice(end)}`;
+}
+
+function extractPhone(working) {
+  // Match international/local phone numbers (+998901234567, +998 90 555 44 33, 998901234567, 90 123 45 67)
+  // Exclude dots (.) so dates like 05.01.2027 and dot-times like 21.00 are never consumed as phones.
+  const phoneRegex = /(?<!\d)(?:\+?\d[\d\s()-]{7,18}\d)(?!\d)/g;
+  let match;
+  while ((match = phoneRegex.exec(working)) !== null) {
+    const raw = match[0].trim();
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(raw)) continue;
+    // Skip non-plus space-separated sequences that contain a 4-digit year (e.g. "05 01 2027 21 00")
+    if (!raw.startsWith('+') && /\b20\d{2}\b/.test(raw)) continue;
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length >= 9 && digits.length <= 15) {
+      return {
+        phone: raw,
+        working: replaceMatchWithComma(working, match),
+      };
+    }
+  }
+  return { phone: null, working };
+}
+
+function extractDate(working, now = new Date()) {
+  // 1. ISO date: YYYY-MM-DD
+  const isoRegex = new RegExp(`(?<!\\d)(\\d{4})-(\\d{1,2})-(\\d{1,2})(?!\\d)`);
+  const isoMatch = isoRegex.exec(working);
   if (isoMatch) {
-    const year = Number(isoMatch[1]);
-    const month = Number(isoMatch[2]);
-    const day = Number(isoMatch[3]);
-    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
-      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    }
-  }
-
-  const dmyMatch = /^(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?$/.exec(t);
-  if (dmyMatch) {
-    const day = Number(dmyMatch[1]);
-    const month = Number(dmyMatch[2]);
-    const currentYear = Number(getSamarkandDateIso(0, now).slice(0, 4));
-    let year = currentYear;
-    if (dmyMatch[3]) {
-      const rawYear = Number(dmyMatch[3]);
-      year = rawYear < 100 ? 2000 + rawYear : rawYear;
-    }
-    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
-      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    }
-  }
-
-  return null;
-}
-
-function parseTimeToken(token) {
-  const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(token.trim());
-  if (!match) return null;
-  return `${String(Number(match[1])).padStart(2, '0')}:${match[2]}`;
-}
-
-function parseZoneToken(token) {
-  const lower = token.trim().toLowerCase();
-  if (!lower) return null;
-  if (/(yopiq\s*ter+as|ter+as|террас|terrace|2[-\s]*qavat|panoram)/i.test(lower)) {
-    return 'Yopiq terrasa';
-  }
-  if (/(pastki|1[-\s]*qavat|нижн|lower\s*hall|asosiy\s*zal)/i.test(lower)) {
-    return 'Pastki zal';
-  }
-  if (/(banket|банкет|banquet)/i.test(lower)) {
-    return 'Banket';
-  }
-  return null;
-}
-
-function parsePhoneToken(token) {
-  const trimmed = token.trim();
-  if (!trimmed) return null;
-  // Avoid mistaking YYYY-MM-DD or DD.MM.YYYY for a phone number
-  if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(trimmed)) return null;
-  if (/^\d{1,2}[./]\d{1,2}[./]\d{2,4}$/.test(trimmed)) return null;
-
-  const digits = trimmed.replace(/\D/g, '');
-  if (digits.length >= 9 && digits.length <= 15 && /^[\d+\s().-]+$/.test(trimmed)) {
-    return trimmed;
-  }
-  return null;
-}
-
-function parseGuestsToken(token) {
-  const trimmed = token.trim();
-  // Matches "22 kishi", "18", "15 чел", "20 pax", "12 mehmon", "10 guests", "10 человек"
-  const explicitMatch =
-    /^(\d{1,3})\s*(kishi|nafar|mehmon|odam|чел(?:овек)?|гост(?:ей|я|ь)?|pax|guests?|people|pers(?:onas)?)\.?$/i.exec(
-      trimmed,
+    const iso = buildIsoDate(
+      Number(isoMatch[1]),
+      Number(isoMatch[2]),
+      Number(isoMatch[3]),
     );
+    if (iso) {
+      return { date: iso, working: replaceMatchWithComma(working, isoMatch) };
+    }
+  }
+
+  // 2. Full DD.MM.YYYY or DD/MM/YYYY
+  const dmyFullRegex = /(?<!\d)(\d{1,2})[./](\d{1,2})[./](\d{2,4})(?!\d)/;
+  const dmyFullMatch = dmyFullRegex.exec(working);
+  if (dmyFullMatch) {
+    const rawYear = Number(dmyFullMatch[3]);
+    const year = rawYear < 100 ? 2000 + rawYear : rawYear;
+    const iso = buildIsoDate(year, Number(dmyFullMatch[2]), Number(dmyFullMatch[1]));
+    if (iso) {
+      return { date: iso, working: replaceMatchWithComma(working, dmyFullMatch) };
+    }
+  }
+
+  // 3. Relative words in UZ / RU / EN
+  const relPatterns = [
+    {
+      offset: 2,
+      regex: new RegExp(
+        `${SEP_START}(?:indinga|indini|indin|послезавтра|day\\s+after\\s+tomorrow)${SEP_END}`,
+        'i',
+      ),
+    },
+    {
+      offset: 1,
+      regex: new RegExp(
+        `${SEP_START}(?:ertaga|ertangi|завтра|tomorrow)${SEP_END}`,
+        'i',
+      ),
+    },
+    {
+      offset: 0,
+      regex: new RegExp(
+        `${SEP_START}(?:bugunga|bugungi|bugun|сегодня|today)${SEP_END}`,
+        'i',
+      ),
+    },
+  ];
+
+  for (const { offset, regex } of relPatterns) {
+    const relMatch = regex.exec(working);
+    if (relMatch) {
+      return {
+        date: getSamarkandDateIso(offset, now),
+        working: replaceMatchWithComma(working, relMatch),
+      };
+    }
+  }
+
+  // 4. Short DD.MM or DD/MM (guard against time expressions like "soat 21.00" or "21.00 ga")
+  const dmyShortRegex = /(?<!\d)(\d{1,2})[./](\d{1,2})(?!\d)/g;
+  const currentYear = Number(getSamarkandDateIso(0, now).slice(0, 4));
+  let shortMatch;
+  while ((shortMatch = dmyShortRegex.exec(working)) !== null) {
+    const day = Number(shortMatch[1]);
+    const month = Number(shortMatch[2]);
+    // Month must be 1..12 (this automatically skips 21.00, 19.30, 18.45, etc.)
+    if (month < 1 || month > 12 || day < 1 || day > 31) continue;
+
+    const before = working.slice(0, shortMatch.index).trimEnd().toLowerCase();
+    const after = working
+      .slice(shortMatch.index + shortMatch[0].length)
+      .trimStart()
+      .toLowerCase();
+    if (/(?:^|\s)(?:soat|в|во|к|ко|at)$/.test(before)) continue;
+    if (/^(?:da|ga|dan|gacha)(?:$|[\s,;:.!?])/.test(after)) continue;
+
+    const iso = buildIsoDate(currentYear, month, day);
+    if (iso) {
+      return { date: iso, working: replaceMatchWithComma(working, shortMatch) };
+    }
+  }
+
+  return { date: null, working };
+}
+
+function normalizeHourMinute(hourNum, minStr, meridiem) {
+  let h = hourNum;
+  const m = String(meridiem ?? '').toLowerCase();
+  if (m === 'pm' && h >= 1 && h <= 11) h += 12;
+  if (m === 'am' && h === 12) h = 0;
+  if (h < 0 || h > 23) return null;
+  return `${String(h).padStart(2, '0')}:${minStr}`;
+}
+
+function extractTime(working) {
+  const prep = '(?:(?:soat|в|во|к|ко|at)\\s+)?';
+  const suffix = '(?:\\s*(?:da|ga|dan|gacha|часов|часа|ч\\.?)?)?';
+
+  // 1. Standard HH:MM (e.g. "13:00", "soat 21:00 ga", "в 19:30", "7:30 pm")
+  const colonRegex = new RegExp(
+    `(?:^|[\\s,;])(${prep}([01]?\\d|2[0-3]):([0-5]\\d)(?:\\s*(am|pm))?${suffix})(?=$|[\\s,;:.!?])`,
+    'i',
+  );
+  const colonMatch = colonRegex.exec(working);
+  if (colonMatch) {
+    const formatted = normalizeHourMinute(Number(colonMatch[2]), colonMatch[3], colonMatch[4]);
+    if (formatted) {
+      const start = colonMatch.index + colonMatch[0].indexOf(colonMatch[1]);
+      const end = start + colonMatch[1].length;
+      return {
+        time: formatted,
+        working: `${working.slice(0, start)} , ${working.slice(end)}`,
+      };
+    }
+  }
+
+  // 2. Dot-separated HH.MM (e.g. "21.00", "soat 19.30 ga", "в 20.00")
+  const dotRegex = new RegExp(
+    `(?:^|[\\s,;])(${prep}([01]?\\d|2[0-3])\\.([0-5]\\d)(?:\\s*(am|pm))?${suffix})(?=$|[\\s,;:.!?])`,
+    'i',
+  );
+  const dotMatch = dotRegex.exec(working);
+  if (dotMatch) {
+    const formatted = normalizeHourMinute(Number(dotMatch[2]), dotMatch[3], dotMatch[4]);
+    if (formatted) {
+      const start = dotMatch.index + dotMatch[0].indexOf(dotMatch[1]);
+      const end = start + dotMatch[1].length;
+      return {
+        time: formatted,
+        working: `${working.slice(0, start)} , ${working.slice(end)}`,
+      };
+    }
+  }
+
+  // 3. Space-separated HH MM (e.g. "soat 21 00 ga", "19 30 da", "в 20 00")
+  const spaceRegex = new RegExp(
+    `(?:^|[\\s,;])(${prep}([01]?\\d|2[0-3])\\s+([0-5]\\d)${suffix})(?=$|[\\s,;:.!?])`,
+    'ig',
+  );
+  let spaceMatch;
+  while ((spaceMatch = spaceRegex.exec(working)) !== null) {
+    const fullEnd =
+      spaceMatch.index + spaceMatch[0].indexOf(spaceMatch[1]) + spaceMatch[1].length;
+    const after = working.slice(fullEnd).trimStart().toLowerCase();
+    // Guard against matching a number immediately preceding a guest unit
+    if (/^(?:ta|kishi|nafar|mehmon|odam|чел|гост|персон|pax|guest|people|person)/i.test(after)) {
+      continue;
+    }
+    const hh = String(Number(spaceMatch[2])).padStart(2, '0');
+    const mm = spaceMatch[3];
+    const start = spaceMatch.index + spaceMatch[0].indexOf(spaceMatch[1]);
+    return {
+      time: `${hh}:${mm}`,
+      working: `${working.slice(0, start)} , ${working.slice(fullEnd)}`,
+    };
+  }
+
+  // 4. Hour-only with AM/PM (e.g. "8 pm", "at 7pm")
+  const amPmHourRegex = new RegExp(
+    `(?:^|[\\s,;])(${prep}(1[0-2]|[1-9])\\s*(am|pm))(?=$|[\\s,;:.!?])`,
+    'i',
+  );
+  const amPmHourMatch = amPmHourRegex.exec(working);
+  if (amPmHourMatch) {
+    const formatted = normalizeHourMinute(Number(amPmHourMatch[2]), '00', amPmHourMatch[3]);
+    if (formatted) {
+      const start = amPmHourMatch.index + amPmHourMatch[0].indexOf(amPmHourMatch[1]);
+      const end = start + amPmHourMatch[1].length;
+      return {
+        time: formatted,
+        working: `${working.slice(0, start)} , ${working.slice(end)}`,
+      };
+    }
+  }
+
+  // 5. Hour-only with preposition (e.g. "soat 21", "soat 21 ga", "в 21", "к 19", "at 20")
+  const hourPrepRegex = new RegExp(
+    `(?:^|[\\s,;])((?:soat|в|во|к|ко|at)\\s+([01]?\\d|2[0-3])(?:\\s*(?:da|ga|dan|gacha|часов|часа|ч\\.?)?)?)(?=$|[\\s,;:.!?])`,
+    'i',
+  );
+  const hourPrepMatch = hourPrepRegex.exec(working);
+  if (hourPrepMatch) {
+    const hh = String(Number(hourPrepMatch[2])).padStart(2, '0');
+    const start = hourPrepMatch.index + hourPrepMatch[0].indexOf(hourPrepMatch[1]);
+    const end = start + hourPrepMatch[1].length;
+    return {
+      time: `${hh}:00`,
+      working: `${working.slice(0, start)} , ${working.slice(end)}`,
+    };
+  }
+
+  // 6. Uzbek hour-only with -ga/-da suffix (e.g. "21 ga", "19 da") for hours 8..23
+  const hourSuffixRegex = /(?:^|[\s,;])((?:[89]|1\d|2[0-3])\s*(?:da|ga))(?=$|[\s,;:.!?])/i;
+  const hourSuffixMatch = hourSuffixRegex.exec(working);
+  if (hourSuffixMatch) {
+    const hourNum = Number(hourSuffixMatch[1].replace(/\D/g, ''));
+    const hh = String(hourNum).padStart(2, '0');
+    const start = hourSuffixMatch.index + hourSuffixMatch[0].indexOf(hourSuffixMatch[1]);
+    const end = start + hourSuffixMatch[1].length;
+    return {
+      time: `${hh}:00`,
+      working: `${working.slice(0, start)} , ${working.slice(end)}`,
+    };
+  }
+
+  return { time: null, working };
+}
+
+function extractGuests(working) {
+  // 1. Explicit guest expressions: "3 kishi", "3 kishiga", "5 ta odam", "4 человека", "6 guests", "10 pax"
+  const explicitRegex = new RegExp(
+    `(?:^|[\\s,;])((?:(?:на|for)\\s+)?(\\d{1,3})\\s*(?:ta\\s+)?(?:kishi(?:ga|lik|dan)?|nafar(?:ga|lik)?|mehmon(?:ga|lar)?|odam(?:ga|lar)?|чел(?:овек(?:а|у|ам)?)?\\.?|гост(?:ь|я|ей|ю)?|персон(?:а|ы|у)?|pax|guests?|people|persons?))(?=$|[\\s,;:.!?])`,
+    'i',
+  );
+  const explicitMatch = explicitRegex.exec(working);
   if (explicitMatch) {
-    const count = Number(explicitMatch[1]);
-    if (count >= 1 && count <= 300) return count;
+    const count = Number(explicitMatch[2]);
+    if (count >= 1 && count <= 300) {
+      const start = explicitMatch.index + explicitMatch[0].indexOf(explicitMatch[1]);
+      const end = start + explicitMatch[1].length;
+      return {
+        guests: count,
+        working: `${working.slice(0, start)} , ${working.slice(end)}`,
+      };
+    }
   }
 
-  const pureIntMatch = /^(\d{1,3})$/.exec(trimmed);
-  if (pureIntMatch) {
-    const count = Number(pureIntMatch[1]);
-    if (count >= 1 && count <= 300) return count;
+  // 2. Uzbek count classifier without noun: "3 ta", "5 taga", "4 talik"
+  const taRegex = /(?:^|[\s,;])((\d{1,3})\s*ta(?:ga|lik)?)(?=$|[\s,;:.!?])/i;
+  const taMatch = taRegex.exec(working);
+  if (taMatch) {
+    const count = Number(taMatch[2]);
+    if (count >= 1 && count <= 300) {
+      const start = taMatch.index + taMatch[0].indexOf(taMatch[1]);
+      const end = start + taMatch[1].length;
+      return {
+        guests: count,
+        working: `${working.slice(0, start)} , ${working.slice(end)}`,
+      };
+    }
   }
 
-  return null;
+  // 3. Standalone integer inside a comma/semicolon/newline segment (e.g. "2027-01-05, 19:00, 18, Pastki zal")
+  const segments = working.split(/([,;\n]+)/);
+  for (let i = 0; i < segments.length; i += 2) {
+    const trimmed = segments[i].trim();
+    if (/^\d{1,3}$/.test(trimmed)) {
+      const count = Number(trimmed);
+      if (count >= 1 && count <= 300) {
+        segments[i] = '';
+        return {
+          guests: count,
+          working: segments.join(''),
+        };
+      }
+    }
+  }
+
+  return { guests: null, working };
+}
+
+function extractZone(working) {
+  const zoneMatchers = [
+    {
+      label: 'Yopiq terrasa',
+      regex:
+        /(?:^|[\s,;])((?:yopiq\s+)?ter+as[a-z'‘’]*|(?:закрыт\p{L}*\s+)?террас\p{L}*|(?:enclosed\s+)?terrace|2[-\s]*qavat\p{L}*|panoram\p{L}*(?:\s+zal\p{L}*)?)(?=$|[\s,;:.!?])/iu,
+    },
+    {
+      label: 'Pastki zal',
+      regex:
+        /(?:^|[\s,;])(pastki(?:\s+zal\p{L}*)?|1[-\s]*qavat\p{L}*|нижн\p{L}*(?:\s+зал\p{L}*)?|lower\s+hall|asosiy\s+zal\p{L}*)(?=$|[\s,;:.!?])/iu,
+    },
+    {
+      label: 'Banket',
+      regex: /(?:^|[\s,;])(banket\p{L}*|банкет\p{L}*|banquet\p{L}*)(?=$|[\s,;:.!?])/iu,
+    },
+  ];
+
+  for (const { label, regex } of zoneMatchers) {
+    const match = regex.exec(working);
+    if (match) {
+      const start = match.index + match[0].indexOf(match[1]);
+      const end = start + match[1].length;
+      return {
+        zone: label,
+        working: `${working.slice(0, start)} , ${working.slice(end)}`,
+      };
+    }
+  }
+
+  return { zone: null, working };
+}
+
+const FILLER_PHRASE_PATTERNS = [
+  /assalomu\s+alaykum/giu,
+  /добр(?:ый|ое|ого)\s+(?:день|вечер|утро|времени)/giu,
+  /bron\s+qilib\s+bering\p{L}*/giu,
+  /bron\s+qilmoqchi\p{L}*/giu,
+  /bron\s+qiling\p{L}*/giu,
+  /bron\s+qil\p{L}*/giu,
+  /band\s+qilib\s+bering\p{L}*/giu,
+  /band\s+qiling\p{L}*/giu,
+  /band\s+qil\p{L}*/giu,
+  /joy\s+band\p{L}*/giu,
+  /stol\s+bron\p{L}*/giu,
+  /забронир\p{L}*\s+стол\p{L}*/giu,
+  /брон\p{L}*\s+стол\p{L}*/giu,
+  /(?:book|reserve)\s+(?:a\s+)?table/giu,
+  /thank\s+you/giu,
+];
+
+const FILLER_WORDS = new Set([
+  // Uzbek conversational fillers
+  'iltimos',
+  'iltmos',
+  'soat',
+  'ga',
+  'da',
+  'dan',
+  'gacha',
+  'uchun',
+  'bron',
+  'bronga',
+  'qiling',
+  'qilinglar',
+  'qilib',
+  'bering',
+  'beringlar',
+  "qo'ying",
+  'qo‘ying',
+  'qoying',
+  'qilamiz',
+  'qilmoqchiman',
+  'qilmoqchimiz',
+  'qilmoqchi',
+  'stol',
+  'stoli',
+  'stolga',
+  'stolik',
+  'joy',
+  'joyga',
+  'band',
+  'bilan',
+  'va',
+  'ham',
+  'kerak',
+  'edi',
+  'mumkinmi',
+  'salom',
+  'rahmat',
+  'raxmat',
+  'aka',
+  'opa',
+  // Russian conversational fillers
+  'пожалуйста',
+  'плиз',
+  'здравствуйте',
+  'привет',
+  'в',
+  'во',
+  'на',
+  'к',
+  'ко',
+  'для',
+  'бронь',
+  'бронирование',
+  'бронировать',
+  'забронируйте',
+  'забронировать',
+  'забронируй',
+  'стол',
+  'столик',
+  'место',
+  'места',
+  'нужен',
+  'нужно',
+  'хочу',
+  'хотим',
+  'можно',
+  'спасибо',
+  'часов',
+  'часа',
+  // English conversational fillers
+  'please',
+  'pls',
+  'hello',
+  'hi',
+  'book',
+  'booking',
+  'reserve',
+  'reservation',
+  'table',
+  'for',
+  'at',
+  'on',
+  'in',
+  'to',
+  'a',
+  'an',
+  'the',
+  'we',
+  'i',
+  'need',
+  'want',
+  'would',
+  'like',
+  'thanks',
+  'thank',
+  'you',
+]);
+
+function cleanLeftoverSegment(segment) {
+  let s = String(segment ?? '');
+  for (const pattern of FILLER_PHRASE_PATTERNS) {
+    s = s.replace(pattern, ' ');
+  }
+
+  const tokens = s
+    .split(/\s+/)
+    .map((tok) => tok.replace(/^[.,!?;:()\-–—]+|[.,!?;:()\-–—]+$/g, ''))
+    .filter((tok) => {
+      if (!tok) return false;
+      const lower = tok.toLowerCase();
+      return !FILLER_WORDS.has(lower);
+    });
+
+  return tokens.join(' ').trim();
 }
 
 /**
- * Smart parser for quick tour-agency & admin text bookings.
+ * Smart parser for both structured shorthand and natural UZ/RU/EN conversational bookings.
  * Examples:
  *   "bugun, 13:00, 22 kishi, Yopiq terrasa, Silk Road Travel, +998901234567, Set-1"
  *   "2027-01-05, 19:00, 18, Pastki zal, Samarkand Tour, +998901234567, Mangal"
- *   "/bron ertaga 14:30, 15 kishi, Yopiq terrasa, Orient Tour, +998 90 123 45 67"
+ *   "Iltimos ertaga soat 21 00 ga 3 kishiga bron qiling"
+ *   "bugun 19 30 da 5 ta odam"
+ *   "завтра в 20 00 на 4 человека"
  */
-export function parseQuickBooking(rawText, now = new Date()) {
+export function parseQuickBooking(rawText, now = new Date(), senderOrFallback = null) {
   if (typeof rawText !== 'string') return null;
-  const cleaned = rawText
+  let working = rawText
     .replace(/^\/bron(?:@[a-zA-Z0-9_]+)?\s*/i, '')
     .trim();
-  if (!cleaned) return null;
+  if (!working) return null;
 
-  // Split by commas, semicolons, or newlines
-  const rawParts = cleaned
-    .split(/[,;\n]+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
+  const phoneRes = extractPhone(working);
+  const phone = phoneRes.phone;
+  working = phoneRes.working;
 
-  if (rawParts.length === 0) return null;
+  const dateRes = extractDate(working, now);
+  const date = dateRes.date;
+  working = dateRes.working;
 
-  // Expand a segment if someone wrote "bugun 13:00" or "2027-01-05 19:00" without a comma
-  const parts = [];
-  for (const part of rawParts) {
-    const dateTimeSplit = /^(\S+)\s+([01]?\d|2[0-3]):([0-5]\d)$/.exec(part);
-    if (dateTimeSplit && parseDateToken(dateTimeSplit[1], now)) {
-      parts.push(dateTimeSplit[1]);
-      parts.push(`${dateTimeSplit[2]}:${dateTimeSplit[3]}`);
-      continue;
-    }
-    parts.push(part);
-  }
+  const timeRes = extractTime(working);
+  const time = timeRes.time;
+  working = timeRes.working;
 
-  let date = null;
-  let time = null;
-  let guests = null;
-  let zone = null;
-  let phone = null;
-  const leftovers = [];
+  const guestsRes = extractGuests(working);
+  const guests = guestsRes.guests;
+  working = guestsRes.working;
 
-  for (const segment of parts) {
-    if (!date) {
-      const maybeDate = parseDateToken(segment, now);
-      if (maybeDate) {
-        date = maybeDate;
-        continue;
-      }
-    }
+  const zoneRes = extractZone(working);
+  const zone = zoneRes.zone;
+  working = zoneRes.working;
 
-    if (!time) {
-      const maybeTime = parseTimeToken(segment);
-      if (maybeTime) {
-        time = maybeTime;
-        continue;
-      }
-    }
-
-    if (!phone) {
-      const maybePhone = parsePhoneToken(segment);
-      if (maybePhone) {
-        phone = maybePhone;
-        continue;
-      }
-    }
-
-    if (guests === null) {
-      const maybeGuests = parseGuestsToken(segment);
-      if (maybeGuests !== null) {
-        guests = maybeGuests;
-        continue;
-      }
-    }
-
-    if (!zone) {
-      const maybeZone = parseZoneToken(segment);
-      if (maybeZone) {
-        zone = maybeZone;
-        continue;
-      }
-    }
-
-    leftovers.push(segment);
-  }
-
-  // Require at least time and guests (or explicit date + time) to count as a valid booking
+  // Require at least time and guests to treat a message as a booking
   if (!time || guests === null) {
     return null;
   }
 
+  const leftovers = working
+    .split(/[,;\n]+/)
+    .map(cleanLeftoverSegment)
+    .filter(Boolean);
+
+  const fallbackName =
+    typeof senderOrFallback === 'string' && senderOrFallback.trim()
+      ? senderOrFallback.trim()
+      : formatTelegramSenderName(senderOrFallback);
+
   const resolvedDate = date || getSamarkandDateIso(0, now);
-  const name = (leftovers[0] || 'Mehmon / Tur-guruh').slice(0, 120);
+  const name = (leftovers[0] || fallbackName).slice(0, 120);
   const notes = leftovers.slice(1).join(', ').slice(0, 400);
 
   return {
     date: resolvedDate,
     time,
     guests,
-    zone: zone || 'Istalgan zal',
+    zone: zone || "Ko'rsatilmagan",
     name,
     phone: phone || '—',
     notes,
@@ -725,9 +1069,10 @@ export default async function handler(req, res) {
       return;
     }
 
-    // Quick booking attempt (/bron ... or free-text booking)
+    // Quick booking attempt (/bron ... or natural-language / free-text booking)
     const isExplicitBronCmd = /^\/bron(?:@[a-zA-Z0-9_]+)?(?:\s|$)/i.test(text);
-    const parsedBooking = parseQuickBooking(text);
+    const senderName = formatTelegramSenderName(msg.from);
+    const parsedBooking = parseQuickBooking(text, new Date(), msg.from);
 
     if (!parsedBooking) {
       if (isExplicitBronCmd || isPrivateChat) {
@@ -742,9 +1087,6 @@ export default async function handler(req, res) {
     }
 
     const bookingId = `ZRG-${Date.now().toString(36).toUpperCase().slice(-6)}`;
-    const senderName =
-      [msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ') ||
-      (msg.from?.username ? `@${msg.from.username}` : 'Foydalanuvchi');
 
     const status = isAdminGroup ? 'Tasdiqlangan' : 'Kutilmoqda';
     const source = isAdminGroup ? 'Admin guruh' : 'Tur-firma bot';
