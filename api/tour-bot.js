@@ -204,18 +204,105 @@ function extractDate(working, now = new Date()) {
   return { date: null, working };
 }
 
-function normalizeHourMinute(hourNum, minStr, meridiem) {
+function extractMealPeriod(working) {
+  const obedRegex =
+    /(?:^|[\s,;])((?:na\s+|на\s+)?(?:obed(?:ga|da|dan|lik)?|tushlik(?:ka|da|dan)?|lunch|обед(?:у|е|а)?))(?=$|[\s,;:.!?])/iu;
+  const obedMatch = obedRegex.exec(working);
+  if (obedMatch) {
+    const start = obedMatch.index + obedMatch[0].indexOf(obedMatch[1]);
+    const end = start + obedMatch[1].length;
+    return {
+      mealPeriod: 'Obed',
+      working: `${working.slice(0, start)} , ${working.slice(end)}`,
+    };
+  }
+
+  const ujinRegex =
+    /(?:^|[\s,;])((?:na\s+|на\s+)?(?:ujin(?:ga|da|dan)?|kechga|kechki|kechqurun(?:gi|ga|da)?|dinner|ужин(?:у|е|а)?|вечер(?:ом|ний|няя|у)?))(?=$|[\s,;:.!?])/iu;
+  const ujinMatch = ujinRegex.exec(working);
+  if (ujinMatch) {
+    const start = ujinMatch.index + ujinMatch[0].indexOf(ujinMatch[1]);
+    const end = start + ujinMatch[1].length;
+    return {
+      mealPeriod: 'Ujin',
+      working: `${working.slice(0, start)} , ${working.slice(end)}`,
+    };
+  }
+
+  return { mealPeriod: null, working };
+}
+
+function adjustHourForMealPeriod(hourNum, mealPeriod) {
+  let h = hourNum;
+  if (mealPeriod === 'Obed' && h >= 1 && h <= 4) h += 12;
+  else if (mealPeriod === 'Ujin' && h >= 5 && h <= 11) h += 12;
+  return h;
+}
+
+function normalizeHourMinute(hourNum, minStr, meridiem, mealPeriod = null) {
   let h = hourNum;
   const m = String(meridiem ?? '').toLowerCase();
   if (m === 'pm' && h >= 1 && h <= 11) h += 12;
-  if (m === 'am' && h === 12) h = 0;
+  else if (m === 'am' && h === 12) h = 0;
+  else if (!m && mealPeriod) h = adjustHourForMealPeriod(h, mealPeriod);
   if (h < 0 || h > 23) return null;
   return `${String(h).padStart(2, '0')}:${minStr}`;
 }
 
-function extractTime(working) {
+function inferMealPeriodFromClock(hhmm) {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(hhmm ?? '').trim());
+  if (!m) return null;
+  const hour = Number(m[1]);
+  if (hour >= 12 && hour <= 16) return 'Obed';
+  if (hour >= 17 && hour <= 23) return 'Ujin';
+  return null;
+}
+
+function enrichTimeWithMealPeriod(timeStr) {
+  const s = String(timeStr ?? '').trim();
+  if (!s) return 'Aniq emas';
+  if (/^(?:obed|ujin|aniq emas)$/i.test(s)) {
+    if (/^obed$/i.test(s)) return 'Obed';
+    if (/^ujin$/i.test(s)) return 'Ujin';
+    return 'Aniq emas';
+  }
+  if (/\((?:Obed|Ujin)\)$/i.test(s)) return s;
+  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(s);
+  if (m) {
+    const normalized = `${String(Number(m[1])).padStart(2, '0')}:${m[2]}`;
+    const inferred = inferMealPeriodFromClock(normalized);
+    return inferred ? `${normalized} (${inferred})` : normalized;
+  }
+  return s;
+}
+
+function extractTime(working, mealPeriod = null) {
   const prep = '(?:(?:soat|в|во|к|ко|at)\\s+)?';
   const suffix = '(?:\\s*(?:da|ga|dan|gacha|часов|часа|ч\\.?)?)?';
+
+  // 0. Uzbek half-past expressions: "7 yarim", "kechki 7 yarim ga", "12 yarim", "1 yarim"
+  const yarimRegex = new RegExp(
+    `(?:^|[\\s,;])(${prep}([01]?\\d|2[0-3])\\s+yarim${suffix})(?=$|[\\s,;:.!?])`,
+    'i',
+  );
+  const yarimMatch = yarimRegex.exec(working);
+  if (yarimMatch) {
+    let h = Number(yarimMatch[2]);
+    if (mealPeriod) {
+      h = adjustHourForMealPeriod(h, mealPeriod);
+    } else if (h >= 1 && h <= 10) {
+      h += 12;
+    }
+    const formatted = normalizeHourMinute(h, '30', null, null);
+    if (formatted) {
+      const start = yarimMatch.index + yarimMatch[0].indexOf(yarimMatch[1]);
+      const end = start + yarimMatch[1].length;
+      return {
+        time: formatted,
+        working: `${working.slice(0, start)} , ${working.slice(end)}`,
+      };
+    }
+  }
 
   // 1. Standard HH:MM (e.g. "13:00", "soat 21:00 ga", "в 19:30", "7:30 pm")
   const colonRegex = new RegExp(
@@ -224,7 +311,12 @@ function extractTime(working) {
   );
   const colonMatch = colonRegex.exec(working);
   if (colonMatch) {
-    const formatted = normalizeHourMinute(Number(colonMatch[2]), colonMatch[3], colonMatch[4]);
+    const formatted = normalizeHourMinute(
+      Number(colonMatch[2]),
+      colonMatch[3],
+      colonMatch[4],
+      mealPeriod,
+    );
     if (formatted) {
       const start = colonMatch.index + colonMatch[0].indexOf(colonMatch[1]);
       const end = start + colonMatch[1].length;
@@ -242,7 +334,12 @@ function extractTime(working) {
   );
   const dotMatch = dotRegex.exec(working);
   if (dotMatch) {
-    const formatted = normalizeHourMinute(Number(dotMatch[2]), dotMatch[3], dotMatch[4]);
+    const formatted = normalizeHourMinute(
+      Number(dotMatch[2]),
+      dotMatch[3],
+      dotMatch[4],
+      mealPeriod,
+    );
     if (formatted) {
       const start = dotMatch.index + dotMatch[0].indexOf(dotMatch[1]);
       const end = start + dotMatch[1].length;
@@ -267,11 +364,16 @@ function extractTime(working) {
     if (/^(?:ta|kishi|nafar|mehmon|odam|чел|гост|персон|pax|guest|people|person)/i.test(after)) {
       continue;
     }
-    const hh = String(Number(spaceMatch[2])).padStart(2, '0');
-    const mm = spaceMatch[3];
+    const formatted = normalizeHourMinute(
+      Number(spaceMatch[2]),
+      spaceMatch[3],
+      null,
+      mealPeriod,
+    );
+    if (!formatted) continue;
     const start = spaceMatch.index + spaceMatch[0].indexOf(spaceMatch[1]);
     return {
-      time: `${hh}:${mm}`,
+      time: formatted,
       working: `${working.slice(0, start)} , ${working.slice(fullEnd)}`,
     };
   }
@@ -294,14 +396,15 @@ function extractTime(working) {
     }
   }
 
-  // 5. Hour-only with preposition (e.g. "soat 21", "soat 21 ga", "в 21", "к 19", "at 20")
+  // 5. Hour-only with preposition (e.g. "soat 21", "soat 21 ga", "в 21", "к 19", "at 20", "obedga soat 1")
   const hourPrepRegex = new RegExp(
     `(?:^|[\\s,;])((?:soat|в|во|к|ко|at)\\s+([01]?\\d|2[0-3])(?:\\s*(?:da|ga|dan|gacha|часов|часа|ч\\.?)?)?)(?=$|[\\s,;:.!?])`,
     'i',
   );
   const hourPrepMatch = hourPrepRegex.exec(working);
   if (hourPrepMatch) {
-    const hh = String(Number(hourPrepMatch[2])).padStart(2, '0');
+    const h = adjustHourForMealPeriod(Number(hourPrepMatch[2]), mealPeriod);
+    const hh = String(h).padStart(2, '0');
     const start = hourPrepMatch.index + hourPrepMatch[0].indexOf(hourPrepMatch[1]);
     const end = start + hourPrepMatch[1].length;
     return {
@@ -310,12 +413,15 @@ function extractTime(working) {
     };
   }
 
-  // 6. Uzbek hour-only with -ga/-da suffix (e.g. "21 ga", "19 da") for hours 8..23
-  const hourSuffixRegex = /(?:^|[\s,;])((?:[89]|1\d|2[0-3])\s*(?:da|ga))(?=$|[\s,;:.!?])/i;
+  // 6. Uzbek hour-only with -ga/-da suffix (e.g. "21 ga", "19 da", or "1 ga" when mealPeriod is set)
+  const hourSuffixRegex = mealPeriod
+    ? /(?:^|[\s,;])((?:[1-9]|1\d|2[0-3])\s*(?:da|ga))(?=$|[\s,;:.!?])/i
+    : /(?:^|[\s,;])((?:[89]|1\d|2[0-3])\s*(?:da|ga))(?=$|[\s,;:.!?])/i;
   const hourSuffixMatch = hourSuffixRegex.exec(working);
   if (hourSuffixMatch) {
-    const hourNum = Number(hourSuffixMatch[1].replace(/\D/g, ''));
-    const hh = String(hourNum).padStart(2, '0');
+    const rawHour = Number(hourSuffixMatch[1].replace(/\D/g, ''));
+    const h = adjustHourForMealPeriod(rawHour, mealPeriod);
+    const hh = String(h).padStart(2, '0');
     const start = hourSuffixMatch.index + hourSuffixMatch[0].indexOf(hourSuffixMatch[1]);
     const end = start + hourSuffixMatch[1].length;
     return {
@@ -405,6 +511,11 @@ function extractGuests(working) {
 
 function extractZone(working) {
   const zoneMatchers = [
+    {
+      label: 'Yuqori terrasa',
+      regex:
+        /(?:^|[\s,;])((?:yuqori|верхн\p{L}*|upper)\s*(?:ter+as[a-z'‘’]*|террас\p{L}*|terrace))(?=$|[\s,;:.!?])/iu,
+    },
     {
       label: 'Yopiq terrasa',
       regex:
@@ -573,14 +684,21 @@ function cleanLeftoverSegment(segment) {
   return tokens.join(' ').trim();
 }
 
+function isNoteOnlySegment(seg) {
+  const lower = String(seg ?? '').trim().toLowerCase();
+  if (!lower) return false;
+  return /^(?:perechesleni\p{L}*|перечислен\p{L}*|naqd|налич\p{L}*|karta|карт\p{L}*|terminal|терминал|cash|transfer|set[-\s]*\d+|сет[-\s]*\d+|mangal|мангал|osh|plov|плов|vegetarian\p{L}*|вегетариан\p{L}*|halol|халяль)(?:[\s,/]+(?:perechesleni\p{L}*|перечислен\p{L}*|naqd|налич\p{L}*|karta|карт\p{L}*|terminal|терминал|cash|transfer|set[-\s]*\d+|сет[-\s]*\d+|mangal|мангал|osh|plov|плов|vegetarian\p{L}*|вегетариан\p{L}*|halol|халяль))*$/iu.test(
+    lower,
+  );
+}
+
+const BOOKING_INTENT_REGEX =
+  /(?:^|[\s,;])(?:bron\p{L}*|band\s+qil\p{L}*|stol(?:ik|ga)?|joy\s+band\p{L}*|guruh\p{L}*|gruppa|групп\p{L}*|rezerv\p{L}*|брон\p{L}*|заброн\p{L}*|столик|book(?:ing)?|reserve|reservation|obed\p{L}*|tushlik\p{L}*|lunch|обед\p{L}*|ujin\p{L}*|kechga|kechki|dinner|ужин\p{L}*)(?=$|[\s,;:.!?])/iu;
+
 /**
  * Smart parser for both structured shorthand and natural UZ/RU/EN conversational bookings.
- * Examples:
- *   "bugun, 13:00, 22 kishi, Yopiq terrasa, Silk Road Travel, +998901234567, Set-1"
- *   "2027-01-05, 19:00, 18, Pastki zal, Samarkand Tour, +998901234567, Mangal"
- *   "Iltimos ertaga soat 21 00 ga 3 kishiga bron qiling"
- *   "bugun 19 30 da 5 ta odam"
- *   "завтра в 20 00 на 4 человека"
+ * Accepts incomplete tour-agency bookings (missing clock time, guests, zone, company, or phone)
+ * while ignoring casual chat.
  */
 export function parseQuickBooking(rawText, now = new Date(), senderOrFallback = null) {
   if (typeof rawText !== 'string') return null;
@@ -588,6 +706,8 @@ export function parseQuickBooking(rawText, now = new Date(), senderOrFallback = 
     .replace(/^\/bron(?:@[a-zA-Z0-9_]+)?\s*/i, '')
     .trim();
   if (!working) return null;
+
+  const hasExplicitBookingKeyword = BOOKING_INTENT_REGEX.test(working);
 
   const phoneRes = extractPhone(working);
   const phone = phoneRes.phone;
@@ -597,8 +717,12 @@ export function parseQuickBooking(rawText, now = new Date(), senderOrFallback = 
   const date = dateRes.date;
   working = dateRes.working;
 
-  const timeRes = extractTime(working);
-  const time = timeRes.time;
+  const mealRes = extractMealPeriod(working);
+  const mealPeriod = mealRes.mealPeriod;
+  working = mealRes.working;
+
+  const timeRes = extractTime(working, mealPeriod);
+  const clockTime = timeRes.time;
   working = timeRes.working;
 
   const guestsRes = extractGuests(working);
@@ -610,47 +734,82 @@ export function parseQuickBooking(rawText, now = new Date(), senderOrFallback = 
   const zone = zoneRes.zone;
   working = zoneRes.working;
 
-  // Require at least time and guests to treat a message as a booking
-  if (!time || guests === null) {
-    return null;
-  }
-
   const leftovers = working
     .split(/[,;\n]+/)
     .map(cleanLeftoverSegment)
     .filter(Boolean);
+
+  // Accept if any booking/meal/group signal is present; reject pure greetings or casual chat
+  const hasBookingIntent =
+    Boolean(mealPeriod) ||
+    Boolean(clockTime) ||
+    guests !== null ||
+    (Boolean(zone) && (Boolean(date) || hasExplicitBookingKeyword)) ||
+    (hasExplicitBookingKeyword && (Boolean(date) || Boolean(phone) || leftovers.length > 0));
+
+  if (!hasBookingIntent) {
+    return null;
+  }
+
+  let resolvedTime = 'Aniq emas';
+  if (clockTime && mealPeriod) {
+    resolvedTime = `${clockTime} (${mealPeriod})`;
+  } else if (clockTime) {
+    resolvedTime = clockTime;
+  } else if (mealPeriod) {
+    resolvedTime = mealPeriod;
+  }
 
   const fallbackName =
     typeof senderOrFallback === 'string' && senderOrFallback.trim()
       ? senderOrFallback.trim()
       : formatTelegramSenderName(senderOrFallback);
 
-  const resolvedDate = date || getSamarkandDateIso(0, now);
-  const name = (leftovers[0] || fallbackName).slice(0, 120);
-  const noteParts = [...leftovers.slice(1)];
+  let name = fallbackName;
+  let noteParts = [];
+  if (leftovers.length > 0) {
+    if (isNoteOnlySegment(leftovers[0])) {
+      noteParts = [...leftovers];
+    } else {
+      name = leftovers[0];
+      noteParts = [...leftovers.slice(1)];
+    }
+  }
+
   if (guestNote && !noteParts.some((part) => part.includes(guestNote))) {
     noteParts.unshift(guestNote);
   }
+
+  const resolvedDate = date || getSamarkandDateIso(0, now);
   const notes = noteParts.join(', ').slice(0, 400);
 
   return {
     date: resolvedDate,
-    time,
-    guests,
-    zone: zone || "Ko'rsatilmagan",
-    name,
-    phone: phone || '—',
+    time: resolvedTime,
+    guests: guests !== null ? guests : 'Aniq emas',
+    zone: zone || 'Yuqori terrasa',
+    name: name.slice(0, 120),
+    phone: phone || '-',
     notes,
   };
 }
 
 function normalizeGeminiZone(rawZone) {
   const s = String(rawZone ?? '').trim();
-  if (!s || /^(?:null|none|unknown|ko['’‘]?rsatilmagan|не\s*указан\p{L}*|-|—)$/iu.test(s)) {
-    return "Ko'rsatilmagan";
+  if (
+    !s ||
+    /^(?:null|none|unknown|ko['’‘]?rsatilmagan|aniq\s*emas|не\s*указан\p{L}*|-|—)$/iu.test(s)
+  ) {
+    return 'Yuqori terrasa';
+  }
+  if (/(?:yuqori|верхн|upper)/iu.test(s)) {
+    return 'Yuqori terrasa';
+  }
+  if (/(?:yopiq|закрыт|enclosed)/iu.test(s) && /(?:ter+as|террас|terrace)/iu.test(s)) {
+    return 'Yopiq terrasa';
   }
   if (/(?:ter+as|террас|terrace|2[-\s]*qavat|panoram)/iu.test(s)) {
-    return 'Yopiq terrasa';
+    return 'Yuqori terrasa';
   }
   if (/(?:pastki|1[-\s]*qavat|нижн|lower\s*hall|asosiy\s*zal)/iu.test(s)) {
     return 'Pastki zal';
@@ -663,9 +822,41 @@ function normalizeGeminiZone(rawZone) {
 
 function normalizeGeminiTime(rawTime) {
   const s = String(rawTime ?? '').trim();
-  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(s);
-  if (!m) return null;
-  return `${String(Number(m[1])).padStart(2, '0')}:${m[2]}`;
+  if (!s || /^(?:null|none|unknown|aniq\s*emas|-|—)$/iu.test(s)) {
+    return 'Aniq emas';
+  }
+
+  // Exact meal-only labels
+  if (/^(?:obed|tushlik|lunch|обед)$/iu.test(s)) return 'Obed';
+  if (/^(?:ujin|kechga|kechki|dinner|ужин)$/iu.test(s)) return 'Ujin';
+
+  // Clock + optional meal label (e.g. "13:00 (Obed)", "19:30 (Ujin)", "13:00")
+  const clockMatch = /^([01]?\d|2[0-3]):([0-5]\d)(?:\s*\((obed|ujin)\))?$/i.exec(s);
+  if (clockMatch) {
+    const normalized = `${String(Number(clockMatch[1])).padStart(2, '0')}:${clockMatch[2]}`;
+    const explicitMeal = clockMatch[3]
+      ? /^obed$/i.test(clockMatch[3])
+        ? 'Obed'
+        : 'Ujin'
+      : inferMealPeriodFromClock(normalized);
+    return explicitMeal ? `${normalized} (${explicitMeal})` : normalized;
+  }
+
+  // Free text containing obed/ujin alongside a clock
+  const embeddedClock = /([01]?\d|2[0-3]):([0-5]\d)/.exec(s);
+  const embeddedMeal = /(?:obed|tushlik|lunch|обед)/iu.test(s)
+    ? 'Obed'
+    : /(?:ujin|kechga|kechki|dinner|ужин)/iu.test(s)
+      ? 'Ujin'
+      : null;
+  if (embeddedClock) {
+    const normalized = `${String(Number(embeddedClock[1])).padStart(2, '0')}:${embeddedClock[2]}`;
+    const period = embeddedMeal || inferMealPeriodFromClock(normalized);
+    return period ? `${normalized} (${period})` : normalized;
+  }
+  if (embeddedMeal) return embeddedMeal;
+
+  return 'Aniq emas';
 }
 
 function normalizeGeminiDate(rawDate, now) {
@@ -676,10 +867,16 @@ function normalizeGeminiDate(rawDate, now) {
 }
 
 function sanitizeClientName(rawCandidate) {
-  const s = String(rawCandidate ?? '').trim();
+  let s = String(rawCandidate ?? '').trim();
   if (!s) return '';
+  // Remove accidental leading/trailing mentions of owner Ozod aka or greetings
+  s = s
+    .replace(/^(?:assalomu\s+alaykum|salom|ozod(?:\s+aka\p{L}*)?)[\s,:-]*/iu, '')
+    .replace(/[\s,:-]*(?:ozod(?:\s+aka\p{L}*)?)$/iu, '')
+    .trim();
   if (
-    /^(?:null|none|unknown|n\/a|-|—|mehmon|client|guest|ozod(?:\s+aka\p{L}*)?|assalomu\s+alaykum|salom|iltimos|rahmat|raxmat)$/iu.test(
+    !s ||
+    /^(?:null|none|unknown|n\/a|-|—|mehmon|client|guest|aniq\s*emas|ozod(?:\s+aka\p{L}*)?|assalomu\s+alaykum|salom|iltimos|rahmat|raxmat)$/iu.test(
       s,
     )
   ) {
@@ -694,35 +891,46 @@ export function buildGeminiBookingPrompt(now = new Date()) {
   const dayAfterIso = getSamarkandDateIso(2, now);
 
   return [
-    'Sen Samarqanddagi "Zargaron Restaurant" uchun Telegram bron matnini tahlil qiluvchi AI parsersan.',
-    'Faqat va faqat yaroqli JSON obyekt qaytar (hech qanday tushuntirish yoki markdown belgisiz).',
+    'Sen Samarqanddagi "Zargaron Restaurant" uchun tur-firmalar va mehmonlarning Telegram bron xabarlarini tahlil qiluvchi AI parsersan.',
+    'FAQAT sof JSON obyekt qaytar (hech qanday tushuntirish yoki ```json markdown belgisiz).',
     '',
     `Bugungi Samarqand sanasi (UTC+5): ${todayIso}.`,
     `Ertaga: ${tomorrowIso}. Indinga: ${dayAfterIso}.`,
     'Restoran ish vaqti: 11:00–23:00.',
     '',
+    'JSON FORMATI:',
+    '{',
+    '  "isBooking": true,',
+    '  "date": "YYYY-MM-DD",',
+    '  "time": "Obed" | "Ujin" | "HH:MM (Obed)" | "HH:MM (Ujin)" | "Aniq emas",',
+    '  "guests": 6 | "Aniq emas",',
+    '  "zone": "Yuqori terrasa" | "Yopiq terrasa" | "Pastki zal" | "Banket",',
+    '  "company": "Firma nomi yoki null",',
+    '  "name": "Mijoz ismi yoki null",',
+    '  "phone": "Telefon yoki -",',
+    '  "notes": "Izohlar"',
+    '}',
+    '',
     'QATʼIY QOIDALAR:',
-    '1. Agar xabar umuman stol yoki guruh bron qilish haqida bo‘lmasa (oddiy salomlashish, savol, rahmat, chat), {"isBooking": false} qaytar.',
-    '2. Restoran egasi — Ozod aka. "Ozod aka", "Ozod", "assalomu alaykum", "salom", "iltimos", "rahmat" kabi murojaat va salomlashish so‘zlari HECH QACHON mijoz yoki firma nomi (company/name) emas!',
-    '3. Sanani doim "YYYY-MM-DD" formatiga o‘gir. "bugun"/"сегодня"/"today" -> bugungi sana; "ertaga"/"завтра"/"tomorrow" -> ertangi sana; "indinga"/"послезавтра" -> indingi sana. Sana aytilmagan bo‘lsa bugungi sanani ol.',
-    '4. Jonli o‘zbekcha/ruscha/inglizcha vaqtlarni aniq 24-soatlik "HH:MM" formatiga o‘gir:',
-    '   - "kechki 7 yarim" / "kechqurun 7 yarim" -> "19:30"',
-    '   - "kechki 8" / "вечером в 8" -> "20:00"',
-    '   - "obedga 1 ga" / "obed 1" / "в обед в 1" -> "13:00"',
-    '   - "obedga 12 yarim" -> "12:30"',
-    '   - "soat 21 00" / "21.00" / "soat 21" / "в 21" -> "21:00"',
-    '   - Restoran 11:00–23:00 ishlashi sababli 1..10 soatlar kunduzgi/kechki vaqt sifatida (13:00–22:00) hisoblansin.',
-    '   - Vaqt umuman ko‘rsatilmagan bo‘lsa time: null.',
-    '5. Odam sonini (guests — butun son) to‘g‘ri hisobla:',
-    '   - "5+1" -> guests: 6 (va notes ga "5+1" deb yozib qoldir)',
-    '   - "10+2" -> guests: 12 (va notes ga "10+2" deb yozib qoldir)',
-    '   - "20+1 gid" -> guests: 21 (va notes ga "20+1 gid" deb yoz)',
-    '   - "3 kishi", "3 kishiga", "5 ta odam", "4 человека", "6 pax", "3 guests" -> aniq butun son.',
-    '   - Odam soni umuman ko‘rsatilmagan bo‘lsa guests: null.',
-    '6. Zona (zone): Zargaronda faqat "Yopiq terrasa", "Pastki zal" va "Banket" mavjud. Ko‘rsatilmagan bo‘lsa "Ko\'rsatilmagan".',
-    '7. Firma / Mijoz nomi: tur-firma nomini (masalan "Advan tour", "Silk Road Travel") company maydoniga, jismoniy shaxs ismini name maydoniga yoz. Agar yozilmagan bo‘lsa (yoki faqat Ozod akaga murojaat bo‘lsa) company: null, name: null qaytar.',
-    '8. Telefon raqami (phone): bor bo‘lsa yoz, bo‘lmasa null.',
-    '9. Izoh (notes): to‘lov turi ("perechesleniya", "naqd", "karta", "terminal"), menyu ("Set-1", "mangal", "osh", "vegetarian"), tarkib ("5+1", "10+2") va qo‘shimcha istaklarni ixcham yoz. Salomlashish va yordamchi so‘zlarni yozma.',
+    '1. Faqat xabar umuman bron, ovqatlanish (obed/ujin), stol yoki guruh haqida BO‘LMASA (masalan faqat "salom", "rahmat", "assalomu alaykum", oddiy chat), {"isBooking": false} qaytar.',
+    '2. Ko‘p ma’lumot yetishmasa ham (masalan aniq soat, odam soni, zona, telefon yoki firma yozilmagan bo‘lsa ham) bronni QABUL QIL (isBooking: true) va yetishmagan joylarga standart qiymatlarni qo‘y!',
+    '3. Restoran egasi — Ozod aka. "Ozod aka", "Ozod", "assalomu alaykum", "salom", "iltimos", "rahmat" so‘zlari HECH QACHON mijoz/firma nomi (company/name) bo‘lmasin!',
+    '4. Sana (date): doim "YYYY-MM-DD". "bugun"/"сегодня"/"today" -> bugungi sana; "ertaga"/"завтра"/"tomorrow" -> ertangi sana; "indinga"/"послезавтра" -> indingi sana. Sana yozilmasa -> bugungi Samarqand sanasi.',
+    '5. Vaqt (time) — ANIQ SOAT SHART EMAS, asosiysi Obed yoki Ujin ekanini ajratish:',
+    '   - "obed", "tushlik", "lunch", "обед" (soatsiz) -> "Obed".',
+    '   - "obedga 1 ga", "13:00", "12:00–16:00" oralig‘idagi aniq soat -> "13:00 (Obed)" (masalan "obedga 12 yarim" -> "12:30 (Obed)").',
+    '   - "ujin", "kechga", "kechki", "dinner", "ужин" (soatsiz) -> "Ujin".',
+    '   - "kechki 7 yarim", "soat 21 00", "17:00–23:00" oralig‘idagi aniq soat -> "19:30 (Ujin)", "21:00 (Ujin)".',
+    '   - Umuman vaqt ham, obed/ujin ham yozilmagan bo‘lsa -> "Aniq emas".',
+    '6. Odam soni (guests):',
+    '   - "5+1" -> 6 (va notes ga "5+1" deb yozib qoldir).',
+    '   - "10+2" -> 12 (va notes ga "10+2" deb yozib qoldir).',
+    '   - "3 kishi", "5 ta odam", "4 человека", "6 pax", "3 guests" -> butun son.',
+    '   - Odam soni yozilmagan bo‘lsa -> "Aniq emas".',
+    '7. Zona (zone): yozilmagan bo‘lsa DOIM "Yuqori terrasa". Agar "pastki zal" / "1-qavat" bo‘lsa "Pastki zal", "banket" bo‘lsa "Banket".',
+    '8. Firma/Mijoz nomi: tur-firma nomini (masalan "Advan tour", "Silk Road Travel") company ga, mijoz ismini name ga yoz. Yozilmagan bo‘lsa null qoldir.',
+    '9. Telefon (phone): yozilmagan bo‘lsa "-".',
+    '10. Izoh (notes): to‘lov turi ("perechesleniya", "naqd", "karta", "terminal"), menyu ("Set-1", "mangal", "osh", "vegetarian"), tarkib ("5+1", "10+2", "gid+shofer") va qo‘shimcha istaklarni yoz.',
   ].join('\n');
 }
 
@@ -735,19 +943,24 @@ export function normalizeGeminiBooking(data, rawText, now = new Date(), senderOr
     return { status: 'not_booking', booking: null };
   }
 
-  const time = normalizeGeminiTime(data.time);
-  const guestsNum = Number(data.guests);
-  const guests =
-    Number.isFinite(guestsNum) && guestsNum >= 1 && guestsNum <= 300
-      ? Math.round(guestsNum)
-      : null;
-
-  if (!time || guests === null) {
-    return { status: 'error', booking: null };
-  }
-
   const date = normalizeGeminiDate(data.date, now);
+  const time = normalizeGeminiTime(data.time);
   const zone = normalizeGeminiZone(data.zone);
+
+  let guests = 'Aniq emas';
+  if (data.guests !== null && data.guests !== undefined && String(data.guests).trim() !== '') {
+    const rawGuestStr = String(data.guests).trim();
+    const plusInGuests = /^(\d{1,3})\s*\+\s*(\d{1,2})$/.exec(rawGuestStr);
+    if (plusInGuests) {
+      const sum = Number(plusInGuests[1]) + Number(plusInGuests[2]);
+      if (sum >= 1 && sum <= 300) guests = sum;
+    } else {
+      const guestsNum = Number(rawGuestStr);
+      if (Number.isFinite(guestsNum) && guestsNum >= 1 && guestsNum <= 300) {
+        guests = Math.round(guestsNum);
+      }
+    }
+  }
 
   const fallbackName =
     typeof senderOrFallback === 'string' && senderOrFallback.trim()
@@ -760,9 +973,9 @@ export function normalizeGeminiBooking(data, rawText, now = new Date(), senderOr
 
   const rawPhone = String(data.phone ?? '').trim();
   const phone =
-    rawPhone && !/^(?:null|none|unknown|-|—)$/i.test(rawPhone)
+    rawPhone && !/^(?:null|none|unknown|aniq\s*emas|-|—)$/iu.test(rawPhone)
       ? rawPhone.slice(0, 40)
-      : '—';
+      : '-';
 
   const rawNotes = String(data.notes ?? '').trim();
   let notes =
@@ -774,6 +987,10 @@ export function normalizeGeminiBooking(data, rawText, now = new Date(), senderOr
     const ratioStr = `${ratioMatch[1]}+${ratioMatch[2]}`;
     if (!notes.includes(ratioStr)) {
       notes = notes ? `${ratioStr}, ${notes}` : ratioStr;
+    }
+    if (guests === 'Aniq emas') {
+      const sum = Number(ratioMatch[1]) + Number(ratioMatch[2]);
+      if (sum >= 1 && sum <= 300) guests = sum;
     }
   }
 
@@ -799,6 +1016,7 @@ export async function parseBookingWithGemini(
 ) {
   const cleanKey = String(apiKey ?? '').trim();
   if (!cleanKey) {
+    console.error('GEMINI_ERROR:', 'MISSING_KEY', 'GEMINI_API_KEY is not configured');
     return { status: 'disabled', booking: null };
   }
   if (typeof rawText !== 'string') {
@@ -813,6 +1031,7 @@ export async function parseBookingWithGemini(
   }
 
   try {
+    const endpointWithKey = `${GEMINI_ENDPOINT}?key=${encodeURIComponent(cleanKey)}`;
     const payload = {
       systemInstruction: {
         parts: [{ text: buildGeminiBookingPrompt(now) }],
@@ -824,34 +1043,17 @@ export async function parseBookingWithGemini(
         },
       ],
       generationConfig: {
-        temperature: 0,
         responseMimeType: 'application/json',
-        thinkingConfig: { thinkingBudget: 0 },
-        responseSchema: {
-          type: 'object',
-          properties: {
-            isBooking: { type: 'boolean' },
-            date: { type: 'string', nullable: true },
-            time: { type: 'string', nullable: true },
-            guests: { type: 'integer', nullable: true },
-            zone: { type: 'string', nullable: true },
-            company: { type: 'string', nullable: true },
-            name: { type: 'string', nullable: true },
-            phone: { type: 'string', nullable: true },
-            notes: { type: 'string', nullable: true },
-          },
-          required: ['isBooking'],
-        },
+        temperature: 0.1,
       },
     };
 
     const res = await fetchWithTimeout(
-      GEMINI_ENDPOINT,
+      endpointWithKey,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-goog-api-key': cleanKey,
           'User-Agent': 'aistudio-build',
         },
         body: JSON.stringify(payload),
@@ -860,12 +1062,15 @@ export async function parseBookingWithGemini(
     );
 
     if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      console.error('GEMINI_ERROR:', res.status, errText);
       return { status: 'error', booking: null };
     }
 
     const body = await res.json().catch(() => null);
     const parts = body?.candidates?.[0]?.content?.parts;
     if (!Array.isArray(parts) || parts.length === 0) {
+      console.error('GEMINI_ERROR:', res.status, 'Empty candidates in Gemini response');
       return { status: 'error', booking: null };
     }
 
@@ -873,18 +1078,19 @@ export async function parseBookingWithGemini(
       .filter((p) => p && typeof p.text === 'string' && !p.thought)
       .map((p) => p.text)
       .join('')
-      .trim()
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/\s*```$/i, '')
+      .replace(/```json/gi, '')
+      .replace(/```/g, '')
       .trim();
 
     if (!rawJsonText) {
+      console.error('GEMINI_ERROR:', res.status, 'Empty text in Gemini response');
       return { status: 'error', booking: null };
     }
 
     const parsedJson = JSON.parse(rawJsonText);
     return normalizeGeminiBooking(parsedJson, cleanedText, now, senderOrFallback);
-  } catch {
+  } catch (err) {
+    console.error('GEMINI_ERROR:', 'EXCEPTION', err instanceof Error ? err.message : String(err));
     return { status: 'error', booking: null };
   }
 }
@@ -895,7 +1101,9 @@ export async function parseBookingSmart(
   senderOrFallback = null,
 ) {
   const geminiKey = (process.env.GEMINI_API_KEY ?? '').trim();
-  if (geminiKey) {
+  if (!geminiKey) {
+    console.error('GEMINI_ERROR:', 'MISSING_KEY', 'GEMINI_API_KEY is not configured');
+  } else {
     const aiResult = await parseBookingWithGemini(rawText, now, senderOrFallback, geminiKey);
     if (aiResult.status === 'booking') {
       return { booking: aiResult.booking, isExplicitNonBooking: false, parser: 'gemini' };
@@ -906,6 +1114,9 @@ export async function parseBookingSmart(
   }
 
   const fallbackBooking = parseQuickBooking(rawText, now, senderOrFallback);
+  if (fallbackBooking) {
+    fallbackBooking.time = enrichTimeWithMealPeriod(fallbackBooking.time);
+  }
   return {
     booking: fallbackBooking,
     isExplicitNonBooking: false,
@@ -918,11 +1129,11 @@ export function normalizeBookingRow(row) {
   const dateRaw = String(row.date ?? row.sana ?? row.Date ?? '').trim();
   const timeRaw = String(row.time ?? row.vaqt ?? row.Time ?? '').trim();
   const guestsRaw = Number(row.guests ?? row.kishi ?? row.people ?? row.Guests ?? 0);
-  const zoneRaw = String(row.zone ?? row.zona ?? row.Zone ?? 'Istalgan zal').trim();
+  const zoneRaw = String(row.zone ?? row.zona ?? row.Zone ?? 'Yuqori terrasa').trim();
   const nameRaw = String(
     row.name ?? row.company ?? row.firma ?? row.ism ?? row.Name ?? 'Mehmon',
   ).trim();
-  const phoneRaw = String(row.phone ?? row.telefon ?? row.Phone ?? '—').trim();
+  const phoneRaw = String(row.phone ?? row.telefon ?? row.Phone ?? '-').trim();
   const notesRaw = String(row.notes ?? row.izoh ?? row.menu ?? row.Notes ?? '').trim();
   const statusRaw = String(row.status ?? row.holat ?? row.Status ?? 'Kutilmoqda').trim();
   const sourceRaw = String(row.source ?? row.manba ?? row.Source ?? '').trim();
@@ -930,14 +1141,18 @@ export function normalizeBookingRow(row) {
 
   if (!dateRaw && !timeRaw && !nameRaw) return null;
 
+  const formattedTime = /^\d{1,2}:\d{2}:\d{2}$/.test(timeRaw)
+    ? timeRaw.slice(0, 5)
+    : timeRaw.slice(0, 32) || 'Aniq emas';
+
   return {
     id: idRaw,
     date: dateRaw.slice(0, 10),
-    time: timeRaw.slice(0, 5) || '—',
+    time: formattedTime,
     guests: Number.isFinite(guestsRaw) && guestsRaw > 0 ? Math.round(guestsRaw) : 0,
-    zone: zoneRaw || 'Istalgan zal',
+    zone: zoneRaw || 'Yuqori terrasa',
     name: nameRaw || 'Mehmon',
-    phone: phoneRaw || '—',
+    phone: phoneRaw || '-',
     notes: notesRaw,
     status: statusRaw || 'Kutilmoqda',
     source: sourceRaw,
@@ -946,6 +1161,17 @@ export function normalizeBookingRow(row) {
 
 export function isRejectedStatus(status) {
   return /(rad|cancel|отмен|отклон|reject)/i.test(String(status ?? ''));
+}
+
+function formatGuestsLabel(guests) {
+  if (typeof guests === 'number' && Number.isFinite(guests) && guests > 0) {
+    return `${guests} kishi`;
+  }
+  const num = Number(guests);
+  if (Number.isFinite(num) && num > 0) {
+    return `${Math.round(num)} kishi`;
+  }
+  return 'Aniq emas';
 }
 
 export function formatDaySchedule(dateIso, headingLabel, rawRows) {
@@ -972,10 +1198,13 @@ export function formatDaySchedule(dateIso, headingLabel, rawRows) {
   rows.forEach((r, idx) => {
     const statusIcon = /tasdiq|confirm/i.test(r.status) ? '✅' : '⏳';
     const notePart = r.notes ? ` · ${escapeTelegramHtml(r.notes)}` : '';
-    const phonePart = r.phone && r.phone !== '—' ? ` · <code>${escapeTelegramHtml(r.phone)}</code>` : '';
+    const phonePart =
+      r.phone && r.phone !== '—' && r.phone !== '-'
+        ? ` · <code>${escapeTelegramHtml(r.phone)}</code>`
+        : '';
     const sourcePart = r.source ? ` [${escapeTelegramHtml(r.source)}]` : '';
     lines.push(
-      `${idx + 1}. ${statusIcon} <b>${escapeTelegramHtml(r.time)}</b> — <b>${r.guests} kishi</b> · ${escapeTelegramHtml(r.zone)}\n` +
+      `${idx + 1}. ${statusIcon} <b>${escapeTelegramHtml(r.time)}</b> — <b>${escapeTelegramHtml(formatGuestsLabel(r.guests))}</b> · ${escapeTelegramHtml(r.zone)}\n` +
         `    ${escapeTelegramHtml(r.name)}${phonePart}${notePart}${sourcePart}`,
     );
   });
@@ -1144,7 +1373,7 @@ function formatBookingCardHtml(booking, id, statusLabel, senderInfo) {
     '',
     `📅 Sana: <b>${escapeTelegramHtml(booking.date)}</b>`,
     `🕒 Vaqt: <b>${escapeTelegramHtml(booking.time)}</b>`,
-    `👥 Mehmonlar: <b>${booking.guests} kishi</b>`,
+    `👥 Mehmonlar: <b>${escapeTelegramHtml(formatGuestsLabel(booking.guests))}</b>`,
     `🏛 Zona: <b>${escapeTelegramHtml(booking.zone)}</b>`,
     `🏢 Firma / Ism: <b>${escapeTelegramHtml(booking.name)}</b>`,
     `📞 Telefon: <code>${escapeTelegramHtml(booking.phone)}</code>`,
@@ -1415,9 +1644,11 @@ export default async function handler(req, res) {
         text:
           `✅ <b>Bron saqlandi va tasdiqlandi!</b>\n` +
           `ID: <code>${escapeTelegramHtml(bookingId)}</code>\n` +
-          `📅 ${escapeTelegramHtml(parsedBooking.date)} · 🕒 ${escapeTelegramHtml(parsedBooking.time)} · 👥 <b>${parsedBooking.guests} kishi</b>\n` +
+          `📅 ${escapeTelegramHtml(parsedBooking.date)} · 🕒 ${escapeTelegramHtml(parsedBooking.time)} · 👥 <b>${escapeTelegramHtml(formatGuestsLabel(parsedBooking.guests))}</b>\n` +
           `🏛 ${escapeTelegramHtml(parsedBooking.zone)} · 🏢 ${escapeTelegramHtml(parsedBooking.name)}` +
-          (parsedBooking.phone !== '—' ? ` · <code>${escapeTelegramHtml(parsedBooking.phone)}</code>` : '') +
+          (parsedBooking.phone !== '—' && parsedBooking.phone !== '-'
+            ? ` · <code>${escapeTelegramHtml(parsedBooking.phone)}</code>`
+            : '') +
           (parsedBooking.notes ? `\n📝 ${escapeTelegramHtml(parsedBooking.notes)}` : ''),
         parse_mode: 'HTML',
       });
@@ -1431,7 +1662,7 @@ export default async function handler(req, res) {
       text:
         `⏳ <b>Bron so‘rovingiz qabul qilindi!</b>\n\n` +
         `ID: <code>${escapeTelegramHtml(bookingId)}</code>\n` +
-        `📅 ${escapeTelegramHtml(parsedBooking.date)} · 🕒 ${escapeTelegramHtml(parsedBooking.time)} · 👥 <b>${parsedBooking.guests} kishi</b>\n` +
+        `📅 ${escapeTelegramHtml(parsedBooking.date)} · 🕒 ${escapeTelegramHtml(parsedBooking.time)} · 👥 <b>${escapeTelegramHtml(formatGuestsLabel(parsedBooking.guests))}</b>\n` +
         `🏛 ${escapeTelegramHtml(parsedBooking.zone)}\n\n` +
         `Administrator tasdiqlashi bilan sizga javob yuboriladi.`,
       parse_mode: 'HTML',
